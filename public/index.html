@@ -7061,7 +7061,7 @@ function ManagementDashboardView({
       const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
       const [products, setProducts] = useState(() => {
-        const saved = localStorage.getItem('nip_products_v4');
+        const saved = localStorage.getItem('nip_products_v5');
         return saved ? JSON.parse(saved) : INITIAL_PRODUCTS;
       });
 
@@ -7078,7 +7078,7 @@ function ManagementDashboardView({
       // Configurazione Strutturale Sito & Media (Superadmin CMS)
       const [siteConfig, setSiteConfig] = useState(() => {
         try {
-          const saved = localStorage.getItem('nip_site_config_v2');
+          const saved = localStorage.getItem('nip_site_config_v3');
           return saved ? mergeSiteConfig(INITIAL_SITE_CONFIG, JSON.parse(saved)) : INITIAL_SITE_CONFIG;
         } catch(e) {
           return INITIAL_SITE_CONFIG;
@@ -7372,7 +7372,7 @@ function ManagementDashboardView({
 
       // LocalStorage sync
       useEffect(() => {
-        localStorage.setItem('nip_products_v4', JSON.stringify(products));
+        localStorage.setItem('nip_products_v5', JSON.stringify(products));
       }, [products]);
 
       useEffect(() => {
@@ -7380,7 +7380,7 @@ function ManagementDashboardView({
       }, [storeAvailability]);
 
       useEffect(() => {
-        localStorage.setItem('nip_site_config_v2', JSON.stringify(siteConfig));
+        localStorage.setItem('nip_site_config_v3', JSON.stringify(siteConfig));
       }, [siteConfig]);
 
       useEffect(() => {
@@ -8011,7 +8011,7 @@ function ManagementDashboardView({
           } else {
             updated = [productData, ...prev];
           }
-          localStorage.setItem('nip_products_v4', JSON.stringify(updated));
+          localStorage.setItem('nip_products_v5', JSON.stringify(updated));
           return updated;
         });
         return { success: true };
@@ -8041,7 +8041,7 @@ function ManagementDashboardView({
 
         setProducts(prev => {
           const updated = prev.filter(p => p.id !== productId);
-          localStorage.setItem('nip_products_v4', JSON.stringify(updated));
+          localStorage.setItem('nip_products_v5', JSON.stringify(updated));
           return updated;
         });
       };
@@ -8070,12 +8070,12 @@ function ManagementDashboardView({
         }
 
         setProducts(INITIAL_PRODUCTS);
-        localStorage.removeItem('nip_products_v4');
+        localStorage.removeItem('nip_products_v5');
       };
 
       const handleSaveSiteConfig = (newConfig) => {
         setSiteConfig(newConfig);
-        localStorage.setItem('nip_site_config_v2', JSON.stringify(newConfig));
+        localStorage.setItem('nip_site_config_v3', JSON.stringify(newConfig));
         const token = getAdminToken();
         const reqHeaders = { 'Content-Type': 'application/json' };
         if (token) reqHeaders['Authorization'] = 'Bearer ' + token;
@@ -8099,7 +8099,7 @@ function ManagementDashboardView({
       const handleResetSiteConfig = () => {
         if (!window.confirm('Ripristinare tutti i contenuti e le foto del sito ai valori originali?')) return;
         handleSaveSiteConfig(INITIAL_SITE_CONFIG);
-        localStorage.removeItem('nip_site_config_v2');
+        localStorage.removeItem('nip_site_config_v3');
       };
 
       const scrollToSection = (id) => {
