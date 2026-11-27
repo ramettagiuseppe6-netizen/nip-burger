@@ -2999,7 +2999,7 @@ const INITIAL_PRODUCTS = [
         "backgroundMode": "video",
         "backgroundImageUrl": "",
         "videoUrl": "/uploads/video_1795616888_ce36d4e7.mov",
-        "posterUrl": "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=1920&q=80",
+        "posterUrl": "/uploads/media_1795773897_6fabf076.jpg",
         "badgeText": "TAKE A NIP",
         "title": "SMASH REVOLUTION",
         "subtitle": "Carne di prima scelta, pane artigianale proveniente da forni vicini alle nostre location. Uno smash come si deve!",
@@ -3065,7 +3065,8 @@ const INITIAL_PRODUCTS = [
             "permalink": "https://www.instagram.com/p/DfutvGrMTuR/",
             "media_type": "IMAGE"
           }
-        ]
+        ],
+        "hasAccessToken": false
       },
       contacts: {
         "title": "Fame? Take a NIP.",
@@ -7061,7 +7062,7 @@ function ManagementDashboardView({
       const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
       const [products, setProducts] = useState(() => {
-        const saved = localStorage.getItem('nip_products_v5');
+        const saved = localStorage.getItem('nip_products_v6');
         return saved ? JSON.parse(saved) : INITIAL_PRODUCTS;
       });
 
@@ -7078,7 +7079,7 @@ function ManagementDashboardView({
       // Configurazione Strutturale Sito & Media (Superadmin CMS)
       const [siteConfig, setSiteConfig] = useState(() => {
         try {
-          const saved = localStorage.getItem('nip_site_config_v3');
+          const saved = localStorage.getItem('nip_site_config_v4');
           return saved ? mergeSiteConfig(INITIAL_SITE_CONFIG, JSON.parse(saved)) : INITIAL_SITE_CONFIG;
         } catch(e) {
           return INITIAL_SITE_CONFIG;
@@ -7372,7 +7373,7 @@ function ManagementDashboardView({
 
       // LocalStorage sync
       useEffect(() => {
-        localStorage.setItem('nip_products_v5', JSON.stringify(products));
+        localStorage.setItem('nip_products_v6', JSON.stringify(products));
       }, [products]);
 
       useEffect(() => {
@@ -7380,7 +7381,7 @@ function ManagementDashboardView({
       }, [storeAvailability]);
 
       useEffect(() => {
-        localStorage.setItem('nip_site_config_v3', JSON.stringify(siteConfig));
+        localStorage.setItem('nip_site_config_v4', JSON.stringify(siteConfig));
       }, [siteConfig]);
 
       useEffect(() => {
@@ -8011,7 +8012,7 @@ function ManagementDashboardView({
           } else {
             updated = [productData, ...prev];
           }
-          localStorage.setItem('nip_products_v5', JSON.stringify(updated));
+          localStorage.setItem('nip_products_v6', JSON.stringify(updated));
           return updated;
         });
         return { success: true };
@@ -8041,7 +8042,7 @@ function ManagementDashboardView({
 
         setProducts(prev => {
           const updated = prev.filter(p => p.id !== productId);
-          localStorage.setItem('nip_products_v5', JSON.stringify(updated));
+          localStorage.setItem('nip_products_v6', JSON.stringify(updated));
           return updated;
         });
       };
@@ -8070,12 +8071,12 @@ function ManagementDashboardView({
         }
 
         setProducts(INITIAL_PRODUCTS);
-        localStorage.removeItem('nip_products_v5');
+        localStorage.removeItem('nip_products_v6');
       };
 
       const handleSaveSiteConfig = (newConfig) => {
         setSiteConfig(newConfig);
-        localStorage.setItem('nip_site_config_v3', JSON.stringify(newConfig));
+        localStorage.setItem('nip_site_config_v4', JSON.stringify(newConfig));
         const token = getAdminToken();
         const reqHeaders = { 'Content-Type': 'application/json' };
         if (token) reqHeaders['Authorization'] = 'Bearer ' + token;
@@ -8099,7 +8100,7 @@ function ManagementDashboardView({
       const handleResetSiteConfig = () => {
         if (!window.confirm('Ripristinare tutti i contenuti e le foto del sito ai valori originali?')) return;
         handleSaveSiteConfig(INITIAL_SITE_CONFIG);
-        localStorage.removeItem('nip_site_config_v3');
+        localStorage.removeItem('nip_site_config_v4');
       };
 
       const scrollToSection = (id) => {

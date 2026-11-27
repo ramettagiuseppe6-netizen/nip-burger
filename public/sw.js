@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nip-burger-v2';
+const CACHE_NAME = 'nip-burger-v3';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
