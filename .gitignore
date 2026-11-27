@@ -9,15 +9,13 @@ node_modules/
 # Next.js build output
 .next/
 out/
+next-env.d.ts
 
 # Local SQLite database & backups
 db/*.sqlite3
 db/*.sqlite3-shm
 db/*.sqlite3-wal
 backups/
-
-# User uploaded media
-public/uploads/
 
 # Backups & OS files
 *.bak
