@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env*
+!.env.example
+
+# Next.js build output
+.next/
+out/
+
+# Local SQLite database & backups
+db/*.sqlite3
+db/*.sqlite3-shm
+db/*.sqlite3-wal
+backups/
+
+# User uploaded media
+public/uploads/
+
+# Backups & OS files
+*.bak
+.DS_Store

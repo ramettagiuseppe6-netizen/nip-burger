@@ -1,0 +1,14 @@
+# Reverse proxy HTTPS automatico con Let's Encrypt (Caddy v2)
+# Sostituisci nipburger.example.com con il tuo dominio reale.
+{$APP_DOMAIN:localhost} {
+    encode zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        -Server
+    }
+
+    reverse_proxy 127.0.0.1:3000 {
+        flush_interval -1
+    }
+}
