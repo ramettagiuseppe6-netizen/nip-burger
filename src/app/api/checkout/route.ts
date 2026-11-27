@@ -1,9 +1,13 @@
 import { NextResponse } from 'next/server';
-import { stripe } from '@/lib/stripe';
+import { getStripeClient } from '@/lib/stripe';
 import { CartItem } from '@/lib/types';
 
 export async function POST(req: Request) {
   try {
+    const stripe = getStripeClient();
+    if (!stripe) {
+      return NextResponse.json({ error: 'Stripe non configurato sul server' }, { status: 503 });
+    }
     const { items, orderType, customerName, tableNumber, deliveryAddress } = await req.json();
 
     if (!items || items.length === 0) {

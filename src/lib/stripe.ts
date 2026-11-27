@@ -1,11 +1,12 @@
 import Stripe from 'stripe';
 
-const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
-if (!stripeSecretKey && process.env.NODE_ENV === 'production') {
-  throw new Error('STRIPE_SECRET_KEY must be configured in production');
+export function getStripeClient(): Stripe | null {
+  const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
+  if (!stripeSecretKey) {
+    return null;
+  }
+  return new Stripe(stripeSecretKey, {
+    apiVersion: '2024-06-20',
+    typescript: true,
+  });
 }
-
-export const stripe = new Stripe(stripeSecretKey || 'sk_test_unconfigured', {
-  apiVersion: '2024-06-20',
-  typescript: true,
-});
