@@ -2,7 +2,7 @@ export type OrderType = 'asporto' | 'domicilio';
 
 export type OrderStatus = 'ricevuto' | 'in_preparazione' | 'pronto' | 'completato' | 'annullato';
 
-export type PaymentMethod = 'stripe' | 'apple_pay' | 'cash';
+export type PaymentMethod = 'stripe' | 'apple_pay' | 'cash' | 'card' | 'paypal' | 'pos_delivery';
 
 export interface ExtraTopping {
   name: string;
@@ -56,14 +56,18 @@ export interface OrderItem {
 
 export interface Order {
   id: string;
+  storeId?: string;
+  storeName?: string;
   createdAt: string;
   orderType: OrderType;
+  isScheduled?: boolean;
+  scheduledSlot?: string | null;
   tableNumber?: string | null;
   address?: string | null;
   customerName: string;
   customerPhone?: string;
   paymentMethod: PaymentMethod;
-  paymentStatus: 'PAID' | 'PAY_ON_DELIVERY' | 'PENDING';
+  paymentStatus: 'PAID' | 'PAY_ON_DELIVERY' | 'PENDING' | 'PENDING_STRIPE_VERIFICATION' | 'REFUNDED' | 'PARTIAL_REFUNDED';
   status: OrderStatus;
   total: number;
   subtotal: number;

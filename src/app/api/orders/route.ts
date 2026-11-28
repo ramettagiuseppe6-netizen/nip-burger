@@ -45,7 +45,7 @@ const MAX_ORDERS_PER_SLOT = 8;
       const slotCount = storedOrders.filter(o =>
         o.storeId === orderData.storeId &&
         o.status !== 'annullato' &&
-        (o as unknown as { scheduledSlot?: string }).scheduledSlot?.replace('-', '–') === normSlot &&
+        o.scheduledSlot?.replace('-', '–') === normSlot &&
         String(o.createdAt || '').startsWith(todayIso)
       ).length;
       if (slotCount >= MAX_ORDERS_PER_SLOT) {
