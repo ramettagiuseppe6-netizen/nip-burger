@@ -5651,7 +5651,28 @@ function App() {
         const kdsTimer = setInterval(syncOrders, 4000);
         return () => clearInterval(kdsTimer);
     }, [viewMode, mgmtSession]);
-    // Sound Notification
+    // Sound & Browser Notification
+    const [notifPermission, setNotifPermission] = useState(() => {
+        try {
+            return typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
+        }
+        catch (e) {
+            return 'unsupported';
+        }
+    });
+    const lastNotifiedOrderStatusRef = useRef({ id: null, status: null });
+    const requestBrowserNotificationPermission = async () => {
+        if (typeof Notification === 'undefined')
+            return 'unsupported';
+        try {
+            const perm = await Notification.requestPermission();
+            setNotifPermission(perm);
+            return perm;
+        }
+        catch (e) {
+            return 'denied';
+        }
+    };
     const playNotificationSound = () => {
         if (!soundEnabled)
             return;
@@ -5673,6 +5694,77 @@ function App() {
             console.log('Audio not supported or blocked');
         }
     };
+    useEffect(() => {
+        if (!activeOrder || !activeOrder.id) {
+            lastNotifiedOrderStatusRef.current = { id: null, status: null };
+            return;
+        }
+        const prevRef = lastNotifiedOrderStatusRef.current;
+        if (prevRef.id !== activeOrder.id) {
+            lastNotifiedOrderStatusRef.current = { id: activeOrder.id, status: activeOrder.status };
+            return;
+        }
+        if (prevRef.status === activeOrder.status)
+            return;
+        lastNotifiedOrderStatusRef.current = { id: activeOrder.id, status: activeOrder.status };
+        // Suono + vibrazione al cambio stato dell'ordine del cliente
+        playNotificationSound();
+        try {
+            if (navigator.vibrate) {
+                navigator.vibrate(activeOrder.status === 'pronto' ? [250, 120, 250, 120, 300] : [180, 80, 180]);
+            }
+        }
+        catch (e) { }
+        // Notifica di sistema del browser se autorizzata
+        if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+            const storeLabel = activeOrder.storeName || 'Nip Burger';
+            let title = '';
+            let body = '';
+            if (activeOrder.status === 'in_preparazione') {
+                title = t(`🔥 Ordine #${activeOrder.id} in piastra!`, `🔥 Order #${activeOrder.id} on the grill!`);
+                body = t(`La cucina di ${storeLabel} ha iniziato a preparare il tuo smash.`, `${storeLabel} kitchen started preparing your smash.`);
+            }
+            else if (activeOrder.status === 'pronto') {
+                if (activeOrder.orderType === 'domicilio') {
+                    title = t(`🛵 Ordine #${activeOrder.id} pronto e in consegna!`, `🛵 Order #${activeOrder.id} ready & out for delivery!`);
+                    body = t(`Il rider sta partendo da ${storeLabel} verso il tuo indirizzo.`, `Your rider is on the way from ${storeLabel}.`);
+                }
+                else {
+                    title = t(`🍔 Ordine #${activeOrder.id} PRONTO AL BANCO!`, `🍔 Order #${activeOrder.id} READY FOR PICKUP!`);
+                    body = t(`Puoi ritirare il tuo smash caldo da Nip ${storeLabel}!`, `Come grab your hot smash burger at Nip ${storeLabel}!`);
+                }
+            }
+            else if (activeOrder.status === 'completato') {
+                title = t(`🎉 Ordine #${activeOrder.id} completato!`, `🎉 Order #${activeOrder.id} completed!`);
+                body = t('Buon appetito da Nip Burger!', 'Enjoy your meal from Nip Burger!');
+            }
+            else if (activeOrder.status === 'annullato') {
+                title = t(`💸 Ordine #${activeOrder.id} annullato`, `💸 Order #${activeOrder.id} cancelled`);
+                body = activeOrder.refundStatus === 'REFUNDED'
+                    ? t(`Rimborso di €${(activeOrder.refundAmount || 0).toFixed(2)} emesso.`, `Refund of €${(activeOrder.refundAmount || 0).toFixed(2)} issued.`)
+                    : t('Controlla i dettagli nella tua comanda.', 'Check your order tracker for details.');
+            }
+            if (title) {
+                try {
+                    const n = new Notification(title, {
+                        body,
+                        icon: '/logo.png',
+                        tag: `nip-order-${activeOrder.id}`,
+                        renotify: true
+                    });
+                    n.onclick = () => {
+                        try {
+                            window.focus();
+                        }
+                        catch (e) { }
+                        setIsTrackerOpen(true);
+                        n.close();
+                    };
+                }
+                catch (e) { }
+            }
+        }
+    }, [activeOrder?.id, activeOrder?.status]);
     // =========================================================================
     // SINCRONIZZAZIONE BACKEND REST & REALTIME SSE
     // =========================================================================
@@ -5966,6 +6058,10 @@ function App() {
         if (cart.length === 0) {
             alert('Il carrello è vuoto.');
             return;
+        }
+        // Richiedi permesso notifiche browser sul click utente per avvisare quando l'ordine è pronto
+        if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+            requestBrowserNotificationPermission();
         }
         // 2. Protezione Anti-Tampering Prezzi:
         // Ricalcola il totale direttamente dal listino ufficiale (INITIAL_PRODUCTS)
@@ -7146,6 +7242,14 @@ function App() {
                         React.createElement("button", { type: "button", onClick: handleCancelActiveOrder, className: "w-full py-2.5 px-4 rounded-xl bg-red-950/50 hover:bg-red-900/70 text-red-200 border border-red-500/40 text-xs font-bold transition-colors cursor-pointer" }, ['PAID', 'PARTIAL_REFUNDED'].includes(activeOrder.paymentStatus)
                             ? t(`✕ Annulla ordine e ricevi rimborso (€${(activeOrder.total || 0).toFixed(2)})`, `✕ Cancel order & get refund (€${(activeOrder.total || 0).toFixed(2)})`)
                             : t('✕ Annulla ordine prima della preparazione', '✕ Cancel order before preparation')))),
+                    notifPermission !== 'unsupported' && activeOrder.status !== 'completato' && activeOrder.status !== 'annullato' && (React.createElement("div", { className: "mb-4" },
+                        notifPermission === 'default' && (React.createElement("button", { type: "button", onClick: requestBrowserNotificationPermission, className: "w-full py-2.5 px-4 rounded-xl bg-[#ffee00]/15 hover:bg-[#ffee00]/25 text-[#ffee00] border border-[#ffee00]/40 text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer" },
+                            React.createElement("span", null, "\uD83D\uDD14"),
+                            React.createElement("span", null, t('Attiva notifica sul dispositivo quando l\'ordine è pronto', 'Enable browser notification when your order is ready')))),
+                        notifPermission === 'granted' && (React.createElement("div", { className: "w-full py-2 px-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold flex items-center justify-center gap-1.5" },
+                            React.createElement("span", null, "\uD83D\uDD14"),
+                            React.createElement("span", null, t('Notifiche attive: ti avviseremo appena è pronto!', 'Notifications active: we will alert you as soon as it is ready!')))),
+                        notifPermission === 'denied' && (React.createElement("div", { className: "w-full py-2 px-3 rounded-xl bg-zinc-800/70 border border-zinc-700 text-zinc-400 text-[11px] text-center" }, t('🔕 Notifiche bloccate dal browser: tieni aperta questa pagina per gli aggiornamenti in diretta.', '🔕 Browser notifications blocked: keep this page open for live updates.'))))),
                     Array.isArray(activeOrder.items) && activeOrder.items.length > 0 && (React.createElement("div", { className: "bg-[#10131C] border border-zinc-800 rounded-2xl p-4 space-y-2.5 mb-4" },
                         React.createElement("span", { className: "text-[10px] font-black uppercase tracking-wider text-zinc-400 block" },
                             "Riepilogo Comanda (",
