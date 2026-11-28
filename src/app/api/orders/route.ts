@@ -25,8 +25,43 @@ export async function POST(req: Request) {
     if (!orderData || !Array.isArray(orderData.items) || orderData.items.length === 0) {
       return NextResponse.json({ error: 'Carrello non valido' }, { status: 400 });
     }
+    const scheduledSlot = typeof orderData.scheduledSlot === 'string' ? orderData.scheduledSlot.trim() : '';
+    const isScheduled = Boolean(scheduledSlot);
+    const pm = String(orderData.paymentMethod || 'cash');
+    const ONLINE_METHODS = new Set(['card', 'apple_pay', 'paypal', 'stripe']);
+
+const MAX_ORDERS_PER_SLOT = 8;
+
+    if (isScheduled && !ONLINE_METHODS.has(pm)) {
+      return NextResponse.json(
+        { error: 'Per prenotare una fascia oraria oggi è obbligatorio pagare subito online (Carta, Apple Pay / Google Pay o PayPal). Contanti e pagamento alla consegna non sono consentiti.' },
+        { status: 400 }
+      );
+    }
+
+    if (isScheduled) {
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const normSlot = scheduledSlot.replace('-', '–');
+      const slotCount = storedOrders.filter(o =>
+        o.storeId === orderData.storeId &&
+        o.status !== 'annullato' &&
+        (o as unknown as { scheduledSlot?: string }).scheduledSlot?.replace('-', '–') === normSlot &&
+        String(o.createdAt || '').startsWith(todayIso)
+      ).length;
+      if (slotCount >= MAX_ORDERS_PER_SLOT) {
+        return NextResponse.json(
+          { error: `La fascia oraria ${normSlot} è al completo (massimo ${MAX_ORDERS_PER_SLOT} ordini raggiunti).` },
+          { status: 400 }
+        );
+      }
+    }
+
+    const paymentStatus = ONLINE_METHODS.has(pm) && pm !== 'stripe' ? 'PAID' : (pm === 'stripe' ? 'PENDING_STRIPE_VERIFICATION' : 'PAY_ON_DELIVERY');
     const newOrder: Order = {
       ...orderData,
+      isScheduled,
+      scheduledSlot: isScheduled ? scheduledSlot : null,
+      paymentStatus,
       id: `NIP-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
       createdAt: new Date().toISOString(),
       status: 'ricevuto',

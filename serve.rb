@@ -234,7 +234,7 @@ loop do
         # AUTH: /api/auth/login
         when '/api/auth/login'
           if method == 'POST'
-            res = backend.login(json_body['pin'], client_ip)
+            res = backend.login(json_body['pin'], client_ip, json_body['loginTab'], json_body['storeId'])
             status = res[:rateLimited] ? 429 : (res[:error] ? 401 : 200)
             extra = []
             if res[:success] && res[:token]
@@ -295,6 +295,16 @@ loop do
         when '/api/stores'
           stores = backend.get_stores
           send_json(client, { success: true, stores: stores }, 200, origin_hdr)
+
+        # SLOT AVAILABILITY: /api/slot-availability?store_id=...
+        when '/api/slot-availability'
+          store_id = query_params['store_id'].to_s.strip
+          if store_id.empty?
+            send_json(client, { error: 'store_id richiesto' }, 400, origin_hdr)
+          else
+            res = backend.get_slot_availability(store_id)
+            send_json(client, res, 200, origin_hdr)
+          end
 
         # STORE PHONES UPDATE: /api/stores/phones
         when '/api/stores/phones'
@@ -556,6 +566,27 @@ loop do
             new_status = json_body['status'] || query_params['status']
             res = backend.update_order_status(order_id, new_status, user)
             code = res[:not_found] ? 404 : (res[:forbidden] ? 403 : (res[:error] ? 400 : 200))
+            send_json(client, res, code, origin_hdr)
+
+          # POST /api/orders/:id/refund (Staff solo ordini nuovi propria sede, Superadmin qualsiasi ordine/importo)
+          elsif raw_path =~ %r{^/api/orders/([^/]+)/refund$} && method == 'POST'
+            user = backend.authenticate_token(extract_auth_token(headers))
+            unless user
+              send_json(client, { error: 'Autenticazione staff richiesta' }, 401, origin_hdr)
+              next
+            end
+            order_id = URI.decode_www_form_component($1)
+            res = backend.refund_order(order_id, json_body['amount'], json_body['reason'], user, nil)
+            code = res[:not_found] ? 404 : (res[:forbidden] ? 403 : (res[:error] ? 400 : 200))
+            send_json(client, res, code, origin_hdr)
+
+          # POST /api/orders/:id/cancel (Cliente con trackingToken prima della piastra, o Staff/Superadmin)
+          elsif raw_path =~ %r{^/api/orders/([^/]+)/cancel$} && method == 'POST'
+            user = backend.authenticate_token(extract_auth_token(headers))
+            order_id = URI.decode_www_form_component($1)
+            tok = json_body['trackingToken'] || query_params['token']
+            res = backend.refund_order(order_id, nil, json_body['reason'], user, tok)
+            code = res[:not_found] ? 404 : (res[:forbidden] ? 403 : (res[:unauthorized] ? 401 : (res[:error] ? 400 : 200)))
             send_json(client, res, code, origin_hdr)
 
           # DELETE /api/menu/:id

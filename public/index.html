@@ -2422,6 +2422,48 @@ const INITIAL_PRODUCTS = [
       };
     }
 
+    const ONLINE_PAYMENT_METHODS = [
+      { id: 'card', icon: '💳', labelIt: 'Carta di Credito / Debito', labelEn: 'Credit / Debit Card', badgeIt: 'Istantaneo ✓', badgeEn: 'Instant ✓', descIt: 'Visa, Mastercard, American Express e carte prepagate.', descEn: 'Visa, Mastercard, Amex and debit cards.' },
+      { id: 'apple_pay', icon: '📱', labelIt: 'Apple Pay / Google Pay', labelEn: 'Apple Pay / Google Pay', badgeIt: 'Tap & Pay ✓', badgeEn: 'Tap & Pay ✓', descIt: 'Paga in un tocco con Apple Pay o Google Pay.', descEn: 'Fast one-tap payment via Apple Pay or Google Pay.' },
+      { id: 'paypal', icon: '🅿️', labelIt: 'PayPal', labelEn: 'PayPal', badgeIt: 'Express ✓', badgeEn: 'Express ✓', descIt: 'Paga rapidamente con il tuo account PayPal.', descEn: 'Pay quickly with your PayPal account.' },
+    ];
+    const isOnlinePaymentMethod = (m) => ['card', 'apple_pay', 'paypal', 'stripe'].includes(m);
+
+    // Calcola le fasce orarie da 15 minuti prenotabili SOLO PER OGGI (mai giorni futuri)
+    function getTodayReservationSlots(storeId, orderType = 'asporto', now = new Date()) {
+      const sched = STORE_SCHEDULES[storeId];
+      if (!sched || sched.wip) return [];
+      const day = now.getDay();
+      const todayWins = sched.windowsByDay[day] || [];
+      if (todayWins.length === 0) return [];
+
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const minStart = Math.ceil((nowMins + 15) / 15) * 15;
+      const cutoff = sched.deliveryCutoffMin ?? null;
+
+      const slots = [];
+      todayWins.forEach(([wStart, wEnd], winIdx) => {
+        let effectiveEnd = Math.min(wEnd, 1440); // Solo nello stesso giorno (max 24:00)
+        if (orderType === 'domicilio' && cutoff != null) {
+          effectiveEnd = Math.min(effectiveEnd, cutoff);
+        }
+        const startFrom = Math.max(wStart, minStart);
+        for (let s = Math.ceil(startFrom / 15) * 15; s + 15 <= effectiveEnd; s += 15) {
+          const e = s + 15;
+          const endLabel = e === 1440 ? '00:00' : formatScheduleMin(e);
+          const label = `${formatScheduleMin(s)}–${endLabel}`;
+          slots.push({
+            value: label,
+            startMin: s,
+            endMin: e,
+            shift: s < 16 * 60 ? 'pranzo' : 'cena',
+            windowIndex: winIdx,
+          });
+        }
+      });
+      return slots;
+    }
+
     // STRADARIO E SUGGERIMENTI INDIRIZZI PER SEDE CON CAP PREDEFINITI
     const CITY_STREETS = {
       catania: {
@@ -3279,6 +3321,7 @@ const INITIAL_PRODUCTS = [
 
     // MODALE SELEZIONE SEDE E MODALITÀ ORDINE (RITIRO O CONSEGNA)
     function LocationOrderModal({ isOpen, onClose, selectedStoreId, currentOrderType, onConfirm, siteConfig }) {
+      const { t } = React.useContext(LangContext);
       if (!isOpen) return null;
 
       const [tempStoreId, setTempStoreId] = React.useState(
@@ -3314,14 +3357,14 @@ const INITIAL_PRODUCTS = [
                   className="h-12 w-auto object-contain drop-shadow" 
                 />
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase bg-[#ffee00] text-black shadow-sm">
-                  <span>📍</span> SELEZIONA LOCATION
+                  <span>📍</span> {t('SELEZIONA LOCATION', 'SELECT LOCATION')}
                 </span>
               </div>
               <h3 className="font-display font-black text-2xl sm:text-3xl text-white tracking-tight">
-                Prima di ordinare, scegli la tua sede
+                {t('Prima di ordinare, scegli la tua sede', 'Before ordering, choose your store')}
               </h3>
               <p className="text-zinc-400 text-xs sm:text-sm mt-1">
-                Seleziona da quale bottega desideri ordinare e come vuoi ricevere il tuo smash.
+                {t('Seleziona da quale bottega desideri ordinare e come vuoi ricevere il tuo smash.', 'Pick your nearest Nip Burger kitchen and how you want to receive your smash.')}
               </p>
             </div>
 
@@ -3330,7 +3373,7 @@ const INITIAL_PRODUCTS = [
               {/* STEP 1: SCEGLI LA SEDE */}
               <div>
                 <label className="font-display font-bold text-xs uppercase tracking-wider text-zinc-300 block mb-2.5">
-                  <span>1. Seleziona la Sede ({STORE_LOCATIONS.length} botteghe)</span>
+                  <span>{t(`1. Seleziona la Sede (${STORE_LOCATIONS.length} botteghe)`, `1. Select Store (${STORE_LOCATIONS.length} locations)`)}</span>
                 </label>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -3405,7 +3448,7 @@ const INITIAL_PRODUCTS = [
               {/* STEP 2: MODALITÀ DI RICEZIONE */}
               <div>
                 <label className="font-display font-bold text-xs uppercase tracking-wider text-zinc-300 block mb-2.5">
-                  2. Come vuoi ricevere l'ordine?
+                  {t("2. Come vuoi ricevere l'ordine?", "2. How would you like to receive your order?")}
                 </label>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -3420,9 +3463,9 @@ const INITIAL_PRODUCTS = [
                   >
                     <span className="text-3xl">🛍️</span>
                     <div>
-                      <div className="font-display font-black text-sm">Ritiro al Locale (Asporto)</div>
+                      <div className="font-display font-black text-sm">{t('Ritiro al Locale (Asporto)', 'Store Pickup (Takeaway)')}</div>
                       <div className={`text-[11px] mt-0.5 ${tempOrderType === 'asporto' ? 'text-zinc-800' : 'text-zinc-400'}`}>
-                        Pronto al banco in ~15-20 min • Zero costi
+                        {t('Pronto al banco in ~15-20 min • Zero costi', 'Ready at the counter in ~15-20 min • Free')}
                       </div>
                     </div>
                   </button>
@@ -3446,13 +3489,13 @@ const INITIAL_PRODUCTS = [
                         <span className="text-3xl">🛵</span>
                         <div>
                           <div className="font-display font-black text-sm">
-                            Consegna a Domicilio
+                            {t('Consegna a Domicilio', 'Home Delivery')}
                             {deliveryBlockedNow && <span className="ml-1.5 text-[10px] text-amber-400 font-bold">(Stop ore {selectedSched.deliveryCutoffLabel})</span>}
                           </div>
                           <div className={`text-[11px] mt-0.5 ${deliveryBlockedNow ? 'text-zinc-400' : (tempOrderType === 'domicilio' ? 'text-zinc-800' : 'text-zinc-400')}`}>
                             {deliveryBlockedNow
                               ? `Rider terminati alle ${selectedSched.deliveryCutoffLabel} • Disponibile solo Ritiro al Locale`
-                              : `Caldo a casa tua in ~35 min • Rider entro le ${selectedSched?.deliveryCutoffLabel || '23:00'}`}
+                              : t(`Caldo a casa tua in ~35 min • Rider entro le ${selectedSched?.deliveryCutoffLabel || '23:00'}`, `Hot to your door in ~35 min • Riders until ${selectedSched?.deliveryCutoffLabel || '23:00'}`)}
                           </div>
                         </div>
                       </button>
@@ -3475,7 +3518,7 @@ const INITIAL_PRODUCTS = [
                     : 'bg-zinc-800 text-zinc-500 cursor-not-allowed'
                 }`}
               >
-                <span>CONFERMA E VAI AL MENÙ</span>
+                <span>{t('CONFERMA E VAI AL MENÙ', 'CONFIRM & GO TO MENU')}</span>
                 <span>→</span>
               </button>
             </div>
@@ -3518,18 +3561,28 @@ const INITIAL_PRODUCTS = [
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ pin })
+            body: JSON.stringify({
+              pin,
+              loginTab,
+              storeId: loginTab === 'staff' ? selectedStore : null
+            })
           });
           const data = await res.json().catch(() => ({}));
           if (res.ok && data.success && data.user) {
             if (loginTab === 'superadmin' && data.user.role !== 'superadmin') {
-              setError('Questo PIN appartiene a uno staff di sede, non a un Superadmin.');
+              const next = failedAttempts + 1;
+              setFailedAttempts(next);
+              setError(next >= 3 ? 'Troppi tentativi falliti! Riprova tra 30 secondi.' : `PIN non valido (${3 - next} tentativi rimasti)`);
+              if (next >= 3) setLockoutUntil(Date.now() + 30000);
               return;
             }
             if (loginTab === 'staff' && data.user.role !== 'superadmin' && data.user.storeId) {
               const userStoreNormalized = data.user.storeId === 'santagata' ? 'sant-agata' : data.user.storeId;
               if (userStoreNormalized !== selectedStore) {
-                setError(`PIN associato a una sede diversa da quella selezionata.`);
+                const next = failedAttempts + 1;
+                setFailedAttempts(next);
+                setError(next >= 3 ? 'Troppi tentativi falliti! Riprova tra 30 secondi.' : `PIN non valido (${3 - next} tentativi rimasti)`);
+                if (next >= 3) setLockoutUntil(Date.now() + 30000);
                 return;
               }
             }
@@ -3801,21 +3854,21 @@ function AvailabilityManagerView({
       <div className="bg-[#12141F] border border-zinc-800 rounded-3xl p-6 shadow-xl relative overflow-hidden">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-zinc-800">
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-xl">🍔</span>
+              <div className="flex items-center gap-2 mb-1">
+              <span className="text-xl">{isSuperadmin ? '🍔' : '🚫'}</span>
               <h3 className="font-display font-black text-xl text-white">
                 {isSuperadmin 
                   ? 'Disponibilità Menù per Sede' 
-                  : `Disponibilità Menù · Bottega di ${session.storeName}`}
+                  : `Prodotti Esauriti · ${session.storeName}`}
               </h3>
               <span className="bg-[#ffee00]/10 text-[#ffee00] text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border border-[#ffee00]/30">
-                Controllo Manuale
+                {isSuperadmin ? 'Controllo Manuale' : 'Sede ' + session.storeName}
               </span>
             </div>
             <p className="text-xs text-zinc-400 max-w-2xl">
               {isSuperadmin
                 ? 'La disponibilità è gestita manualmente per ogni singola bottega. Seleziona la sede per attivare o impostare come "Esaurito" qualsiasi piatto.'
-                : `Gestisci in tempo reale la disponibilità della piastra e della dispensa di ${session.storeName}. I prodotti esauriti non potranno essere ordinati dai clienti di questa sede.`}
+                : `Tocca un prodotto se oggi è finito in cucina a ${session.storeName}: i clienti non potranno ordinarlo finché non lo riattivi.`}
             </p>
           </div>
 
@@ -6044,6 +6097,7 @@ function ManagementDashboardView({
   session,
   orders,
   onUpdateOrderStatus,
+  onRefundOrder,
   products,
   storeAvailability,
   onToggleStoreProductAvailability,
@@ -6062,6 +6116,14 @@ function ManagementDashboardView({
   const [activeTab, setActiveTab] = React.useState('kds'); // 'kds' | 'reports' | 'availability' | 'menu_editor' | 'cms_structural'
   const [superadminStoreFilter, setSuperadminStoreFilter] = React.useState('all');
   const [kdsMobileFilter, setKdsMobileFilter] = React.useState('all'); // 'all' | 'ricevuto' | 'in_preparazione' | 'pronto'
+  const [kdsTimingFilter, setKdsTimingFilter] = React.useState('all'); // 'all' | 'now' | 'scheduled'
+
+  // Protezione ruolo: il cassiere/staff vede solo Ordini Cucina, Totali di Oggi e Prodotti Esauriti della propria sede
+  React.useEffect(() => {
+    if (!isSuperadmin && !['kds', 'daily_totals', 'availability'].includes(activeTab)) {
+      setActiveTab('kds');
+    }
+  }, [isSuperadmin, activeTab]);
 
   const handleTestChime = () => {
     try {
@@ -6094,6 +6156,33 @@ function ManagementDashboardView({
     return orders.filter(o => o.storeId === effectiveStoreFilter);
   }, [orders, effectiveStoreFilter]);
 
+  // Ordinamento intelligente Cucina KDS:
+  // 1) Immediati prima (FIFO cronologico per preparazione immediata)
+  // 2) Prenotazioni ordinate per fascia oraria crescente (es. 12:00, 12:15, 19:30...)
+  const getSlotStartMin = (slotStr) => {
+    const m = String(slotStr || '').match(/^(\d{2}):(\d{2})/);
+    return m ? (parseInt(m[1], 10) * 60 + parseInt(m[2], 10)) : 9999;
+  };
+
+  const kdsSortedOrders = React.useMemo(() => {
+    const filtered = visibleOrders.filter(o => {
+      const isSched = Boolean(o.isScheduled || o.scheduledSlot);
+      if (kdsTimingFilter === 'now') return !isSched;
+      if (kdsTimingFilter === 'scheduled') return isSched;
+      return true;
+    });
+    return [...filtered].sort((a, b) => {
+      const aSched = Boolean(a.isScheduled || a.scheduledSlot);
+      const bSched = Boolean(b.isScheduled || b.scheduledSlot);
+      if (aSched !== bSched) return aSched ? 1 : -1;
+      if (aSched && bSched) {
+        const diffSlot = getSlotStartMin(a.scheduledSlot) - getSlotStartMin(b.scheduledSlot);
+        if (diffSlot !== 0) return diffSlot;
+      }
+      return new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime();
+    });
+  }, [visibleOrders, kdsTimingFilter]);
+
   // Statistiche aggregate
   const totalRevenue = React.useMemo(() => {
     return visibleOrders.reduce((sum, o) => sum + (o.total || 0), 0);
@@ -6106,6 +6195,209 @@ function ManagementDashboardView({
   const completedOrdersCount = React.useMemo(() => {
     return visibleOrders.filter(o => o.status === 'pronto' || o.status === 'completato').length;
   }, [visibleOrders]);
+
+  // Totali giornalieri della sede (per chiusura cassa semplice del cassiere, esclusi annullati)
+  const dailyTotals = React.useMemo(() => {
+    const todayKey = new Date().toDateString();
+    const todayOrders = visibleOrders.filter(o => {
+      if (!o.createdAt) return true;
+      return new Date(o.createdAt).toDateString() === todayKey;
+    });
+    const validToday = todayOrders.filter(o => o.status !== 'annullato');
+    const cancelledToday = todayOrders.filter(o => o.status === 'annullato');
+    const sumTotal = (arr) => arr.reduce((s, o) => s + (o.total || 0), 0);
+
+    const cashOrders = validToday.filter(o => o.paymentMethod === 'cash');
+    const posOrders = validToday.filter(o => o.paymentMethod === 'pos_delivery');
+    const onlineOrders = validToday.filter(o => !['cash', 'pos_delivery'].includes(o.paymentMethod));
+    const refundedToday = todayOrders.filter(o => o.refundStatus === 'REFUNDED' || o.refundStatus === 'PARTIAL_REFUNDED');
+
+    return {
+      count: validToday.length,
+      cancelledCount: cancelledToday.length,
+      refundedTotal: refundedToday.reduce((s, o) => s + (o.refundAmount || 0), 0),
+      refundedCount: refundedToday.length,
+      total: sumTotal(validToday),
+      cashTotal: sumTotal(cashOrders),
+      cashCount: cashOrders.length,
+      posTotal: sumTotal(posOrders),
+      posCount: posOrders.length,
+      onlineTotal: sumTotal(onlineOrders),
+      onlineCount: onlineOrders.length,
+      pickupCount: validToday.filter(o => o.orderType !== 'domicilio').length,
+      deliveryCount: validToday.filter(o => o.orderType === 'domicilio').length,
+      completedCount: validToday.filter(o => o.status === 'completato').length,
+      inProgressCount: validToday.filter(o => o.status !== 'completato').length,
+    };
+  }, [visibleOrders]);
+
+  // Scheda ordine ultra-semplice e leggibile per cassieri e cucina (niente gergo tecnico)
+  const renderKitchenOrderCard = (order, stage) => {
+    const isOnlinePaid = !['cash', 'pos_delivery'].includes(order.paymentMethod);
+    const totalStr = `€${(order.total || 0).toFixed(2)}`;
+    const storeLabel = order.storeName || STORE_LOCATIONS.find(s => s.id === order.storeId)?.name;
+
+    const paymentBanner = order.paymentMethod === 'cash'
+      ? (order.orderType === 'asporto'
+          ? `💶 INCASSA ALLA CASSA: ${totalStr}`
+          : `💵 RIDER INCASSA CONTANTI: ${totalStr}`)
+      : (order.paymentMethod === 'pos_delivery'
+          ? `📱 RIDER PORTA POS: ${totalStr}`
+          : `✅ GIÀ PAGATO ONLINE (${totalStr})`);
+
+    const borderAccent = stage === 'in_preparazione'
+      ? 'border-orange-500/60'
+      : (stage === 'pronto' ? 'border-emerald-500/60' : 'border-zinc-700/90 hover:border-[#ffee00]/60');
+
+    return (
+      <div key={order.id} className={`bg-[#171A24] border-2 ${borderAccent} rounded-2xl p-4 space-y-3 shadow-lg transition-all`}>
+        {/* Riga superiore: Numero Ordine + Ritiro/Consegna */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="font-mono font-black text-base text-white bg-black/50 px-2.5 py-0.5 rounded-lg border border-zinc-700">
+              #{order.id}
+            </span>
+            {isSuperadmin && (
+              <span className="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-md font-bold uppercase">
+                📍 {storeLabel}
+              </span>
+            )}
+          </div>
+          <span className={`text-[11px] font-black uppercase px-2.5 py-1 rounded-xl shrink-0 ${
+            order.orderType === 'domicilio'
+              ? 'bg-purple-600/30 text-purple-200 border border-purple-400/40'
+              : 'bg-blue-600/30 text-blue-200 border border-blue-400/40'
+          }`}>
+            {order.orderType === 'domicilio' ? '🛵 A DOMICILIO' : '🛍️ AL BANCO'}
+          </span>
+        </div>
+
+        {/* Fascia oraria se prenotato oggi */}
+        {order.scheduledSlot && (
+          <div className="bg-[#ffee00] text-black px-3 py-2 rounded-xl font-black text-xs flex items-center justify-between shadow-sm">
+            <span>📅 {order.orderType === 'domicilio' ? 'CONSEGNA PRENOTATA' : 'RITIRO PRENOTATO'}</span>
+            <span className="font-mono text-sm">ORE {order.scheduledSlot}</span>
+          </div>
+        )}
+
+        {/* Cliente + Telefono + Indirizzo */}
+        <div className="space-y-1">
+          <p className="text-sm text-white font-black flex items-center justify-between gap-2 flex-wrap">
+            <span>👤 {order.customerName}</span>
+            {order.customerPhone && (
+              <span className="text-xs font-mono text-zinc-300 font-semibold">📞 {order.customerPhone}</span>
+            )}
+          </p>
+          {order.address && (
+            <div className="text-xs text-amber-200 font-semibold bg-amber-950/50 p-2 rounded-xl border border-amber-500/30 flex items-start gap-1.5">
+              <span>🏠</span>
+              <span className="leading-snug">{order.address}</span>
+            </div>
+          )}
+        </div>
+
+        {/* Istruzione Pagamento chiarissima */}
+        <div className={`text-xs font-black px-3 py-2 rounded-xl border text-center ${
+          isOnlinePaid
+            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+            : (order.paymentMethod === 'pos_delivery'
+                ? 'bg-purple-500/15 text-purple-200 border-purple-500/40'
+                : 'bg-amber-500/20 text-amber-200 border-amber-400/50')
+        }`}>
+          {paymentBanner}
+        </div>
+
+        {/* Elenco piatti grande e chiaro */}
+        <div className="bg-[#0F1219] p-3 rounded-xl border border-zinc-800 space-y-2">
+          {order.items.map((it, idx) => (
+            <div key={idx} className="pb-1.5 last:pb-0 border-b border-zinc-800/70 last:border-0">
+              <div className="text-sm font-black text-white">
+                {it.quantity}× {it.name}
+                {it.size && <span className="text-xs text-zinc-300 font-bold ml-1.5">({it.size})</span>}
+              </div>
+              {it.friesOption && <div className="text-xs text-amber-300 font-semibold">🍟 Patatine: {it.friesOption}</div>}
+              {it.drinkOption && <div className="text-xs text-amber-300 font-semibold">🥤 Bibita: {it.drinkOption}</div>}
+              {it.dietOption && it.dietOption !== 'Classico' && (
+                <div className="text-xs text-sky-300 font-black uppercase">🌾 {it.dietOption}</div>
+              )}
+              {it.extras?.length > 0 && <div className="text-xs text-emerald-300 font-bold">+ Aggiungi: {it.extras.join(', ')}</div>}
+              {it.removed?.length > 0 && <div className="text-xs text-red-400 font-black">✕ SENZA: {it.removed.join(', ')}</div>}
+              {it.notes && <div className="text-xs text-[#ffee00] font-bold mt-0.5">📝 Nota: "{it.notes}"</div>}
+            </div>
+          ))}
+        </div>
+
+        {/* Pulsanti azione grandi e intuitivi + tasto di sicurezza ben visibile */}
+        <div className="space-y-2 pt-1">
+          {stage === 'ricevuto' && (
+            <>
+              <button
+                type="button"
+                onClick={() => onUpdateOrderStatus(order.id, 'in_preparazione')}
+                className="w-full bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-sm py-3.5 rounded-2xl transition-all cursor-pointer shadow-lg active:scale-95"
+              >
+                🔥 INIZIA A PREPARARE →
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const confirmMsg = isOnlinePaid
+                    ? `Vuoi davvero annullare l'ordine #${order.id} di ${order.customerName}?\n\nL'ordine è già stato pagato online: annullandolo partirà il rimborso automatico di ${totalStr}.`
+                    : `Vuoi davvero annullare l'ordine #${order.id} di ${order.customerName}?`;
+                  if (window.confirm(confirmMsg)) {
+                    if (isOnlinePaid && onRefundOrder) {
+                      onRefundOrder(order.id, null, 'Annullato da cassa/cucina');
+                    } else {
+                      onUpdateOrderStatus(order.id, 'annullato');
+                    }
+                  }
+                }}
+                className="w-full bg-red-950/50 hover:bg-red-900/70 text-red-200 border border-red-500/40 font-bold text-xs py-2 rounded-xl transition-all cursor-pointer"
+              >
+                {isOnlinePaid ? '✕ Annulla & Rimborsa' : '✕ Annulla ordine'}
+              </button>
+            </>
+          )}
+          {stage === 'in_preparazione' && (
+            <>
+              <button
+                type="button"
+                onClick={() => onUpdateOrderStatus(order.id, 'pronto')}
+                className="w-full bg-emerald-400 hover:bg-emerald-300 text-black font-display font-black text-sm py-3.5 rounded-2xl transition-all cursor-pointer shadow-lg active:scale-95"
+              >
+                ✅ È PRONTO! →
+              </button>
+              <button
+                type="button"
+                onClick={() => onUpdateOrderStatus(order.id, 'ricevuto')}
+                className="w-full bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border border-zinc-600 font-bold text-xs py-2.5 rounded-xl transition-all cursor-pointer"
+              >
+                ↩ Torna indietro a "Nuovi"
+              </button>
+            </>
+          )}
+          {stage === 'pronto' && (
+            <>
+              <button
+                type="button"
+                onClick={() => onUpdateOrderStatus(order.id, 'completato')}
+                className="w-full bg-blue-500 hover:bg-blue-400 text-white font-display font-black text-sm py-3.5 rounded-2xl transition-all cursor-pointer shadow-lg active:scale-95"
+              >
+                {order.orderType === 'domicilio' ? '🛵 AFFIDATO AL RIDER ✓' : '🤝 CONSEGNATO AL CLIENTE ✓'}
+              </button>
+              <button
+                type="button"
+                onClick={() => onUpdateOrderStatus(order.id, 'in_preparazione')}
+                className="w-full bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border border-zinc-600 font-bold text-xs py-2.5 rounded-xl transition-all cursor-pointer"
+              >
+                ↩ Torna indietro a "In Cucina"
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div className="min-h-screen bg-[#090A0F] text-zinc-100 flex flex-col font-sans">
@@ -6130,7 +6422,7 @@ function ManagementDashboardView({
                     : 'bg-emerald-500 text-black shadow-sm'
                 }`}>
                   <span>●</span>
-                  <span>{isSuperadmin ? '👑 SUPERADMIN' : `👨‍🍳 STAFF BOTTEGA`}</span>
+                  <span>{isSuperadmin ? '👑 SUPERADMIN' : `👩‍🍳 CASSA & CUCINA`}</span>
                 </span>
                 <span className="text-zinc-400 text-xs font-bold">
                   {isSuperadmin ? 'Direzione Generale' : `Sede di ${session.storeName}`}
@@ -6163,7 +6455,7 @@ function ManagementDashboardView({
               <div className="bg-[#171A24] px-3.5 py-1.5 rounded-xl border border-zinc-700/80 text-xs flex items-center gap-2">
                 <span className="text-emerald-400">📍</span>
                 <span className="font-bold text-white">{session.storeName}</span>
-                <span className="text-[10px] text-zinc-400 font-mono">(Accesso vincolato alla bottega)</span>
+                <span className="text-[10px] text-zinc-400 font-medium">Solo questa sede</span>
               </div>
             )}
           </div>
@@ -6207,47 +6499,69 @@ function ManagementDashboardView({
           <button
             type="button"
             onClick={() => setActiveTab('kds')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
+            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
               activeTab === 'kds'
                 ? 'bg-[#ffee00] text-black font-black shadow-md'
                 : 'text-zinc-400 hover:text-white hover:bg-zinc-800/60'
             }`}
           >
-            <span>👨‍🍳</span>
-            <span>Schermo Cucina (KDS)</span>
+            <span>🍔</span>
+            <span>{isSuperadmin ? 'Schermo Cucina (KDS)' : 'Ordini da Fare'}</span>
             <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold ${activeTab === 'kds' ? 'bg-black text-[#ffee00]' : 'bg-zinc-800 text-zinc-300'}`}>
               {visibleOrders.filter(o => o.status !== 'completato').length}
             </span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab('reports')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
-              activeTab === 'reports'
-                ? 'bg-[#ffee00] text-black font-black shadow-md'
-                : 'text-zinc-400 hover:text-white hover:bg-zinc-800/60'
-            }`}
-          >
-            <span>📊</span>
-            <span>{isSuperadmin ? 'Report & Storico Sedi' : 'Riepilogo Bottega'}</span>
-            <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold ${activeTab === 'reports' ? 'bg-black text-[#ffee00]' : 'bg-zinc-800 text-zinc-300'}`}>
-              €{totalRevenue.toFixed(2)}
-            </span>
-          </button>
+          {/* TAB 2: REPORT & STORICO SEDI (SOLO SUPERADMIN — cassieri non hanno accesso a fatturato/report) */}
+          {isSuperadmin && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('reports')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
+                activeTab === 'reports'
+                  ? 'bg-[#ffee00] text-black font-black shadow-md'
+                  : 'text-zinc-400 hover:text-white hover:bg-zinc-800/60'
+              }`}
+            >
+              <span>📊</span>
+              <span>Report & Storico Sedi</span>
+              <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold ${activeTab === 'reports' ? 'bg-black text-[#ffee00]' : 'bg-zinc-800 text-zinc-300'}`}>
+                €{totalRevenue.toFixed(2)}
+              </span>
+            </button>
+          )}
 
-          {/* TAB 3: DISPONIBILITÀ MENÙ (STAFF BOTTEGA O SUPERADMIN) */}
+          {/* TAB CASSIERE: TOTALI DI OGGI (SOLO PROPRIA SEDE, NESSUN DATO MULTI-SEDE) */}
+          {!isSuperadmin && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('daily_totals')}
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
+                activeTab === 'daily_totals'
+                  ? 'bg-[#ffee00] text-black font-black shadow-md'
+                  : 'text-zinc-400 hover:text-white hover:bg-zinc-800/60'
+              }`}
+            >
+              <span>💶</span>
+              <span>Totali di Oggi</span>
+              <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold ${activeTab === 'daily_totals' ? 'bg-black text-[#ffee00]' : 'bg-zinc-800 text-zinc-300'}`}>
+                €{dailyTotals.total.toFixed(2)}
+              </span>
+            </button>
+          )}
+
+          {/* TAB 3: PRODOTTI ESAURITI / DISPONIBILITÀ (STAFF SOLO PROPRIA SEDE, SUPERADMIN TUTTE) */}
           <button
             type="button"
             onClick={() => setActiveTab('availability')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
+            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
               activeTab === 'availability'
                 ? 'bg-[#ffee00] text-black font-black shadow-md'
                 : 'text-zinc-400 hover:text-white hover:bg-zinc-800/60'
             }`}
           >
-            <span>⚡</span>
-            <span>{isSuperadmin ? 'Disponibilità Sedi' : `Disponibilità ${session.storeName}`}</span>
+            <span>{isSuperadmin ? '⚡' : '🚫'}</span>
+            <span>{isSuperadmin ? 'Disponibilità Sedi' : 'Prodotti Esauriti'}</span>
           </button>
 
           {/* TAB 4: GESTIONE CATALOGO MENÙ & SMASH (SOLO SUPERADMIN) */}
@@ -6287,328 +6601,167 @@ function ManagementDashboardView({
       {/* CONTENUTO DELLE TAB */}
       <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-6">
         
-        {/* TAB 1: SCHERMO CUCINA (KDS) */}
+        {/* TAB 1: ORDINI CUCINA & BANCO */}
         {activeTab === 'kds' && (
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-zinc-800 gap-3">
               <div>
-                <h3 className="font-display font-black text-xl text-white">
-                  Comande Cucina · {isSuperadmin ? (superadminStoreFilter === 'all' ? 'Tutte le Sedi' : STORE_LOCATIONS.find(s => s.id === superadminStoreFilter)?.name) : session.storeName}
+                <h3 className="font-display font-black text-xl sm:text-2xl text-white">
+                  {isSuperadmin
+                    ? `Cucina · ${superadminStoreFilter === 'all' ? 'Tutte le Sedi' : STORE_LOCATIONS.find(s => s.id === superadminStoreFilter)?.name}`
+                    : `Ordini di ${session.storeName}`}
                 </h3>
-                <p className="text-zinc-400 text-xs">
-                  Visualizzazione in tempo reale per la bottega di {isSuperadmin ? (superadminStoreFilter === 'all' ? 'tutto il network Nip' : STORE_LOCATIONS.find(s => s.id === superadminStoreFilter)?.name) : session.storeName}
+                <p className="text-zinc-400 text-xs sm:text-sm">
+                  Tocca il pulsante grande sotto ogni ordine per farlo avanzare passo dopo passo.
                 </p>
               </div>
-              <div className="flex items-center gap-2 text-xs">
-                <span className="text-zinc-400">Totale comande in coda:</span>
-                <span className="font-mono bg-amber-400 text-black font-bold px-2 py-0.5 rounded-full">
-                  {visibleOrders.length}
-                </span>
-              </div>
-            </div>
-
-            {/* BARRA SMARTPHONE OTTIMIZZATA PER TELEFONI CUCINA */}
-            <div className="bg-[#171A24] border border-zinc-700/80 rounded-2xl p-3 flex flex-col sm:flex-row items-center justify-between gap-3 shadow">
-              <div className="flex items-center gap-2.5 w-full sm:w-auto">
+              <div className="flex items-center gap-2.5">
                 <button
                   type="button"
                   onClick={handleTestChime}
-                  className="w-full sm:w-auto flex items-center justify-center gap-2 px-3 py-2 bg-zinc-800 hover:bg-zinc-700 text-amber-300 text-xs font-bold rounded-xl border border-amber-500/30 transition-all cursor-pointer active:scale-95"
+                  className="flex items-center justify-center gap-2 px-4 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-amber-300 text-xs font-bold rounded-xl border border-amber-500/30 transition-all cursor-pointer active:scale-95"
                 >
-                  <span>🔔</span>
-                  <span>Test Suono KDS (Din-Don)</span>
+                  <span>🔊</span>
+                  <span>Prova Campanello</span>
                 </button>
               </div>
+            </div>
 
-              {/* Tasti Filtro Rapido Stati (Touch-friendly per Smartphone) */}
-              <div className="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
+            {/* BARRA FILTRI SEMPLIFICATA (TOUCH GRANDE) */}
+            <div className="bg-[#171A24] border border-zinc-700/80 rounded-2xl p-3 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 shadow">
+              {/* Filtro Stati per Tablet/Smartphone */}
+              <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0">
                 <button
                   type="button"
                   onClick={() => setKdsMobileFilter('all')}
-                  className={`flex-1 sm:flex-none px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer active:scale-95 ${
+                  className={`flex-1 lg:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer active:scale-95 ${
                     kdsMobileFilter === 'all'
                       ? 'bg-[#ffee00] text-black font-black shadow'
                       : 'bg-zinc-800 text-zinc-300 hover:text-white'
                   }`}
                 >
-                  Tutti ({visibleOrders.length})
+                  Tutti ({kdsSortedOrders.filter(o => o.status !== 'completato').length})
                 </button>
                 <button
                   type="button"
                   onClick={() => setKdsMobileFilter('ricevuto')}
-                  className={`flex-1 sm:flex-none px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer active:scale-95 ${
+                  className={`flex-1 lg:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer active:scale-95 ${
                     kdsMobileFilter === 'ricevuto'
                       ? 'bg-amber-400 text-black font-black shadow'
                       : 'bg-zinc-800 text-zinc-300 hover:text-amber-400'
                   }`}
                 >
-                  1. Da Fare ({visibleOrders.filter(o => o.status === 'ricevuto').length})
+                  1. Nuovi ({kdsSortedOrders.filter(o => o.status === 'ricevuto').length})
                 </button>
                 <button
                   type="button"
                   onClick={() => setKdsMobileFilter('in_preparazione')}
-                  className={`flex-1 sm:flex-none px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer active:scale-95 ${
+                  className={`flex-1 lg:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer active:scale-95 ${
                     kdsMobileFilter === 'in_preparazione'
                       ? 'bg-orange-500 text-black font-black shadow'
                       : 'bg-zinc-800 text-zinc-300 hover:text-orange-400'
                   }`}
                 >
-                  2. Piastra ({visibleOrders.filter(o => o.status === 'in_preparazione').length})
+                  2. In Cucina ({kdsSortedOrders.filter(o => o.status === 'in_preparazione').length})
                 </button>
                 <button
                   type="button"
                   onClick={() => setKdsMobileFilter('pronto')}
-                  className={`flex-1 sm:flex-none px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer active:scale-95 ${
+                  className={`flex-1 lg:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer active:scale-95 ${
                     kdsMobileFilter === 'pronto'
                       ? 'bg-emerald-400 text-black font-black shadow'
                       : 'bg-zinc-800 text-zinc-300 hover:text-emerald-400'
                   }`}
                 >
-                  3. Pronti ({visibleOrders.filter(o => o.status === 'pronto').length})
+                  3. Pronti ({kdsSortedOrders.filter(o => o.status === 'pronto').length})
+                </button>
+              </div>
+
+              {/* Filtro Orari: Subito vs Prenotazioni */}
+              <div className="flex items-center gap-2 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => setKdsTimingFilter('all')}
+                  className={`px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    kdsTimingFilter === 'all' ? 'bg-white text-black font-black' : 'bg-zinc-800 text-zinc-300 hover:text-white'
+                  }`}
+                >
+                  Tutti gli orari
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setKdsTimingFilter('now')}
+                  className={`px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    kdsTimingFilter === 'now' ? 'bg-emerald-400 text-black font-black' : 'bg-zinc-800 text-zinc-300 hover:text-white'
+                  }`}
+                >
+                  ⚡ Subito ({visibleOrders.filter(o => !(o.isScheduled || o.scheduledSlot)).length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setKdsTimingFilter('scheduled')}
+                  className={`px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    kdsTimingFilter === 'scheduled' ? 'bg-[#ffee00] text-black font-black' : 'bg-zinc-800 text-zinc-300 hover:text-white'
+                  }`}
+                >
+                  📅 Prenotati ({visibleOrders.filter(o => (o.isScheduled || o.scheduledSlot)).length})
                 </button>
               </div>
             </div>
 
-            {/* Griglia a 3 colonne stile KDS Professionale Fast Food */}
+            {/* 3 COLONNE CHIARE E PULITE */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
-              
-              {/* COLONNA 1: DA PREPARARE (RICEVUTO) */}
+
+              {/* COLONNA 1: NUOVI ORDINI */}
               <div className={`bg-[#12141C] border border-zinc-800/90 rounded-3xl p-4 shadow-xl ${kdsMobileFilter === 'all' || kdsMobileFilter === 'ricevuto' ? 'block' : 'hidden md:block'}`}>
                 <div className="flex items-center justify-between pb-3 mb-3 border-b border-zinc-800">
-                  <span className="font-display font-black text-xs text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
-                    <span>1. Da Preparare</span>
+                  <span className="font-display font-black text-sm text-[#ffee00] uppercase tracking-wide">
+                    1. Nuovi Ordini
                   </span>
-                  <span className="text-xs bg-zinc-800 px-2 py-0.5 rounded-full font-mono font-bold text-zinc-300">
-                    {visibleOrders.filter(o => o.status === 'ricevuto').length}
+                  <span className="text-xs bg-amber-400 text-black px-2.5 py-0.5 rounded-full font-mono font-black">
+                    {kdsSortedOrders.filter(o => o.status === 'ricevuto').length}
                   </span>
                 </div>
-
                 <div className="space-y-3.5">
-                  {visibleOrders.filter(o => o.status === 'ricevuto').map(order => (
-                    <div key={order.id} className="bg-[#171A24] border border-zinc-700/80 rounded-2xl p-3.5 space-y-3 shadow-md hover:border-amber-400/50 transition-all">
-                      <div className="flex items-start justify-between">
-                        <div>
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-mono font-black text-sm text-white">#{order.id}</span>
-                            <span className="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-md font-bold uppercase">
-                              📍 {order.storeName || STORE_LOCATIONS.find(s => s.id === order.storeId)?.name}
-                            </span>
-                          </div>
-                          <p className="text-xs text-zinc-300 font-bold mt-1">
-                            👤 {order.customerName} <span className="text-zinc-400 font-normal">({order.customerPhone})</span>
-                          </p>
-                          {order.address && (
-                            <div className="text-[11px] text-amber-300 font-medium mt-1 bg-amber-950/40 p-1.5 rounded-lg border border-amber-500/20 flex items-start gap-1">
-                              <span>🏠</span>
-                              <span className="leading-tight">{order.address}</span>
-                            </div>
-                          )}
-                          {/* Badge Modalità di Pagamento (Contanti / POS / Online) */}
-                          <div className="mt-1 flex items-center gap-1.5 flex-wrap">
-                            <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-md flex items-center gap-1 ${
-                              order.paymentMethod === 'cash'
-                                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                                : (order.paymentMethod === 'pos_delivery'
-                                    ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
-                                    : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40')
-                            }`}>
-                              {order.paymentMethod === 'cash' 
-                                ? (order.orderType === 'asporto' ? '🏪 Paga alla Cassa' : '💵 Contanti al Rider') 
-                                : (order.paymentMethod === 'pos_delivery' 
-                                    ? '📱 Portare POS' 
-                                    : '✓ Pagato Online')}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="text-right">
-                          <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-md ${
-                            order.orderType === 'domicilio' 
-                              ? 'bg-purple-900/60 text-purple-200 border border-purple-500/30' 
-                              : 'bg-blue-900/60 text-blue-200 border border-blue-500/30'
-                          }`}>
-                            {order.orderType === 'domicilio' ? '🛵 Domicilio' : '🛍️ Ritiro'}
-                          </span>
-                          <div className="text-[10px] font-mono text-zinc-400 mt-1 font-bold">
-                            €{(order.total || 0).toFixed(2)}
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Lista Piatti Comanda */}
-                      <div className="bg-[#11131C] p-2.5 rounded-xl border border-zinc-800 space-y-1.5 text-xs">
-                        {order.items.map((it, idx) => (
-                          <div key={idx} className="flex justify-between items-start text-zinc-200">
-                            <div>
-                              <span className="font-bold text-white">{it.quantity}x {it.name}</span>
-                              {it.size && <span className="text-[10px] text-zinc-400 ml-1">({it.size})</span>}
-                              {it.friesOption && (
-                                <div className="text-[10px] text-amber-300">Patatine: {it.friesOption}</div>
-                              )}
-                              {it.drinkOption && (
-                                <div className="text-[10px] text-amber-300">Bibita: {it.drinkOption}</div>
-                              )}
-                              {it.dietOption && it.dietOption !== 'Classico' && (
-                                <div className="text-[10px] text-sky-300 font-bold">Opzione: {it.dietOption}</div>
-                              )}
-                              {it.extras?.length > 0 && (
-                                <div className="text-[10px] text-emerald-400">+ {it.extras.join(', ')}</div>
-                              )}
-                              {it.removed?.length > 0 && (
-                                <div className="text-[10px] text-red-400">✕ Senza {it.removed.join(', ')}</div>
-                              )}
-                              {it.notes && (
-                                <div className="text-[10px] text-amber-300 italic">Nota: "{it.notes}"</div>
-                              )}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => onUpdateOrderStatus(order.id, 'in_preparazione')}
-                        className="w-full bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-xs py-2.5 rounded-xl transition-all cursor-pointer shadow-md"
-                      >
-                        Metti sulla Piastra 🔥
-                      </button>
-                    </div>
-                  ))}
-                  {visibleOrders.filter(o => o.status === 'ricevuto').length === 0 && (
-                    <p className="text-center py-8 text-zinc-500 text-xs italic">Nessun ordine in attesa di piastra.</p>
+                  {kdsSortedOrders.filter(o => o.status === 'ricevuto').map(order => renderKitchenOrderCard(order, 'ricevuto'))}
+                  {kdsSortedOrders.filter(o => o.status === 'ricevuto').length === 0 && (
+                    <p className="text-center py-8 text-zinc-500 text-xs italic">Nessun nuovo ordine in arrivo.</p>
                   )}
                 </div>
               </div>
 
-              {/* COLONNA 2: SULLA PIASTRA / IN PREPARAZIONE */}
+              {/* COLONNA 2: IN CUCINA */}
               <div className={`bg-[#12141C] border border-zinc-800/90 rounded-3xl p-4 shadow-xl ${kdsMobileFilter === 'all' || kdsMobileFilter === 'in_preparazione' ? 'block' : 'hidden md:block'}`}>
                 <div className="flex items-center justify-between pb-3 mb-3 border-b border-zinc-800">
-                  <span className="font-display font-black text-xs text-orange-400 uppercase tracking-wider flex items-center gap-1.5">
-                    <span>2. Sulla Piastra 🔥</span>
+                  <span className="font-display font-black text-sm text-orange-400 uppercase tracking-wide">
+                    2. In Cucina 🔥
                   </span>
-                  <span className="text-xs bg-zinc-800 px-2 py-0.5 rounded-full font-mono font-bold text-zinc-300">
-                    {visibleOrders.filter(o => o.status === 'in_preparazione').length}
+                  <span className="text-xs bg-orange-500 text-black px-2.5 py-0.5 rounded-full font-mono font-black">
+                    {kdsSortedOrders.filter(o => o.status === 'in_preparazione').length}
                   </span>
                 </div>
-
                 <div className="space-y-3.5">
-                  {visibleOrders.filter(o => o.status === 'in_preparazione').map(order => (
-                    <div key={order.id} className="bg-[#171A24] border border-orange-500/40 rounded-2xl p-3.5 space-y-3 shadow-md">
-                      <div className="flex items-start justify-between">
-                        <div>
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-mono font-black text-sm text-white">#{order.id}</span>
-                            <span className="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-md font-bold uppercase">
-                              📍 {order.storeName || STORE_LOCATIONS.find(s => s.id === order.storeId)?.name}
-                            </span>
-                          </div>
-                          <p className="text-xs text-zinc-300 font-bold mt-1">{order.customerName}</p>
-                          {order.address && (
-                            <p className="text-[11px] text-zinc-400 mt-0.5">🛵 {order.address}</p>
-                          )}
-                          {/* Badge Modalità di Pagamento */}
-                          <div className="mt-1 flex items-center gap-1.5 flex-wrap">
-                            <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-md flex items-center gap-1 ${
-                              order.paymentMethod === 'cash'
-                                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                                : (order.paymentMethod === 'pos_delivery'
-                                    ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
-                                    : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40')
-                            }`}>
-                              {order.paymentMethod === 'cash' 
-                                ? (order.orderType === 'asporto' ? '🏪 Paga alla Cassa' : '💵 Contanti al Rider') 
-                                : (order.paymentMethod === 'pos_delivery' 
-                                    ? '📱 Portare POS' 
-                                    : '✓ Pagato Online')}
-                            </span>
-                          </div>
-                        </div>
-                        <span className="text-[10px] font-mono text-[#ffee00] font-bold">€{(order.total || 0).toFixed(2)}</span>
-                      </div>
-
-                      <div className="bg-[#11131C] p-2.5 rounded-xl border border-zinc-800 space-y-1.5 text-xs">
-                        {order.items.map((it, idx) => (
-                          <div key={idx} className="text-zinc-200">
-                            <div className="font-bold text-white">{it.quantity}x {it.name} {it.size && <span className="text-[10px] text-zinc-400 font-normal">({it.size})</span>}</div>
-                            {it.friesOption && <div className="text-[10px] text-amber-300">Patatine: {it.friesOption}</div>}
-                            {it.drinkOption && <div className="text-[10px] text-amber-300">Bibita: {it.drinkOption}</div>}
-                            {it.dietOption && it.dietOption !== 'Classico' && <div className="text-[10px] text-sky-300 font-bold">Opzione: {it.dietOption}</div>}
-                            {it.extras?.length > 0 && <div className="text-[10px] text-emerald-400">+ {it.extras.join(', ')}</div>}
-                            {it.removed?.length > 0 && <div className="text-[10px] text-red-400">✕ Senza {it.removed.join(', ')}</div>}
-                            {it.notes && <div className="text-[10px] text-amber-300 italic">Nota: "{it.notes}"</div>}
-                          </div>
-                        ))}
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => onUpdateOrderStatus(order.id, 'pronto')}
-                        className="w-full bg-emerald-500 hover:bg-emerald-400 text-black font-display font-black text-xs py-2.5 rounded-xl transition-all cursor-pointer shadow-md"
-                      >
-                        Segna come Pronto 🍔
-                      </button>
-                    </div>
-                  ))}
-                  {visibleOrders.filter(o => o.status === 'in_preparazione').length === 0 && (
-                    <p className="text-center py-8 text-zinc-500 text-xs italic">Nessun panino attualmente sulla piastra.</p>
+                  {kdsSortedOrders.filter(o => o.status === 'in_preparazione').map(order => renderKitchenOrderCard(order, 'in_preparazione'))}
+                  {kdsSortedOrders.filter(o => o.status === 'in_preparazione').length === 0 && (
+                    <p className="text-center py-8 text-zinc-500 text-xs italic">Nessun ordine in preparazione ora.</p>
                   )}
                 </div>
               </div>
 
-              {/* COLONNA 3: PRONTI PER IL RITIRO / RIDER */}
+              {/* COLONNA 3: PRONTI DA CONSEGNARE */}
               <div className={`bg-[#12141C] border border-zinc-800/90 rounded-3xl p-4 shadow-xl ${kdsMobileFilter === 'all' || kdsMobileFilter === 'pronto' ? 'block' : 'hidden md:block'}`}>
                 <div className="flex items-center justify-between pb-3 mb-3 border-b border-zinc-800">
-                  <span className="font-display font-black text-xs text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
-                    <span>3. Pronti (Al Banco/Rider) ✓</span>
+                  <span className="font-display font-black text-sm text-emerald-400 uppercase tracking-wide">
+                    3. Pronti da Dare ✓
                   </span>
-                  <span className="text-xs bg-zinc-800 px-2 py-0.5 rounded-full font-mono font-bold text-zinc-300">
-                    {visibleOrders.filter(o => o.status === 'pronto').length}
+                  <span className="text-xs bg-emerald-400 text-black px-2.5 py-0.5 rounded-full font-mono font-black">
+                    {kdsSortedOrders.filter(o => o.status === 'pronto').length}
                   </span>
                 </div>
-
                 <div className="space-y-3.5">
-                  {visibleOrders.filter(o => o.status === 'pronto').map(order => (
-                    <div key={order.id} className="bg-[#171A24] border border-emerald-500/40 rounded-2xl p-3.5 space-y-3 shadow-md">
-                      <div className="flex items-start justify-between">
-                        <div>
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-mono font-black text-sm text-white">#{order.id}</span>
-                            <span className="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-md font-bold uppercase">
-                              📍 {order.storeName || STORE_LOCATIONS.find(s => s.id === order.storeId)?.name}
-                            </span>
-                          </div>
-                          <p className="text-xs text-zinc-300 font-bold mt-1">{order.customerName}</p>
-                          {/* Badge Modalità di Pagamento */}
-                          <div className="mt-1 flex items-center gap-1.5 flex-wrap">
-                            <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-md flex items-center gap-1 ${
-                              order.paymentMethod === 'cash'
-                                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                                : (order.paymentMethod === 'pos_delivery'
-                                    ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
-                                    : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40')
-                            }`}>
-                              {order.paymentMethod === 'cash' 
-                                ? (order.orderType === 'asporto' ? '🏪 Paga alla Cassa' : '💵 Contanti al Rider') 
-                                : (order.paymentMethod === 'pos_delivery' 
-                                    ? '📱 Portare POS' 
-                                    : '✓ Pagato Online')}
-                            </span>
-                          </div>
-                        </div>
-                        <span className="text-[10px] font-mono text-emerald-400 font-bold">€{(order.total || 0).toFixed(2)}</span>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => onUpdateOrderStatus(order.id, 'completato')}
-                        className="w-full bg-blue-600 hover:bg-blue-500 text-white font-display font-black text-xs py-2.5 rounded-xl transition-all cursor-pointer shadow-md"
-                      >
-                        Consegna al Cliente / Rider ✓
-                      </button>
-                    </div>
-                  ))}
-                  {visibleOrders.filter(o => o.status === 'pronto').length === 0 && (
-                    <p className="text-center py-8 text-zinc-500 text-xs italic">Nessun ordine pronto da consegnare.</p>
+                  {kdsSortedOrders.filter(o => o.status === 'pronto').map(order => renderKitchenOrderCard(order, 'pronto'))}
+                  {kdsSortedOrders.filter(o => o.status === 'pronto').length === 0 && (
+                    <p className="text-center py-8 text-zinc-500 text-xs italic">Nessun ordine pronto al momento.</p>
                   )}
                 </div>
               </div>
@@ -6617,8 +6770,81 @@ function ManagementDashboardView({
           </div>
         )}
 
-        {/* TAB 2: REPORT & STORICO SEDI */}
-        {activeTab === 'reports' && (
+        {/* TAB CASSIERE: TOTALI DI OGGI */}
+        {!isSuperadmin && activeTab === 'daily_totals' && (
+          <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-zinc-800 gap-2">
+              <div>
+                <h3 className="font-display font-black text-xl sm:text-2xl text-white">
+                  💶 Totali di Oggi · {session.storeName}
+                </h3>
+                <p className="text-zinc-400 text-xs sm:text-sm">
+                  Riepilogo semplice degli incassi di oggi ({new Date().toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })}).
+                </p>
+              </div>
+              <span className="text-xs font-bold bg-[#171A24] border border-zinc-700 text-zinc-300 px-3.5 py-2 rounded-xl">
+                {dailyTotals.count} ordini validi oggi
+              </span>
+            </div>
+
+            {/* 4 CARD GRANDI E CHIARE PER CHIUSURA CASSA */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="bg-[#12141F] border-2 border-[#ffee00]/50 rounded-3xl p-5 shadow-lg">
+                <span className="text-xs text-[#ffee00] font-black uppercase tracking-wider block">Totale di Oggi</span>
+                <span className="font-display font-black text-3xl text-[#ffee00] block mt-2">€{dailyTotals.total.toFixed(2)}</span>
+                <span className="text-xs text-zinc-400 mt-1.5 block">{dailyTotals.count} ordini totali</span>
+              </div>
+
+              <div className="bg-[#12141F] border border-amber-500/40 rounded-3xl p-5 shadow-lg">
+                <span className="text-xs text-amber-300 font-black uppercase tracking-wider block">💶 In Cassa / Contanti</span>
+                <span className="font-display font-black text-3xl text-white block mt-2">€{dailyTotals.cashTotal.toFixed(2)}</span>
+                <span className="text-xs text-zinc-400 mt-1.5 block">{dailyTotals.cashCount} ordini (cassa o contanti rider)</span>
+              </div>
+
+              <div className="bg-[#12141F] border border-purple-500/40 rounded-3xl p-5 shadow-lg">
+                <span className="text-xs text-purple-300 font-black uppercase tracking-wider block">📱 Con POS Rider</span>
+                <span className="font-display font-black text-3xl text-white block mt-2">€{dailyTotals.posTotal.toFixed(2)}</span>
+                <span className="text-xs text-zinc-400 mt-1.5 block">{dailyTotals.posCount} ordini con POS alla consegna</span>
+              </div>
+
+              <div className="bg-[#12141F] border border-emerald-500/40 rounded-3xl p-5 shadow-lg">
+                <span className="text-xs text-emerald-300 font-black uppercase tracking-wider block">✅ Già Pagati Online</span>
+                <span className="font-display font-black text-3xl text-emerald-400 block mt-2">€{dailyTotals.onlineTotal.toFixed(2)}</span>
+                <span className="text-xs text-zinc-400 mt-1.5 block">{dailyTotals.onlineCount} ordini (Carta, Apple Pay, PayPal)</span>
+              </div>
+            </div>
+
+            {/* RIEPILOGO CONTEGGIO SEMPLICE */}
+            <div className="bg-[#12141F] border border-zinc-800 rounded-3xl p-5 grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+              <div className="bg-[#171A24] rounded-2xl p-3.5 border border-zinc-800">
+                <span className="text-xs text-zinc-400 block">🛍️ Ritiri al Banco</span>
+                <span className="font-mono font-black text-xl text-white mt-1 block">{dailyTotals.pickupCount}</span>
+              </div>
+              <div className="bg-[#171A24] rounded-2xl p-3.5 border border-zinc-800">
+                <span className="text-xs text-zinc-400 block">🛵 Consegne a Casa</span>
+                <span className="font-mono font-black text-xl text-white mt-1 block">{dailyTotals.deliveryCount}</span>
+              </div>
+              <div className="bg-[#171A24] rounded-2xl p-3.5 border border-zinc-800">
+                <span className="text-xs text-zinc-400 block">✅ Consegnati</span>
+                <span className="font-mono font-black text-xl text-emerald-400 mt-1 block">{dailyTotals.completedCount}</span>
+              </div>
+              <div className="bg-[#171A24] rounded-2xl p-3.5 border border-zinc-800">
+                <span className="text-xs text-zinc-400 block">⏳ Ancora in Corso</span>
+                <span className="font-mono font-black text-xl text-amber-400 mt-1 block">{dailyTotals.inProgressCount}</span>
+              </div>
+            </div>
+
+            {(dailyTotals.cancelledCount > 0 || dailyTotals.refundedCount > 0) && (
+              <p className="text-xs text-zinc-400 text-center">
+                {dailyTotals.cancelledCount > 0 && `Annullati oggi (esclusi dai totali): ${dailyTotals.cancelledCount}. `}
+                {dailyTotals.refundedCount > 0 && `Rimborsi emessi oggi: €${dailyTotals.refundedTotal.toFixed(2)} (${dailyTotals.refundedCount} ordini).`}
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* TAB 2: REPORT & STORICO SEDI (SOLO SUPERADMIN) */}
+        {isSuperadmin && activeTab === 'reports' && (
           <div className="space-y-6">
             
             {/* 4 Statistiche Card Principali */}
@@ -6761,6 +6987,11 @@ function ManagementDashboardView({
                           <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${order.orderType === 'domicilio' ? 'bg-purple-950 text-purple-300' : 'bg-blue-950 text-blue-300'}`}>
                             {order.orderType}
                           </span>
+                          {order.scheduledSlot && (
+                            <span className="block mt-1 text-[9px] font-mono font-black text-[#ffee00]">
+                              📅 {order.scheduledSlot}
+                            </span>
+                          )}
                         </td>
                         <td className="py-3 px-3 font-bold text-[#ffee00]">
                           <div>€{(order.total || 0).toFixed(2)}</div>
@@ -6770,16 +7001,22 @@ function ManagementDashboardView({
                         </td>
                         <td className="py-3 px-3 font-sans">
                           <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                            order.status === 'annullato' ? 'bg-red-950 text-red-300' :
                             order.status === 'completato' ? 'bg-emerald-950 text-emerald-300' :
                             order.status === 'pronto' ? 'bg-blue-950 text-blue-300' :
                             order.status === 'in_preparazione' ? 'bg-orange-950 text-orange-300' : 'bg-zinc-800 text-zinc-300'
                           }`}>
                             {order.status}
                           </span>
+                          {(order.refundStatus === 'REFUNDED' || order.refundStatus === 'PARTIAL_REFUNDED') && (
+                            <span className="block mt-1 text-[9px] font-bold text-rose-300">
+                              💸 Rimborsato €{(order.refundAmount || 0).toFixed(2)}
+                            </span>
+                          )}
                         </td>
                         <td className="py-3 px-3 font-sans">
-                          <div className="flex items-center gap-1.5">
-                            {order.status !== 'completato' && (
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            {order.status !== 'completato' && order.status !== 'annullato' && (
                               <button
                                 type="button"
                                 onClick={() => {
@@ -6789,6 +7026,30 @@ function ManagementDashboardView({
                                 className="bg-[#ffee00] text-black font-bold text-[10px] px-2.5 py-1 rounded-lg hover:bg-[#ffe600] cursor-pointer"
                               >
                                 Avanza →
+                              </button>
+                            )}
+                            {onRefundOrder && ['PAID', 'PARTIAL_REFUNDED'].includes(order.paymentStatus) && order.refundStatus !== 'REFUNDED' && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const remaining = Math.max(0, (order.total || 0) - (order.refundAmount || 0));
+                                  const amtStr = window.prompt(
+                                    `Importo da rimborsare per #${order.id} (max €${remaining.toFixed(2)} — lascia uguale per rimborso totale):`,
+                                    remaining.toFixed(2)
+                                  );
+                                  if (amtStr === null) return;
+                                  const parsed = parseFloat(amtStr.replace(',', '.'));
+                                  if (isNaN(parsed) || parsed <= 0 || parsed > remaining + 0.01) {
+                                    alert('Importo rimborso non valido.');
+                                    return;
+                                  }
+                                  const reason = window.prompt('Motivo del rimborso (opzionale):', 'Rimborso emesso da direzione');
+                                  if (reason === null) return;
+                                  onRefundOrder(order.id, parsed, reason);
+                                }}
+                                className="bg-red-950/70 hover:bg-red-900 text-red-200 border border-red-500/40 font-bold text-[10px] px-2.5 py-1 rounded-lg cursor-pointer"
+                              >
+                                💸 Rimborsa
                               </button>
                             )}
                           </div>
@@ -7322,9 +7583,45 @@ function ManagementDashboardView({
         return p?.image || 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=300&q=80';
       };
 
-      // Payment States
+      // Payment & Same-day Reservation States
       const [paymentStep, setPaymentStep] = useState('input');
       const [paymentMethod, setPaymentMethod] = useState('cash');
+      const [orderTiming, setOrderTiming] = useState('now'); // 'now' | 'scheduled'
+      const [scheduledSlot, setScheduledSlot] = useState('');
+      const [slotAvailability, setSlotAvailability] = useState({});
+      const [slotMaxCapacity, setSlotMaxCapacity] = useState(8);
+
+      const getSlotCapacity = (slotLabel) => {
+        const info = slotAvailability[slotLabel];
+        if (!info) return { count: 0, remaining: slotMaxCapacity, full: false };
+        return info;
+      };
+
+      const fetchSlotAvailability = (sid) => {
+        if (!sid) return;
+        fetch(`/api/slot-availability?store_id=${encodeURIComponent(sid)}`, { credentials: 'same-origin' })
+          .then(r => (r.ok ? r.json() : null))
+          .then(data => {
+            if (data?.success && data.slots) {
+              setSlotAvailability(data.slots);
+              if (data.maxPerSlot) setSlotMaxCapacity(data.maxPerSlot);
+            }
+          })
+          .catch(() => {});
+      };
+
+      useEffect(() => {
+        if (selectedStoreId && (isCheckoutOpen || orderTiming === 'scheduled')) {
+          fetchSlotAvailability(selectedStoreId);
+        }
+      }, [selectedStoreId, isCheckoutOpen, orderTiming]);
+
+      const todayReservationSlots = selectedStoreId
+        ? getTodayReservationSlots(selectedStoreId, orderType, new Date(nowTick))
+        : [];
+      const openTodaySlots = todayReservationSlots.filter(s => !getSlotCapacity(s.value).full);
+      const canBookToday = openTodaySlots.length > 0;
+      const canProceedCheckout = Boolean((activeStoreSchedule && activeStoreSchedule.isOpen) || canBookToday);
 
       // Ripristina tracker se ritorno da Stripe Checkout (?paid_order=...&token=...)
       useEffect(() => {
@@ -7348,19 +7645,41 @@ function ManagementDashboardView({
         } catch (e) {}
       }, []);
 
-      // Se Stripe non è configurato lato server, evita di selezionare 'stripe'
+      // Se Stripe reale non è attivo e si aveva 'stripe', fallback a 'card' simulato
       useEffect(() => {
         if (paymentMethod === 'stripe' && !siteConfig?.onlinePaymentsEnabled) {
-          setPaymentMethod('cash');
+          setPaymentMethod('card');
         }
       }, [siteConfig?.onlinePaymentsEnabled, paymentMethod]);
 
-      // Ritiro in sede ammette solo: "Alla Cassa" o "Paga Subito Online"
+      // Ritiro in sede non ammette POS alla consegna
       useEffect(() => {
         if (orderType === 'asporto' && paymentMethod === 'pos_delivery') {
-          setPaymentMethod('cash');
+          setPaymentMethod(orderTiming === 'scheduled' ? 'card' : 'cash');
         }
-      }, [orderType, paymentMethod]);
+      }, [orderType, paymentMethod, orderTiming]);
+
+      // Sincronizza fascia oraria e BLOCCO anti-overbooking: se prenotato oggi, forza pagamento online immediato
+      useEffect(() => {
+        if (orderTiming === 'scheduled') {
+          if (!isOnlinePaymentMethod(paymentMethod)) {
+            setPaymentMethod('card');
+          }
+          const validSelected = scheduledSlot && openTodaySlots.some(s => s.value === scheduledSlot);
+          if (!validSelected) {
+            setScheduledSlot(openTodaySlots[0]?.value || '');
+          }
+        }
+      }, [orderTiming, paymentMethod, todayReservationSlots, slotAvailability, scheduledSlot]);
+
+      // Se la sede è chiusa adesso ma ci sono fasce prenotabili oggi, apri checkout in modalità prenotazione
+      useEffect(() => {
+        if (isCheckoutOpen && activeStoreSchedule && !activeStoreSchedule.isOpen && canBookToday && orderTiming === 'now') {
+          setOrderTiming('scheduled');
+        } else if (orderTiming === 'scheduled' && !canBookToday && activeStoreSchedule?.isOpen) {
+          setOrderTiming('now');
+        }
+      }, [isCheckoutOpen, activeStoreSchedule, canBookToday, orderTiming]);
 
       const [soundEnabled, setSoundEnabled] = useState(true);
 
@@ -7733,7 +8052,29 @@ function ManagementDashboardView({
         e.preventDefault();
 
         const liveSched = selectedStoreId ? getStoreScheduleStatus(selectedStoreId, new Date(), orderType) : null;
-        if (liveSched && !liveSched.isOpen) {
+        const liveSlots = selectedStoreId ? getTodayReservationSlots(selectedStoreId, orderType, new Date()) : [];
+        const isScheduledOrder = orderTiming === 'scheduled';
+
+        if (isScheduledOrder) {
+          if (liveSched?.isWip) {
+            alert(liveSched.errorMessage);
+            return;
+          }
+          if (!scheduledSlot || !liveSlots.some(s => s.value === scheduledSlot)) {
+            alert(t(
+              'Seleziona una fascia oraria valida per oggi (le fasce già trascorse non sono più prenotabili).',
+              'Please select a valid time slot for today.'
+            ));
+            return;
+          }
+          if (!isOnlinePaymentMethod(paymentMethod)) {
+            alert(t(
+              'Per prenotare una fascia oraria oggi è obbligatorio pagare subito online (Carta, Apple Pay / Google Pay o PayPal). Contanti e pagamento alla consegna non sono consentiti per evitare overbooking.',
+              'Same-day reservations require instant online payment (Card, Apple Pay / Google Pay or PayPal). Cash / pay-on-delivery is not allowed to prevent overbooking.'
+            ));
+            return;
+          }
+        } else if (liveSched && !liveSched.isOpen) {
           alert(liveSched.errorMessage);
           return;
         }
@@ -7853,6 +8194,8 @@ function ManagementDashboardView({
           storeId: currentStore.id,
           storeName: currentStore.name,
           orderType,
+          isScheduled: isScheduledOrder,
+          scheduledSlot: isScheduledOrder ? scheduledSlot : null,
           address: orderType === 'domicilio' ? cleanAddress : null,
           deliveryCap: orderType === 'domicilio' ? deliveryCap : null,
           deliveryExtra: orderType === 'domicilio' ? deliveryExtra : null,
@@ -7944,7 +8287,96 @@ function ManagementDashboardView({
           credentials: 'same-origin',
           headers: statusHeaders,
           body: JSON.stringify({ status: newStatus })
-        }).catch(e => console.warn('Status sync warning:', e));
+        })
+        .then(r => r.json().catch(() => ({})))
+        .then(data => {
+          if (data?.success && data.refundStatus) {
+            setOrders(prev => prev.map(o => o.id === orderId ? { ...o, ...data } : o));
+            if (activeOrder && activeOrder.id === orderId) {
+              setActiveOrder(prev => ({ ...prev, ...data }));
+            }
+          }
+        })
+        .catch(e => console.warn('Status sync warning:', e));
+      };
+
+      const handleRefundOrder = async (orderId, amount = null, reason = '') => {
+        const reqHeaders = { 'Content-Type': 'application/json' };
+        const tok = getAdminToken();
+        if (tok) reqHeaders['Authorization'] = 'Bearer ' + tok;
+        try {
+          const res = await fetch(`/api/orders/${encodeURIComponent(orderId)}/refund`, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: reqHeaders,
+            body: JSON.stringify({ amount, reason })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.success) {
+            alert(data.error || 'Impossibile completare il rimborso.');
+            return;
+          }
+          const patch = {
+            status: data.status,
+            paymentStatus: data.paymentStatus,
+            refundStatus: data.refundStatus,
+            refundAmount: data.refundAmount,
+            refundReason: data.refundReason,
+            refundId: data.refundId,
+            refundedAt: data.refundedAt,
+            refundedBy: data.refundedBy,
+          };
+          setOrders(prev => prev.map(o => o.id === orderId ? { ...o, ...patch } : o));
+          if (activeOrder && activeOrder.id === orderId) {
+            setActiveOrder(prev => ({ ...prev, ...patch }));
+          }
+          if (selectedStoreId) fetchSlotAvailability(selectedStoreId);
+        } catch (err) {
+          alert('Errore di connessione durante il rimborso.');
+        }
+      };
+
+      const handleCancelActiveOrder = async () => {
+        if (!activeOrder) return;
+        const isPaidOnline = ['PAID', 'PARTIAL_REFUNDED'].includes(activeOrder.paymentStatus);
+        const confirmText = isPaidOnline
+          ? t(
+              `Vuoi annullare l'ordine #${activeOrder.id}? Verrà emesso un rimborso automatico di €${(activeOrder.total || 0).toFixed(2)}.`,
+              `Cancel order #${activeOrder.id}? An automatic refund of €${(activeOrder.total || 0).toFixed(2)} will be issued.`
+            )
+          : t(
+              `Vuoi annullare l'ordine #${activeOrder.id}?`,
+              `Cancel order #${activeOrder.id}?`
+            );
+        if (!window.confirm(confirmText)) return;
+
+        try {
+          const res = await fetch(`/api/orders/${encodeURIComponent(activeOrder.id)}/cancel`, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ trackingToken: activeOrder.trackingToken, reason: 'Annullato dal cliente prima della preparazione' })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.success) {
+            alert(data.error || t('Impossibile annullare l\'ordine.', 'Unable to cancel the order.'));
+            return;
+          }
+          const patch = {
+            status: data.status,
+            paymentStatus: data.paymentStatus,
+            refundStatus: data.refundStatus,
+            refundAmount: data.refundAmount,
+            refundReason: data.refundReason,
+            refundId: data.refundId,
+            refundedAt: data.refundedAt,
+          };
+          setActiveOrder(prev => ({ ...prev, ...patch }));
+          setOrders(prev => prev.map(o => o.id === activeOrder.id ? { ...o, ...patch } : o));
+          if (selectedStoreId) fetchSlotAvailability(selectedStoreId);
+        } catch (e) {
+          alert(t('Errore di connessione.', 'Connection error.'));
+        }
       };
 
 
@@ -8148,6 +8580,7 @@ function ManagementDashboardView({
             session={mgmtSession}
             orders={orders}
             onUpdateOrderStatus={handleUpdateOrderStatus}
+            onRefundOrder={handleRefundOrder}
             products={products}
             storeAvailability={storeAvailability}
             onToggleStoreProductAvailability={handleToggleStoreProductAvailability}
@@ -8443,8 +8876,12 @@ function ManagementDashboardView({
                           </div>
 
                           {activeStoreSchedule && !activeStoreSchedule.isOpen && (
-                            <div className="p-2.5 rounded-xl bg-red-50 border border-red-300 text-[11px] text-red-900 font-medium space-y-2">
-                              <p>{activeStoreSchedule.errorMessage}</p>
+                            <div className={`p-2.5 rounded-xl border text-[11px] font-medium space-y-2 ${canBookToday ? 'bg-amber-50 border-amber-300 text-amber-950' : 'bg-red-50 border-red-300 text-red-900'}`}>
+                              <p>
+                                {canBookToday
+                                  ? t(`Bottega chiusa adesso: puoi comunque prenotare una fascia oraria per oggi con pagamento online.`, `Store closed right now: you can still reserve a same-day slot with online payment.`)
+                                  : activeStoreSchedule.errorMessage}
+                              </p>
                               {activeStoreSchedule.isPickupOpen && (
                                 <button
                                   type="button"
@@ -8461,19 +8898,28 @@ function ManagementDashboardView({
                           )}
 
                           <button
-                            disabled={activeStoreSchedule && !activeStoreSchedule.isOpen}
+                            disabled={!canProceedCheckout}
                             onClick={() => {
                               setIsCartOpen(false);
+                              if (activeStoreSchedule && !activeStoreSchedule.isOpen && canBookToday) {
+                                setOrderTiming('scheduled');
+                              }
                               setIsCheckoutOpen(true);
                             }}
                             className={`w-full font-display font-black text-xs sm:text-sm py-3 rounded-2xl flex items-center justify-center gap-2 transition-transform transform ${
-                              activeStoreSchedule && !activeStoreSchedule.isOpen
+                              !canProceedCheckout
                                 ? 'bg-stone-200 text-zinc-500 border border-stone-300 cursor-not-allowed'
                                 : 'bg-[#ffee00] hover:bg-[#ffe600] text-zinc-950 border border-black/15 shadow-lg shadow-amber-200/60 active:scale-95 cursor-pointer'
                             }`}
                           >
-                            <span>{activeStoreSchedule && !activeStoreSchedule.isOpen ? t('Ordinazioni chiuse ora', 'Ordering closed now') : t('Procedi al Checkout', 'Proceed to Checkout')}</span>
-                            {(!activeStoreSchedule || activeStoreSchedule.isOpen) && <span>→</span>}
+                            <span>
+                              {!canProceedCheckout
+                                ? t('Ordinazioni chiuse ora', 'Ordering closed now')
+                                : (activeStoreSchedule && !activeStoreSchedule.isOpen && canBookToday
+                                    ? t('Prenota per Oggi (Paga Online)', 'Book for Today (Pay Online)')
+                                    : t('Procedi al Checkout', 'Proceed to Checkout'))}
+                            </span>
+                            {canProceedCheckout && <span>→</span>}
                           </button>
                         </div>
                       )}
@@ -8937,6 +9383,18 @@ function ManagementDashboardView({
                               <span className={`${activeStoreSchedule.pickupOnlyNow ? 'text-amber-800' : 'text-red-700'} font-medium`}>{activeStoreSchedule.errorMessage}</span>
                             </div>
                             <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                              {canBookToday && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setOrderTiming('scheduled');
+                                    if (cart.length > 0) setIsCheckoutOpen(true);
+                                  }}
+                                  className="bg-[#ffee00] hover:bg-[#ffe600] text-black border border-black/15 font-display font-black text-xs px-4 py-2.5 rounded-xl cursor-pointer transition-colors"
+                                >
+                                  📅 {t('Prenota Oggi (Paga Online)', 'Book Today (Pay Online)')} →
+                                </button>
+                              )}
                               {activeStoreSchedule.pickupOnlyNow && (
                                 <button
                                   type="button"
@@ -9280,10 +9738,10 @@ function ManagementDashboardView({
                         </div>
                         <div>
                           <h4 className="font-display font-black text-lg sm:text-xl text-white">
-                            Sei Pronto per le Strade di Vice City?
+                            {t('Sei Pronto per le Strade di Vice City?', 'Ready for the Streets of Vice City?')}
                           </h4>
                           <p className="text-xs sm:text-sm text-pink-200/90">
-                            Ogni ordine del Menù GTA VI include sticker olografici esclusivi da collezione (fino a esaurimento scorte).
+                            {t('Ogni ordine del Menù GTA VI include sticker olografici esclusivi da collezione (fino a esaurimento scorte).', 'Every GTA VI Combo includes exclusive collectible holographic stickers (while supplies last).')}
                           </p>
                         </div>
                       </div>
@@ -9295,7 +9753,7 @@ function ManagementDashboardView({
                         }}
                         className="whitespace-nowrap bg-black/60 hover:bg-black/80 backdrop-blur-md border border-[#e36468]/50 hover:border-[#f59062] text-[#fce29a] font-display font-bold text-xs sm:text-sm py-3 px-6 rounded-2xl transition-all shadow-lg hover:scale-105"
                       >
-                        Visualizza nel Menù Completo →
+                        {t('Visualizza nel Menù Completo →', 'View in Full Menu →')}
                       </button>
                     </div>
 
@@ -9330,7 +9788,7 @@ function ManagementDashboardView({
                     {/* Scritta in alto a sinistra */}
                     <div className="mb-8 sm:mb-10 text-left">
                       <span className="text-xs sm:text-sm font-mono font-bold uppercase tracking-[0.25em] text-red-600 block">
-                        La nostra storia
+                        {t('La nostra storia', 'Our story')}
                       </span>
                     </div>
 
@@ -9340,27 +9798,36 @@ function ManagementDashboardView({
                       <div className="text-left">
                         {/* Titolo "Nati per il quartiere." */}
                         <h2 className="font-display font-black text-4xl sm:text-5xl lg:text-6xl text-zinc-950 tracking-tight leading-tight mb-6">
-                          Nati per il quartiere.
+                          {t('Nati per il quartiere.', 'Born for the neighborhood.')}
                         </h2>
                         
                         {/* Descrizione con ultima frase in grassetto */}
                         <p className="text-base sm:text-lg text-zinc-700 leading-relaxed font-light mb-8">
-                          Bottega urbana dal carattere industrial e street: piastra sempre accesa. Niente standardizzazione industriale. <strong className="font-bold text-zinc-950">Cresciamo insieme alle città in cui arriviamo: ogni bottega è parte del quartiere.</strong>
+                          {t(
+                            'Bottega urbana dal carattere industrial e street: piastra sempre accesa. Niente standardizzazione industriale. ',
+                            'An urban burger shop with an industrial, street soul: the grill never stops. No factory shortcuts. '
+                          )}
+                          <strong className="font-bold text-zinc-950">
+                            {t(
+                              'Cresciamo insieme alle città in cui arriviamo: ogni bottega è parte del quartiere.',
+                              'We grow alongside the cities we land in: every kitchen belongs to its neighborhood.'
+                            )}
+                          </strong>
                         </p>
 
                         {/* Piccole ellissi con 6 locali, Dal 2024, Sicilia - Bologna - Milano */}
                         <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-stone-300 bg-[#f5f2e3] text-zinc-900 font-bold text-xs sm:text-sm shadow-sm transition-transform hover:scale-105">
                             <span className="text-red-600 font-black">●</span>
-                            <span>6 locali</span>
+                            <span>{t('6 locali', '6 locations')}</span>
                           </div>
                           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-stone-300 bg-[#f5f2e3] text-zinc-900 font-bold text-xs sm:text-sm shadow-sm transition-transform hover:scale-105">
                             <span className="text-amber-500 font-black">★</span>
-                            <span>Dal 2024</span>
+                            <span>{t('Dal 2024', 'Since 2024')}</span>
                           </div>
                           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-stone-300 bg-[#f5f2e3] text-zinc-900 font-bold text-xs sm:text-sm shadow-sm transition-transform hover:scale-105">
                             <span>📍</span>
-                            <span>Sicilia - Bologna - Milano</span>
+                            <span>{t('Sicilia - Bologna - Milano', 'Sicily - Bologna - Milan')}</span>
                           </div>
                         </div>
                       </div>
@@ -9415,10 +9882,16 @@ function ManagementDashboardView({
                           {/* Testo descrittivo */}
                           <div className="text-sm sm:text-base text-zinc-300 leading-relaxed font-light space-y-3 max-w-xl">
                             <p>
-                              {siteConfig?.blackBox?.text1 || "Nip nasce a fine 2024 dall'idea di due giovani imprenditori: un brand di smash burger pensato per crescere."}
+                              {t(
+                                siteConfig?.blackBox?.text1 || "Nip nasce a fine 2024 dall'idea di due giovani imprenditori: un brand di smash burger pensato per crescere.",
+                                "Nip was born in late 2024 from the vision of two young entrepreneurs: a smash burger brand built to scale."
+                              )}
                             </p>
                             <p>
-                              {siteConfig?.blackBox?.text2 || "Locali piccoli ed essenziali, pensati per take away e delivery. Niente sala, niente fronzoli: più attenzione alla piastra, più velocità per te."}
+                              {t(
+                                siteConfig?.blackBox?.text2 || "Locali piccoli ed essenziali, pensati per take away e delivery. Niente sala, niente fronzoli: più attenzione alla piastra, più velocità per te.",
+                                "Compact, essential kitchens designed for takeaway and delivery. No dining room, no frills: full focus on the grill, faster service for you."
+                              )}
                             </p>
                           </div>
 
@@ -9504,11 +9977,11 @@ function ManagementDashboardView({
                             </h3>
                             <span className="bg-gradient-to-r from-purple-500/10 to-rose-500/10 text-rose-600 border border-rose-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1.5 shadow-sm">
                               <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
-                              <span>{isInstagramLive ? 'Live Graph API' : 'Feed Ufficiale'}</span>
+                              <span>{isInstagramLive ? 'Live Graph API' : t('Feed Ufficiale', 'Official Feed')}</span>
                             </span>
                           </div>
                           <p className="font-normal text-zinc-500 text-xs sm:text-sm mt-0.5">
-                            Post reali dalla community Nip: tagga <span className="font-bold text-zinc-800">@nip.burger</span> nelle tue storie!
+                            {t('Post reali dalla community Nip: tagga ', 'Real posts from the Nip community: tag ')}<span className="font-bold text-zinc-800">@nip.burger</span>{t(' nelle tue storie!', ' in your stories!')}
                           </p>
                         </div>
                       </div>
@@ -9520,7 +9993,7 @@ function ManagementDashboardView({
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-2 self-start sm:self-auto bg-black hover:bg-zinc-800 text-white font-display font-bold text-xs sm:text-sm py-3 px-6 rounded-2xl shadow-md transition-all hover:scale-105 active:scale-95 group"
                       >
-                        <span>{siteConfig?.instagram?.buttonText || "Segui su Instagram"}</span>
+                        <span>{t(siteConfig?.instagram?.buttonText || "Segui su Instagram", "Follow on Instagram")}</span>
                         <span className="text-[#ffee00] font-black group-hover:translate-x-1 transition-transform">→</span>
                       </a>
 
@@ -9577,13 +10050,13 @@ function ManagementDashboardView({
                     
                     <div className="text-center max-w-xl mx-auto mb-14">
                       <span className="text-xs font-black text-amber-500 uppercase tracking-widest block mb-2">
-                        I NOSTRI STORE
+                        {t('I NOSTRI STORE', 'OUR STORES')}
                       </span>
                       <h2 className="font-display font-black text-3xl sm:text-4xl text-zinc-950 tracking-tight">
-                        Dove Trovarci.
+                        {t('Dove Trovarci.', 'Find Us.')}
                       </h2>
                       <p className="text-zinc-500 text-xs sm:text-sm mt-2">
-                        Seleziona la tua sede per ritirare il tuo smash caldo e croccante.
+                        {t('Seleziona la tua sede per ritirare il tuo smash caldo e croccante.', 'Select your kitchen to pick up your hot & crispy smash burger.')}
                       </p>
                     </div>
 
@@ -9654,12 +10127,12 @@ function ManagementDashboardView({
                                   }}
                                   className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-red-600 hover:text-red-700 tracking-wide transition-colors py-1 group/btn text-left"
                                 >
-                                  <span>APRI IN MAPS -&gt;</span>
+                                  <span>{t('APRI IN MAPS ->', 'OPEN IN MAPS ->')}</span>
                                 </button>
 
                                 {sched.isWip ? (
                                   <div className="py-2 px-3 rounded-xl text-xs font-display font-bold bg-stone-200 text-zinc-600 text-center border border-stone-300 cursor-not-allowed">
-                                    Work in progress • Presto aperto
+                                    {t('Work in progress • Presto aperto', 'Work in progress • Opening soon')}
                                   </div>
                                 ) : (
                                   <button
@@ -9710,12 +10183,15 @@ function ManagementDashboardView({
                           <>
                             {/* Titolo al centro: "Fame? Take a NIP." */}
                             <h2 className="font-display font-black text-3xl sm:text-5xl lg:text-6xl text-zinc-950 tracking-tight leading-tight">
-                              {siteConfig?.contacts?.title || "Fame? Take a NIP."}
+                              {t(siteConfig?.contacts?.title || "Fame? Take a NIP.", "Hungry? Take a NIP.")}
                             </h2>
 
                             {/* Piccola scritta sotto */}
                             <p className="text-zinc-600 font-medium text-sm sm:text-base lg:text-lg mt-3 sm:mt-4 leading-relaxed">
-                              {siteConfig?.contacts?.subtitle || "Ordina online, ritira in negozio o seguici su Instagram per le novità."}
+                              {t(
+                                siteConfig?.contacts?.subtitle || "Ordina online, ritira in negozio o seguici su Instagram per le novità.",
+                                "Order online, pick up in store, or follow us on Instagram for drops & updates."
+                              )}
                             </p>
 
                             {/* Due bottoni: Sinistra nero "Contattaci" (apre il form nella sezione), Destra bianco "@NIP.BURGER" */}
@@ -9729,7 +10205,7 @@ function ManagementDashboardView({
                                 }}
                                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-black hover:bg-zinc-800 text-white font-display font-bold text-sm sm:text-base px-8 py-4 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105 active:scale-95 group cursor-pointer"
                               >
-                                <span>{siteConfig?.contacts?.btn1Text || "Contattaci"}</span>
+                                <span>{t(siteConfig?.contacts?.btn1Text || "Contattaci", "Contact Us")}</span>
                                 <span className="text-[#ffee00] font-black group-hover:translate-x-0.5 transition-transform">✉</span>
                               </button>
 
@@ -9753,10 +10229,10 @@ function ManagementDashboardView({
                             </div>
                             <div className="space-y-2">
                               <h3 className="font-display font-black text-2xl sm:text-3xl text-zinc-950">
-                                Richiesta inviata!
+                                {t('Richiesta inviata!', 'Request Sent!')}
                               </h3>
                               <p className="text-sm text-zinc-600 max-w-md mx-auto leading-relaxed">
-                                Grazie <strong className="text-zinc-950">{contactForm.firstName} {contactForm.lastName}</strong>, abbiamo ricevuto il tuo messaggio e ti risponderemo al più presto su <strong className="text-zinc-950">{contactForm.email}</strong>.
+                                {t('Grazie ', 'Thank you ')}<strong className="text-zinc-950">{contactForm.firstName} {contactForm.lastName}</strong>{t(', abbiamo ricevuto il tuo messaggio e ti risponderemo al più presto su ', ', we received your message and will reply shortly at ')}<strong className="text-zinc-950">{contactForm.email}</strong>.
                               </p>
                             </div>
                             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
@@ -9768,7 +10244,7 @@ function ManagementDashboardView({
                                 }}
                                 className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-black hover:bg-zinc-800 text-white font-display font-bold text-xs sm:text-sm cursor-pointer transition-all"
                               >
-                                Invia un altro messaggio
+                                {t('Invia un altro messaggio', 'Send another message')}
                               </button>
                               <button
                                 type="button"
@@ -9779,7 +10255,7 @@ function ManagementDashboardView({
                                 }}
                                 className="w-full sm:w-auto px-6 py-3 rounded-2xl border-2 border-zinc-300 hover:border-zinc-950 text-zinc-800 font-display font-bold text-xs sm:text-sm cursor-pointer transition-all"
                               >
-                                Chiudi
+                                {t('Chiudi', 'Close')}
                               </button>
                             </div>
                           </div>
@@ -9788,10 +10264,10 @@ function ManagementDashboardView({
                             <div className="flex items-start justify-between gap-4 pb-3 border-b border-stone-200">
                               <div>
                                 <span className="text-[11px] font-black uppercase tracking-widest text-amber-600 block">
-                                  Scrivici direttamente
+                                  {t('Scrivici direttamente', 'Write to us')}
                                 </span>
                                 <h3 className="font-display font-black text-2xl sm:text-3xl text-zinc-950 mt-0.5">
-                                  Come possiamo aiutarti?
+                                  {t('Come possiamo aiutarti?', 'How can we help?')}
                                 </h3>
                               </div>
                               <button
@@ -9799,30 +10275,30 @@ function ManagementDashboardView({
                                 onClick={() => setIsContactFormOpen(false)}
                                 className="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-zinc-700 font-bold text-xs cursor-pointer transition-colors shrink-0"
                               >
-                                ✕ Chiudi
+                                ✕ {t('Chiudi', 'Close')}
                               </button>
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                               <div>
-                                <label className="block text-xs font-bold text-zinc-800 mb-1">Nome *</label>
+                                <label className="block text-xs font-bold text-zinc-800 mb-1">{t('Nome *', 'First Name *')}</label>
                                 <input
                                   type="text"
                                   required
                                   value={contactForm.firstName}
                                   onChange={(e) => setContactForm({ ...contactForm, firstName: e.target.value })}
-                                  placeholder="Il tuo nome"
+                                  placeholder={t('Il tuo nome', 'Your first name')}
                                   className="w-full bg-[#fdfcf8] border border-stone-300 focus:border-zinc-950 rounded-2xl px-4 py-3 text-sm text-zinc-950 placeholder-zinc-400 outline-none transition-colors"
                                 />
                               </div>
                               <div>
-                                <label className="block text-xs font-bold text-zinc-800 mb-1">Cognome *</label>
+                                <label className="block text-xs font-bold text-zinc-800 mb-1">{t('Cognome *', 'Last Name *')}</label>
                                 <input
                                   type="text"
                                   required
                                   value={contactForm.lastName}
                                   onChange={(e) => setContactForm({ ...contactForm, lastName: e.target.value })}
-                                  placeholder="Il tuo cognome"
+                                  placeholder={t('Il tuo cognome', 'Your last name')}
                                   className="w-full bg-[#fdfcf8] border border-stone-300 focus:border-zinc-950 rounded-2xl px-4 py-3 text-sm text-zinc-950 placeholder-zinc-400 outline-none transition-colors"
                                 />
                               </div>
@@ -9835,20 +10311,20 @@ function ManagementDashboardView({
                                 required
                                 value={contactForm.email}
                                 onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
-                                placeholder="nome@esempio.it"
+                                placeholder="name@example.com"
                                 className="w-full bg-[#fdfcf8] border border-stone-300 focus:border-zinc-950 rounded-2xl px-4 py-3 text-sm text-zinc-950 placeholder-zinc-400 outline-none transition-colors"
                               />
                             </div>
 
                             <div>
-                              <label className="block text-xs font-bold text-zinc-800 mb-1">Cosa vuoi chiedere? *</label>
+                              <label className="block text-xs font-bold text-zinc-800 mb-1">{t('Cosa vuoi chiedere? *', 'Your message *')}</label>
                               <textarea
                                 rows={4}
                                 required
                                 maxLength={2000}
                                 value={contactForm.message}
                                 onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
-                                placeholder="Scrivi qui la tua richiesta su ordini, sedi, eventi, allergeni o collaborazioni..."
+                                placeholder={t('Scrivi qui la tua richiesta su ordini, sedi, eventi, allergeni o collaborazioni...', 'Write your message about orders, locations, events, allergens or collaborations...')}
                                 className="w-full bg-[#fdfcf8] border border-stone-300 focus:border-zinc-950 rounded-2xl px-4 py-3 text-sm text-zinc-950 placeholder-zinc-400 outline-none transition-colors resize-y"
                               />
                             </div>
@@ -9865,14 +10341,14 @@ function ManagementDashboardView({
                                 onClick={() => setIsContactFormOpen(false)}
                                 className="w-full sm:w-auto px-6 py-3.5 rounded-2xl border-2 border-stone-300 hover:border-zinc-950 text-zinc-800 font-display font-bold text-sm cursor-pointer transition-all"
                               >
-                                Annulla
+                                {t('Annulla', 'Cancel')}
                               </button>
                               <button
                                 type="submit"
                                 disabled={contactSending}
                                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-black hover:bg-zinc-800 disabled:opacity-60 text-white font-display font-bold text-sm px-8 py-3.5 rounded-2xl shadow-lg cursor-pointer transition-all active:scale-95"
                               >
-                                <span>{contactSending ? 'Invio in corso...' : 'Invia Richiesta'}</span>
+                                <span>{contactSending ? t('Invio in corso...', 'Sending...') : t('Invia Richiesta', 'Send Request')}</span>
                                 <span className="text-[#ffee00] font-black">→</span>
                               </button>
                             </div>
@@ -9915,7 +10391,7 @@ function ManagementDashboardView({
                     className="bg-[#151824] hover:bg-[#1E2334] text-amber-300 border border-amber-500/30 px-4 py-2 rounded-xl transition-all cursor-pointer flex items-center gap-2 font-bold text-xs shadow-sm"
                   >
                     <span>📋</span>
-                    <span>Allergeni & Protocollo HACCP</span>
+                    <span>{t('Allergeni & Protocollo HACCP', 'Allergens & HACCP Protocol')}</span>
                   </button>
                   <button
                     type="button"
@@ -10000,6 +10476,11 @@ function ManagementDashboardView({
                       <span className="bg-[#ffee00] text-black text-[11px] font-mono font-black px-2.5 py-0.5 rounded-full">
                         ORDINE #{activeOrder.id}
                       </span>
+                      {activeOrder.scheduledSlot && (
+                        <span className="bg-amber-400/20 text-[#ffee00] border border-[#ffee00]/50 text-[11px] font-mono font-black px-2.5 py-0.5 rounded-full">
+                          📅 PRENOTATO OGGI • {activeOrder.scheduledSlot}
+                        </span>
+                      )}
                       <span className="text-zinc-300 text-xs font-bold">
                         📍 {activeOrder.storeName || 'Catania'} ({activeOrder.orderType === 'asporto' ? '🛍️ Ritiro' : '🛵 Consegna'})
                       </span>
@@ -10020,38 +10501,80 @@ function ManagementDashboardView({
                   </div>
                 </div>
 
-                {/* Progress Stepper */}
-                <div className="my-6">
-                  <div className="grid grid-cols-4 gap-2 text-center relative">
-                    {[
-                      { id: 'ricevuto', label: 'Ricevuto', icon: '📝' },
-                      { id: 'in_preparazione', label: 'In Piastra', icon: '🔥' },
-                      { id: 'pronto', label: 'Pronto', icon: '📦' },
-                      { id: 'completato', label: 'Completato', icon: '🎉' },
-                    ].map((step, idx) => {
-                      const statusOrder = ['ricevuto', 'in_preparazione', 'pronto', 'completato'];
-                      const currentIdx = statusOrder.indexOf(activeOrder.status);
-                      const isDone = currentIdx >= idx;
-                      const isCurrent = currentIdx === idx;
-                      return (
-                        <div key={step.id} className="flex flex-col items-center relative z-10">
-                          <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-lg mb-2 transition-all ${
-                            isCurrent
-                              ? 'bg-[#ffee00] text-black font-black scale-110 shadow-lg shadow-[#ffee00]/30 ring-4 ring-[#ffee00]/20'
-                              : isDone
-                                ? 'bg-emerald-600 text-white font-bold'
-                                : 'bg-zinc-800/90 text-zinc-500 border border-zinc-700/60'
-                          }`}>
-                            {isDone && !isCurrent ? '✓' : step.icon}
-                          </div>
-                          <span className={`text-[11px] font-bold ${isCurrent ? 'text-[#ffee00]' : isDone ? 'text-emerald-400' : 'text-zinc-400'}`}>
-                            {step.label}
-                          </span>
-                        </div>
-                      );
-                    })}
+                {/* Progress Stepper oppure Stato Annullato / Rimborsato */}
+                {activeOrder.status === 'annullato' || activeOrder.refundStatus === 'REFUNDED' || activeOrder.refundStatus === 'PARTIAL_REFUNDED' ? (
+                  <div className="my-6 bg-red-950/40 border border-red-500/40 rounded-2xl p-4 space-y-2 text-center">
+                    <div className="text-2xl">
+                      {(activeOrder.refundStatus === 'REFUNDED' || activeOrder.refundStatus === 'PARTIAL_REFUNDED') ? '💸' : '✕'}
+                    </div>
+                    <h4 className="font-display font-black text-base text-white">
+                      {activeOrder.status === 'annullato'
+                        ? t('Ordine Annullato', 'Order Cancelled')
+                        : t('Rimborso Parziale Emesso', 'Partial Refund Issued')}
+                    </h4>
+                    {(activeOrder.refundStatus === 'REFUNDED' || activeOrder.refundStatus === 'PARTIAL_REFUNDED') && (
+                      <div className="bg-emerald-950/50 border border-emerald-500/40 rounded-xl p-3 text-xs text-emerald-200 space-y-1">
+                        <p className="font-black text-emerald-300">
+                          {t(`Rimborso emesso: €${(activeOrder.refundAmount || 0).toFixed(2)}`, `Refund issued: €${(activeOrder.refundAmount || 0).toFixed(2)}`)}
+                        </p>
+                        {activeOrder.refundId && (
+                          <p className="font-mono text-[11px] text-zinc-300">
+                            {t(`Codice pratica: ${activeOrder.refundId}`, `Refund ID: ${activeOrder.refundId}`)}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                    {activeOrder.refundReason && (
+                      <p className="text-[11px] text-zinc-300 italic">{activeOrder.refundReason}</p>
+                    )}
                   </div>
-                </div>
+                ) : (
+                  <div className="my-6">
+                    <div className="grid grid-cols-4 gap-2 text-center relative">
+                      {[
+                        { id: 'ricevuto', label: t('Ricevuto', 'Received'), icon: '📝' },
+                        { id: 'in_preparazione', label: t('In Piastra', 'On the Grill'), icon: '🔥' },
+                        { id: 'pronto', label: t('Pronto', 'Ready'), icon: '📦' },
+                        { id: 'completato', label: t('Completato', 'Completed'), icon: '🎉' },
+                      ].map((step, idx) => {
+                        const statusOrder = ['ricevuto', 'in_preparazione', 'pronto', 'completato'];
+                        const currentIdx = statusOrder.indexOf(activeOrder.status);
+                        const isDone = currentIdx >= idx;
+                        const isCurrent = currentIdx === idx;
+                        return (
+                          <div key={step.id} className="flex flex-col items-center relative z-10">
+                            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-lg mb-2 transition-all ${
+                              isCurrent
+                                ? 'bg-[#ffee00] text-black font-black scale-110 shadow-lg shadow-[#ffee00]/30 ring-4 ring-[#ffee00]/20'
+                                : isDone
+                                  ? 'bg-emerald-600 text-white font-bold'
+                                  : 'bg-zinc-800/90 text-zinc-500 border border-zinc-700/60'
+                            }`}>
+                              {isDone && !isCurrent ? '✓' : step.icon}
+                            </div>
+                            <span className={`text-[11px] font-bold ${isCurrent ? 'text-[#ffee00]' : isDone ? 'text-emerald-400' : 'text-zinc-400'}`}>
+                              {step.label}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {activeOrder.status === 'ricevuto' && (
+                  <div className="mb-4">
+                    <button
+                      type="button"
+                      onClick={handleCancelActiveOrder}
+                      className="w-full py-2.5 px-4 rounded-xl bg-red-950/50 hover:bg-red-900/70 text-red-200 border border-red-500/40 text-xs font-bold transition-colors cursor-pointer"
+                    >
+                      {['PAID', 'PARTIAL_REFUNDED'].includes(activeOrder.paymentStatus)
+                        ? t(`✕ Annulla ordine e ricevi rimborso (€${(activeOrder.total || 0).toFixed(2)})`, `✕ Cancel order & get refund (€${(activeOrder.total || 0).toFixed(2)})`)
+                        : t('✕ Annulla ordine prima della preparazione', '✕ Cancel order before preparation')}
+                    </button>
+                  </div>
+                )}
 
                 {/* Riepilogo Prodotti Ordinati */}
                 {Array.isArray(activeOrder.items) && activeOrder.items.length > 0 && (
@@ -10147,17 +10670,24 @@ function ManagementDashboardView({
             >
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-[#ffee00] text-black font-black flex items-center justify-center text-lg animate-pulse shrink-0">
-                  {activeOrder.status === 'ricevuto' ? '📋' : (activeOrder.status === 'in_preparazione' ? '🔥' : (activeOrder.status === 'pronto' ? '🍔' : '✓'))}
+                  {activeOrder.status === 'annullato' ? '💸' : activeOrder.status === 'ricevuto' ? '📋' : (activeOrder.status === 'in_preparazione' ? '🔥' : (activeOrder.status === 'pronto' ? '🍔' : '✓'))}
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-mono font-black text-xs text-white">#{activeOrder.id}</span>
+                    {activeOrder.scheduledSlot && (
+                      <span className="text-[10px] font-mono font-black px-2 py-0.5 rounded-full bg-[#ffee00] text-black">
+                        📅 {activeOrder.scheduledSlot}
+                      </span>
+                    )}
                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
+                      activeOrder.status === 'annullato' ? 'bg-red-500/20 text-red-300' :
                       activeOrder.status === 'ricevuto' ? 'bg-amber-500/20 text-amber-300' :
                       (activeOrder.status === 'in_preparazione' ? 'bg-orange-500/20 text-orange-300' :
                       (activeOrder.status === 'pronto' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-blue-500/20 text-blue-300'))
                     }`}>
-                      {activeOrder.status === 'ricevuto' ? 'Ricevuto' :
+                      {activeOrder.status === 'annullato' ? (activeOrder.refundStatus === 'REFUNDED' ? 'Rimborsato 💸' : 'Annullato') :
+                       activeOrder.status === 'ricevuto' ? 'Ricevuto' :
                        (activeOrder.status === 'in_preparazione' ? 'In Piastra' :
                        (activeOrder.status === 'pronto' ? (activeOrder.orderType === 'domicilio' ? 'In Consegna 🛵' : 'Pronto al Banco 🛍️') : 'Completato'))}
                     </span>
@@ -10213,12 +10743,21 @@ function ManagementDashboardView({
 
           {/* CHECKOUT MODAL */}
           {isCheckoutOpen && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
               <div className="fixed inset-0 bg-black/80 backdrop-blur-md" onClick={() => setIsCheckoutOpen(false)}></div>
-              <div className="relative bg-[#141720] border border-zinc-700 rounded-3xl max-w-md w-full p-6 z-10">
+              <div className="relative bg-[#141720] border border-zinc-700 rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto custom-scrollbar p-5 sm:p-6 z-10 shadow-2xl">
                 {paymentStep === 'input' && (
                   <form onSubmit={handleStartPayment} className="space-y-4">
-                    <h3 className="font-display font-black text-xl text-white">Conferma & Paga</h3>
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="font-display font-black text-xl text-white">{t('Conferma & Paga', 'Confirm & Pay')}</h3>
+                      <button
+                        type="button"
+                        onClick={() => setIsCheckoutOpen(false)}
+                        className="w-8 h-8 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 flex items-center justify-center text-xs cursor-pointer"
+                      >
+                        ✕
+                      </button>
+                    </div>
 
                     {/* BOTTEGA DI PREPARAZIONE */}
                     <div className="bg-[#1A1E29] p-3 rounded-2xl border border-zinc-700/80 flex items-center justify-between text-xs">
@@ -10267,9 +10806,130 @@ function ManagementDashboardView({
                               : 'bg-[#1A1E29] text-zinc-400 border-zinc-700 hover:text-white'
                           }`}
                         >
-                          <span>🛵 A Domicilio</span>
+                          <span>🛵 {t('A Domicilio', 'Delivery')}</span>
                         </button>
                       </div>
+                    </div>
+
+                    {/* QUANDO VUOI RICEVERE L'ORDINE (ADESSO O PRENOTAZIONE STESSO GIORNO) */}
+                    <div className="bg-[#181C26] p-3.5 rounded-2xl border border-zinc-700/80 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <label className="text-xs font-bold text-white flex items-center gap-1.5">
+                          <span>⏰</span>
+                          <span>{t('Quando vuoi l\'ordine? (Solo oggi)', 'When do you want your order? (Today only)')}</span>
+                        </label>
+                        <span className="text-[10px] font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-full">
+                          {new Date().toLocaleDateString(lang === 'en' ? 'en-US' : 'it-IT', { weekday: 'short', day: 'numeric', month: 'short' })}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          disabled={activeStoreSchedule && !activeStoreSchedule.isOpen}
+                          onClick={() => setOrderTiming('now')}
+                          className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-all text-left flex flex-col gap-0.5 ${
+                            activeStoreSchedule && !activeStoreSchedule.isOpen
+                              ? 'bg-zinc-900/60 text-zinc-500 border-zinc-800 cursor-not-allowed opacity-60'
+                              : orderTiming === 'now'
+                                ? 'bg-[#ffee00] text-black border-[#ffee00] shadow-md font-black cursor-pointer'
+                                : 'bg-[#12151E] text-zinc-300 border-zinc-700 hover:text-white cursor-pointer'
+                          }`}
+                        >
+                          <span>⚡ {t('Adesso (Subito)', 'Now (ASAP)')}</span>
+                          <span className={`text-[10px] font-normal ${orderTiming === 'now' && activeStoreSchedule?.isOpen ? 'text-zinc-800' : 'text-zinc-400'}`}>
+                            {activeStoreSchedule && !activeStoreSchedule.isOpen
+                              ? t('Chiuso adesso', 'Closed now')
+                              : t('Preparazione immediata', 'Prepared right away')}
+                          </span>
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={!canBookToday}
+                          onClick={() => {
+                            setOrderTiming('scheduled');
+                            if (!isOnlinePaymentMethod(paymentMethod)) setPaymentMethod('card');
+                          }}
+                          className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-all text-left flex flex-col gap-0.5 ${
+                            !canBookToday
+                              ? 'bg-zinc-900/60 text-zinc-500 border-zinc-800 cursor-not-allowed opacity-60'
+                              : orderTiming === 'scheduled'
+                                ? 'bg-[#ffee00] text-black border-[#ffee00] shadow-md font-black cursor-pointer'
+                                : 'bg-[#12151E] text-zinc-300 border-zinc-700 hover:text-white cursor-pointer'
+                          }`}
+                        >
+                          <span>📅 {t('Prenota Oggi', 'Schedule Today')}</span>
+                          <span className={`text-[10px] font-normal ${orderTiming === 'scheduled' ? 'text-zinc-800' : 'text-amber-300'}`}>
+                            {canBookToday
+                              ? t('Solo pagamento online', 'Online payment only')
+                              : t('Nessuna fascia oggi', 'No slots left today')}
+                          </span>
+                        </button>
+                      </div>
+
+                      {orderTiming === 'scheduled' && (
+                        <div className="space-y-2.5 pt-1 animate-in fade-in duration-150">
+                          <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2 text-[11px] text-amber-200 flex items-start gap-2">
+                            <span className="shrink-0">🔒</span>
+                            <span>
+                              {t(
+                                'Prenotazione valida solo per oggi e solo con pagamento online immediato (Carta, Apple Pay / Google Pay o PayPal) per evitare overbooking.',
+                                'Reservations are valid for today only and require instant online payment to prevent overbooking.'
+                              )}
+                            </span>
+                          </div>
+
+                          {todayReservationSlots.length > 0 ? (
+                            <div>
+                              <div className="flex items-center justify-between gap-2 mb-1.5">
+                                <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
+                                  {t(`Scegli la fascia oraria di oggi (${openTodaySlots.length} disponibili):`, `Choose today's 15-min slot (${openTodaySlots.length} available):`)}
+                                </span>
+                                <span className="text-[10px] font-mono text-zinc-400">
+                                  {t(`Max ${slotMaxCapacity} ordini/fascia`, `Max ${slotMaxCapacity} orders/slot`)}
+                                </span>
+                              </div>
+                              <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5 max-h-40 overflow-y-auto custom-scrollbar pr-1">
+                                {todayReservationSlots.map(slot => {
+                                  const cap = getSlotCapacity(slot.value);
+                                  const isSel = scheduledSlot === slot.value && !cap.full;
+                                  return (
+                                    <button
+                                      key={slot.value}
+                                      type="button"
+                                      disabled={cap.full}
+                                      onClick={() => !cap.full && setScheduledSlot(slot.value)}
+                                      className={`py-2 px-1.5 rounded-xl font-mono text-[11px] font-bold border transition-all flex flex-col items-center leading-tight ${
+                                        cap.full
+                                          ? 'bg-zinc-900/70 text-zinc-600 border-zinc-800 cursor-not-allowed line-through opacity-60'
+                                          : isSel
+                                            ? 'bg-[#ffee00] text-black border-[#ffee00] shadow ring-1 ring-[#ffee00] font-black cursor-pointer'
+                                            : 'bg-[#12151E] text-zinc-200 border-zinc-700 hover:border-amber-400 hover:text-white cursor-pointer'
+                                      }`}
+                                    >
+                                      <span>{slot.value}</span>
+                                      {cap.full ? (
+                                        <span className="text-[9px] font-sans font-bold text-red-400 no-underline mt-0.5">
+                                          {t('Completo', 'Full')}
+                                        </span>
+                                      ) : cap.remaining <= 3 ? (
+                                        <span className={`text-[9px] font-sans font-bold mt-0.5 ${isSel ? 'text-zinc-900' : 'text-amber-400'}`}>
+                                          {t(`Rimasti ${cap.remaining}`, `${cap.remaining} left`)}
+                                        </span>
+                                      ) : null}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          ) : (
+                            <p className="text-[11px] text-red-400 font-medium">
+                              {t('Non ci sono più fasce orarie disponibili per oggi.', 'No time slots remaining for today.')}
+                            </p>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     <div>
@@ -10471,143 +11131,161 @@ function ManagementDashboardView({
                       </div>
                     )}
 
-                    {/* SELETTORE MODALITÀ DI PAGAMENTO: CONTANTI, POS O ONLINE */}
+                    {/* SELETTORE MODALITÀ DI PAGAMENTO: ONLINE (CARTA, APPLE PAY, PAYPAL) O CONTANTI/POS */}
                     <div className="pt-1">
-                      <label className="block text-xs font-bold text-zinc-300 mb-2">
-                        Metodo di Pagamento:
-                      </label>
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <label className="text-xs font-bold text-zinc-300">
+                          {t('Metodo di Pagamento:', 'Payment Method:')}
+                        </label>
+                        {orderTiming === 'scheduled' && (
+                          <span className="text-[10px] font-black text-emerald-300 bg-emerald-950/70 border border-emerald-500/40 px-2 py-0.5 rounded-full">
+                            ✓ {t('Pagamento Online Obbligatorio', 'Online Payment Required')}
+                          </span>
+                        )}
+                      </div>
                       <div className="space-y-2">
-                        
-                        {/* 1. Alla Cassa (al Ritiro) / Contanti alla Consegna */}
-                        <label 
-                          onClick={() => setPaymentMethod('cash')}
-                          className={`flex items-start gap-3 p-3 rounded-2xl border cursor-pointer transition-all ${
-                            paymentMethod === 'cash'
-                              ? 'bg-[#ffee00]/10 border-[#ffee00] ring-1 ring-[#ffee00]'
-                              : 'bg-[#1A1E29] border-zinc-800 hover:border-zinc-700'
+
+                        {/* METODI ONLINE IMMEDIATI: Carta, Apple/Google Pay, PayPal */}
+                        {ONLINE_PAYMENT_METHODS.map(pm => {
+                          const isSel = paymentMethod === pm.id;
+                          return (
+                            <label
+                              key={pm.id}
+                              onClick={() => setPaymentMethod(pm.id)}
+                              className={`flex items-start gap-3 p-3 rounded-2xl border cursor-pointer transition-all ${
+                                isSel
+                                  ? 'bg-[#ffee00]/10 border-[#ffee00] ring-1 ring-[#ffee00]'
+                                  : 'bg-[#1A1E29] border-zinc-800 hover:border-zinc-700'
+                              }`}
+                            >
+                              <input
+                                type="radio"
+                                name="checkoutPayment"
+                                checked={isSel}
+                                onChange={() => setPaymentMethod(pm.id)}
+                                className="mt-1 text-[#ffee00] focus:ring-0 cursor-pointer"
+                              />
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="font-bold text-xs text-white flex items-center gap-1.5">
+                                    <span>{pm.icon}</span>
+                                    <span>{t(pm.labelIt, pm.labelEn)}</span>
+                                  </span>
+                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border text-emerald-400 bg-emerald-950/60 border-emerald-500/30 shrink-0">
+                                    {t(pm.badgeIt, pm.badgeEn)}
+                                  </span>
+                                </div>
+                                <p className="text-[11px] text-zinc-400 mt-0.5">
+                                  {t(pm.descIt, pm.descEn)}
+                                </p>
+                              </div>
+                            </label>
+                          );
+                        })}
+
+                        {/* 1. Alla Cassa (al Ritiro) / Contanti alla Consegna — BLOCCATO SE PRENOTAZIONE */}
+                        <label
+                          onClick={() => orderTiming !== 'scheduled' && setPaymentMethod('cash')}
+                          className={`flex items-start gap-3 p-3 rounded-2xl border transition-all ${
+                            orderTiming === 'scheduled'
+                              ? 'bg-[#11141C] border-zinc-800/70 opacity-50 cursor-not-allowed'
+                              : paymentMethod === 'cash'
+                                ? 'bg-[#ffee00]/10 border-[#ffee00] ring-1 ring-[#ffee00] cursor-pointer'
+                                : 'bg-[#1A1E29] border-zinc-800 hover:border-zinc-700 cursor-pointer'
                           }`}
                         >
-                          <input 
-                            type="radio" 
+                          <input
+                            type="radio"
                             name="checkoutPayment"
+                            disabled={orderTiming === 'scheduled'}
                             checked={paymentMethod === 'cash'}
-                            onChange={() => setPaymentMethod('cash')}
+                            onChange={() => orderTiming !== 'scheduled' && setPaymentMethod('cash')}
                             className="mt-1 text-[#ffee00] focus:ring-0 cursor-pointer"
                           />
                           <div className="flex-1 min-w-0">
-                            <div className="flex items-center justify-between">
+                            <div className="flex items-center justify-between gap-2">
                               <span className="font-bold text-xs text-white flex items-center gap-1.5">
                                 <span>{orderType === 'domicilio' ? '💵' : '🏪'}</span>
-                                <span>{orderType === 'domicilio' ? 'Contanti alla Consegna' : 'Alla Cassa (al Ritiro)'}</span>
+                                <span>{orderType === 'domicilio' ? t('Contanti alla Consegna', 'Cash on Delivery') : t('Alla Cassa (al Ritiro)', 'Pay at Counter (Pickup)')}</span>
                               </span>
-                              <span className="text-[10px] text-amber-400 font-bold bg-amber-950/60 px-2 py-0.5 rounded-full border border-amber-500/30">
-                                {orderType === 'domicilio' ? 'Al Rider' : 'In Bottega'}
+                              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${
+                                orderTiming === 'scheduled'
+                                  ? 'text-red-300 bg-red-950/60 border-red-500/40'
+                                  : 'text-amber-400 bg-amber-950/60 border-amber-500/30'
+                              }`}>
+                                {orderTiming === 'scheduled'
+                                  ? t('🔒 No prenotazioni', '🔒 Locked for bookings')
+                                  : (orderType === 'domicilio' ? t('Al Rider', 'To Rider') : t('In Bottega', 'In Store'))}
                               </span>
                             </div>
                             <p className="text-[11px] text-zinc-400 mt-0.5">
-                              {orderType === 'domicilio' 
-                                ? 'Paga comodamente in contanti direttamente al rider all\x27arrivo.' 
-                                : 'Paga alla cassa al momento del ritiro (in contanti, bancomat o carta).'}
+                              {orderTiming === 'scheduled'
+                                ? t('Disabilitato per le prenotazioni orarie: per evitare overbooking è richiesto il pagamento online subito.', 'Disabled for scheduled bookings: instant online payment is required to prevent overbooking.')
+                                : (orderType === 'domicilio'
+                                    ? 'Paga comodamente in contanti direttamente al rider all\x27arrivo.'
+                                    : 'Paga alla cassa al momento del ritiro (in contanti, bancomat o carta).')}
                             </p>
                           </div>
                         </label>
 
-                        {/* 2. POS Portatile alla consegna - SOLO per Consegna a Domicilio */}
+                        {/* 2. POS Portatile alla consegna - SOLO per Consegna a Domicilio & BLOCCATO SE PRENOTAZIONE */}
                         {orderType === 'domicilio' && (
-                          <label 
-                            onClick={() => setPaymentMethod('pos_delivery')}
-                            className={`flex items-start gap-3 p-3 rounded-2xl border cursor-pointer transition-all ${
-                              paymentMethod === 'pos_delivery'
-                                ? 'bg-[#ffee00]/10 border-[#ffee00] ring-1 ring-[#ffee00]'
-                                : 'bg-[#1A1E29] border-zinc-800 hover:border-zinc-700'
+                          <label
+                            onClick={() => orderTiming !== 'scheduled' && setPaymentMethod('pos_delivery')}
+                            className={`flex items-start gap-3 p-3 rounded-2xl border transition-all ${
+                              orderTiming === 'scheduled'
+                                ? 'bg-[#11141C] border-zinc-800/70 opacity-50 cursor-not-allowed'
+                                : paymentMethod === 'pos_delivery'
+                                  ? 'bg-[#ffee00]/10 border-[#ffee00] ring-1 ring-[#ffee00] cursor-pointer'
+                                  : 'bg-[#1A1E29] border-zinc-800 hover:border-zinc-700 cursor-pointer'
                             }`}
                           >
-                            <input 
-                              type="radio" 
+                            <input
+                              type="radio"
                               name="checkoutPayment"
+                              disabled={orderTiming === 'scheduled'}
                               checked={paymentMethod === 'pos_delivery'}
-                              onChange={() => setPaymentMethod('pos_delivery')}
+                              onChange={() => orderTiming !== 'scheduled' && setPaymentMethod('pos_delivery')}
                               className="mt-1 text-[#ffee00] focus:ring-0 cursor-pointer"
                             />
                             <div className="flex-1 min-w-0">
-                              <div className="flex items-center justify-between">
+                              <div className="flex items-center justify-between gap-2">
                                 <span className="font-bold text-xs text-white flex items-center gap-1.5">
                                   <span>📱</span>
-                                  <span>POS / Carta alla Consegna</span>
+                                  <span>{t('POS / Carta alla Consegna', 'POS / Card on Delivery')}</span>
                                 </span>
-                                <span className="text-[10px] text-purple-400 font-bold bg-purple-950/60 px-2 py-0.5 rounded-full border border-purple-500/30">
-                                  Con POS Rider
+                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${
+                                  orderTiming === 'scheduled'
+                                    ? 'text-red-300 bg-red-950/60 border-red-500/40'
+                                    : 'text-purple-400 bg-purple-950/60 border-purple-500/30'
+                                }`}>
+                                  {orderTiming === 'scheduled' ? t('🔒 No prenotazioni', '🔒 Locked for bookings') : t('Con POS Rider', 'Rider POS')}
                                 </span>
                               </div>
                               <p className="text-[11px] text-zinc-400 mt-0.5">
-                                Il rider porterà il POS portatile: paga con carta, bancomat o smartphone all\x27arrivo.
+                                {orderTiming === 'scheduled'
+                                  ? t('Disabilitato per le prenotazioni orarie: paga online subito per bloccare la fascia.', 'Disabled for scheduled bookings: pay online now to lock your slot.')
+                                  : 'Il rider porterà il POS portatile: paga con carta, bancomat o smartphone all\x27arrivo.'}
                               </p>
                             </div>
                           </label>
                         )}
 
-                        {/* 3. Paga Subito Online (Stripe Hosted Checkout) */}
-                        <label 
-                          onClick={() => siteConfig?.onlinePaymentsEnabled && setPaymentMethod('stripe')}
-                          className={`flex items-start gap-3 p-3 rounded-2xl border transition-all ${
-                            !siteConfig?.onlinePaymentsEnabled
-                              ? 'bg-[#141720] border-zinc-800/70 opacity-60 cursor-not-allowed'
-                              : paymentMethod === 'stripe'
-                                ? 'bg-[#ffee00]/10 border-[#ffee00] ring-1 ring-[#ffee00] cursor-pointer'
-                                : 'bg-[#1A1E29] border-zinc-800 hover:border-zinc-700 cursor-pointer'
-                          }`}
-                        >
-                          <input 
-                            type="radio" 
-                            name="checkoutPayment"
-                            disabled={!siteConfig?.onlinePaymentsEnabled}
-                            checked={paymentMethod === 'stripe'}
-                            onChange={() => siteConfig?.onlinePaymentsEnabled && setPaymentMethod('stripe')}
-                            className="mt-1 text-[#ffee00] focus:ring-0 cursor-pointer"
-                          />
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center justify-between">
-                              <span className="font-bold text-xs text-white flex items-center gap-1.5">
-                                <span>💳</span>
-                                <span>Paga Subito Online (Stripe / Apple Pay)</span>
-                              </span>
-                              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                                siteConfig?.onlinePaymentsEnabled
-                                  ? 'text-emerald-400 bg-emerald-950/60 border-emerald-500/30'
-                                  : 'text-zinc-400 bg-zinc-900 border-zinc-700'
-                              }`}>
-                                {siteConfig?.onlinePaymentsEnabled ? 'Sicuro & Istantaneo' : 'Non attivo'}
-                              </span>
-                            </div>
-                            <p className="text-[11px] text-zinc-400 mt-0.5">
-                              {siteConfig?.onlinePaymentsEnabled
-                                ? 'Verrai reindirizzato alla pagina protetta Stripe per completare il pagamento (Carta, Apple Pay, Google Pay).'
-                                : 'Pagamento con carta online disabilitato in attesa di chiavi Stripe attive sul server.'}
-                            </p>
-                          </div>
-                        </label>
-                        {paymentMethod === 'stripe' && siteConfig?.onlinePaymentsEnabled && (
-                          <div className="bg-[#10131A] p-3.5 rounded-2xl border border-zinc-700/80 space-y-1.5 animate-in fade-in duration-150">
-                            <div className="flex items-center justify-between">
-                              <span className="text-[11px] font-bold text-zinc-300 flex items-center gap-1.5">
-                                <span>🔒</span> Redirect protetto su Stripe Checkout
-                              </span>
-                              <span className="text-[9px] font-bold text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded-full border border-emerald-500/30">
-                                PCI-DSS Level 1
-                              </span>
-                            </div>
-                            <p className="text-[11px] text-zinc-400 leading-relaxed">
-                              Nessun dato della carta viene inserito o salvato su questo sito: confermando verrai trasferito al checkout ufficiale Stripe.
-                            </p>
-                          </div>
-                        )}
-
                       </div>
                     </div>
 
-                    {activeStoreSchedule && !activeStoreSchedule.isOpen && (
+                    {orderTiming === 'now' && activeStoreSchedule && !activeStoreSchedule.isOpen && (
                       <div className="p-3 rounded-2xl bg-red-950/60 border border-red-500/50 text-xs text-red-200 font-medium space-y-2">
                         <p>{activeStoreSchedule.errorMessage}</p>
+                        {canBookToday && (
+                          <button
+                            type="button"
+                            onClick={() => setOrderTiming('scheduled')}
+                            className="w-full py-2 px-3 rounded-xl bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-xs cursor-pointer transition-colors"
+                          >
+                            📅 {t('Prenota una fascia oraria per oggi →', 'Book a time slot for today →')}
+                          </button>
+                        )}
                         {activeStoreSchedule.isPickupOpen && (
                           <button
                             type="button"
@@ -10625,19 +11303,21 @@ function ManagementDashboardView({
 
                     <button
                       type="submit"
-                      disabled={(activeStoreSchedule && !activeStoreSchedule.isOpen) || (orderType === 'domicilio' && checkDeliveryCoverage(selectedStoreId, deliveryCap, deliveryStreet).status === 'OUT_OF_RANGE')}
-                      className={`w-full font-display font-black text-xs sm:text-sm py-4 rounded-2xl shadow-xl transition-all flex items-center justify-between px-5 cursor-pointer mt-2 ${(activeStoreSchedule && !activeStoreSchedule.isOpen) || (orderType === 'domicilio' && checkDeliveryCoverage(selectedStoreId, deliveryCap, deliveryStreet).status === 'OUT_OF_RANGE') ? 'bg-zinc-800 text-zinc-500 border border-zinc-700 cursor-not-allowed' : 'bg-[#ffee00] hover:bg-[#ffe600] text-black hover:scale-[1.01] active:scale-95'}`}
+                      disabled={(orderTiming === 'now' && activeStoreSchedule && !activeStoreSchedule.isOpen) || (orderTiming === 'scheduled' && (!scheduledSlot || getSlotCapacity(scheduledSlot).full || !isOnlinePaymentMethod(paymentMethod))) || (orderType === 'domicilio' && checkDeliveryCoverage(selectedStoreId, deliveryCap, deliveryStreet).status === 'OUT_OF_RANGE')}
+                      className={`w-full font-display font-black text-xs sm:text-sm py-4 rounded-2xl shadow-xl transition-all flex items-center justify-between px-5 cursor-pointer mt-2 ${(orderTiming === 'now' && activeStoreSchedule && !activeStoreSchedule.isOpen) || (orderTiming === 'scheduled' && (!scheduledSlot || getSlotCapacity(scheduledSlot).full || !isOnlinePaymentMethod(paymentMethod))) || (orderType === 'domicilio' && checkDeliveryCoverage(selectedStoreId, deliveryCap, deliveryStreet).status === 'OUT_OF_RANGE') ? 'bg-zinc-800 text-zinc-500 border border-zinc-700 cursor-not-allowed' : 'bg-[#ffee00] hover:bg-[#ffe600] text-black hover:scale-[1.01] active:scale-95'}`}
                     >
                       <span>
-                        {activeStoreSchedule && !activeStoreSchedule.isOpen
+                        {orderTiming === 'now' && activeStoreSchedule && !activeStoreSchedule.isOpen
                           ? activeStoreSchedule.badgeText
-                          : (paymentMethod === 'stripe' 
-                              ? 'Paga Ora Online' 
-                              : (orderType === 'asporto'
-                                  ? 'Conferma Ordine (Paga alla Cassa)'
-                                  : (paymentMethod === 'cash' 
-                                      ? 'Conferma Ordine (Contanti al Rider)' 
-                                      : 'Conferma Ordine (POS al Rider)')))}
+                          : (orderTiming === 'scheduled'
+                              ? t(`Paga Ora e Prenota (${scheduledSlot})`, `Pay Now & Book (${scheduledSlot})`)
+                              : (isOnlinePaymentMethod(paymentMethod)
+                                  ? t('Paga Ora Online', 'Pay Now Online')
+                                  : (orderType === 'asporto'
+                                      ? t('Conferma Ordine (Paga alla Cassa)', 'Confirm Order (Pay at Counter)')
+                                      : (paymentMethod === 'cash'
+                                          ? t('Conferma Ordine (Contanti al Rider)', 'Confirm Order (Cash on Delivery)')
+                                          : t('Conferma Ordine (POS al Rider)', 'Confirm Order (Rider POS)')))))}
                       </span>
                       <span className="font-mono bg-black text-[#ffee00] px-3 py-1 rounded-xl text-xs">
                         €{totalAmount.toFixed(2)} →
@@ -10649,8 +11329,8 @@ function ManagementDashboardView({
                   <div className="text-center py-10 space-y-3">
                     <div className="w-12 h-12 border-4 border-amber-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
                     <p className="text-xs text-zinc-300">
-                      {paymentMethod === 'stripe' 
-                        ? 'Connessione sicura con il gateway Stripe...' 
+                      {isOnlinePaymentMethod(paymentMethod)
+                        ? t('Autorizzazione pagamento online e conferma comanda...', 'Authorizing online payment & confirming order...')
                         : (orderType === 'asporto'
                             ? 'Trasmissione comanda in cucina (saldo alla cassa)...'
                             : 'Elaborazione e trasmissione comanda al rider...')}
@@ -10662,19 +11342,31 @@ function ManagementDashboardView({
                     <div className="w-14 h-14 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 rounded-full flex items-center justify-center text-3xl mx-auto">
                       ✓
                     </div>
-                    <h4 className="font-display font-black text-xl text-white">Ordine Confermato con Successo!</h4>
+                    <h4 className="font-display font-black text-xl text-white">
+                      {orderTiming === 'scheduled' ? t('Prenotazione Confermata!', 'Booking Confirmed!') : t('Ordine Confermato con Successo!', 'Order Confirmed!')}
+                    </h4>
                     <p className="text-xs text-zinc-300">
                       La tua comanda è stata ricevuta e inoltrata alla piastra di <strong>{STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name || 'Catania'}</strong>.
                     </p>
+                    {orderTiming === 'scheduled' && scheduledSlot && (
+                      <div className="inline-flex items-center gap-1.5 bg-[#ffee00]/15 border border-[#ffee00]/50 text-[#ffee00] px-3 py-1.5 rounded-xl font-mono font-black text-xs">
+                        <span>📅</span>
+                        <span>{t(`Prenotato per oggi: ${scheduledSlot}`, `Booked for today: ${scheduledSlot}`)}</span>
+                      </div>
+                    )}
                     <div className="bg-[#181B27] p-3.5 rounded-2xl border border-zinc-800 text-xs text-zinc-300 space-y-1">
                       <div className="flex justify-between font-bold text-white">
-                        <span>Modalità di Pagamento:</span>
-                        <span className="text-[#ffee00]">
-                          {paymentMethod === 'cash' 
-                            ? (orderType === 'asporto' ? '🏪 Da Saldare alla Cassa' : '💵 Contanti alla Consegna') 
-                            : paymentMethod === 'pos_delivery' 
-                              ? '📱 POS con il Rider' 
-                              : '💳 Pagato Online (Stripe)'}
+                        <span>{t('Modalità di Pagamento:', 'Payment Method:')}</span>
+                        <span className="text-emerald-400">
+                          {paymentMethod === 'cash'
+                            ? (orderType === 'asporto' ? '🏪 Da Saldare alla Cassa' : '💵 Contanti alla Consegna')
+                            : paymentMethod === 'pos_delivery'
+                              ? '📱 POS con il Rider'
+                              : (paymentMethod === 'apple_pay'
+                                  ? '📱 Pagato (Apple Pay / Google Pay) ✓'
+                                  : paymentMethod === 'paypal'
+                                    ? '🅿️ Pagato (PayPal) ✓'
+                                    : '💳 Pagato Online (Carta) ✓')}
                         </span>
                       </div>
                       <div className="flex justify-between text-[11px] text-zinc-400">
@@ -10760,6 +11452,7 @@ function ManagementDashboardView({
     // MODALE REGISTRO UFFICIALE ALLERGENI & PROTOCOLLO HACCP (REG. UE 1169/2011)
     // =========================================================================
     function AllergenModal({ isOpen, onClose, products = [] }) {
+      const { t } = React.useContext(LangContext);
       if (!isOpen) return null;
 
       const catLabels = {
@@ -10798,13 +11491,13 @@ function ManagementDashboardView({
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="font-display font-black text-xl text-white">Registro Ufficiale Allergeni</h3>
+                    <h3 className="font-display font-black text-xl text-white">{t('Registro Ufficiale Allergeni', 'Official Allergen Registry')}</h3>
                     <span className="text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-bold">
-                      Reg. UE 1169/2011
+                      {t('Reg. UE 1169/2011', 'EU Reg. 1169/2011')}
                     </span>
                   </div>
                   <p className="text-xs text-zinc-400 mt-0.5">
-                    Trasparenza alimentare e protocolli igienico-sanitari HACCP Nip Burger
+                    {t('Trasparenza alimentare e protocolli igienico-sanitari HACCP Nip Burger', 'Food transparency and Nip Burger HACCP hygiene protocols')}
                   </p>
                 </div>
               </div>
@@ -10906,6 +11599,7 @@ function ManagementDashboardView({
     // MODALE INFORMATIVA PRIVACY & TRATTAMENTO DATI (REG. UE 2016/679 - GDPR)
     // =========================================================================
     function PrivacyModal({ isOpen, onClose, legal }) {
+      const { t } = React.useContext(LangContext);
       if (!isOpen) return null;
 
       return (
@@ -10920,8 +11614,8 @@ function ManagementDashboardView({
                     Regolamento UE 2016/679 (GDPR)
                   </span>
                 </div>
-                <h3 className="font-display font-black text-xl text-white mt-1">Informativa Privacy & Trattamento Dati</h3>
-                <p className="text-zinc-400 text-xs mt-0.5">Trasparenza e protezione dei dati personali dei clienti Nip Burger</p>
+                <h3 className="font-display font-black text-xl text-white mt-1">{t('Informativa Privacy & Trattamento Dati', 'Privacy Policy & Data Protection')}</h3>
+                <p className="text-zinc-400 text-xs mt-0.5">{t('Trasparenza e protezione dei dati personali dei clienti Nip Burger', 'Transparency and protection of Nip Burger customer data')}</p>
               </div>
               <button 
                 type="button"
@@ -11462,13 +12156,21 @@ function ManagementDashboardView({
 
             {(() => {
               const modalStoreSched = storeId ? getStoreScheduleStatus(storeId, new Date(), orderType) : null;
-              const blockedByHours = modalStoreSched && !modalStoreSched.isPickupOpen;
+              const modalTodaySlots = storeId ? getTodayReservationSlots(storeId, orderType, new Date()) : [];
+              const canReserveToday = modalTodaySlots.length > 0;
+              const blockedByHours = modalStoreSched && !modalStoreSched.isPickupOpen && !canReserveToday;
+              const reserveOnlyNotice = modalStoreSched && !modalStoreSched.isPickupOpen && canReserveToday;
               const pickupOnlyNotice = modalStoreSched && modalStoreSched.pickupOnlyNow;
               return (
                 <div className="p-4 border-t border-zinc-800 bg-[#171A24] shrink-0 space-y-2.5">
                   {blockedByHours && (
                     <div className="bg-red-950/60 border border-red-500/40 text-red-200 text-[11px] font-medium px-3 py-2 rounded-xl">
                       {modalStoreSched.errorMessage}
+                    </div>
+                  )}
+                  {reserveOnlyNotice && (
+                    <div className="bg-amber-500/15 border border-[#ffee00]/40 text-amber-200 text-[11px] font-medium px-3 py-2 rounded-xl">
+                      📅 {t('Bottega chiusa per ordini immediati: puoi comunque aggiungerlo e prenotare una fascia oraria per oggi (pagamento online obbligatorio).', 'Store closed for immediate orders: you can still add it and reserve a same-day time slot (online payment required).')}
                     </div>
                   )}
                   {!blockedByHours && pickupOnlyNotice && (

@@ -60,11 +60,25 @@ class BackendAPI
     SQL
     ord_cols = db.execute("PRAGMA table_info(orders)").map { |c| c['name'] }
     db.execute("ALTER TABLE orders ADD COLUMN tracking_token TEXT") unless ord_cols.include?('tracking_token')
+    db.execute("ALTER TABLE orders ADD COLUMN is_scheduled INTEGER DEFAULT 0") unless ord_cols.include?('is_scheduled')
+    db.execute("ALTER TABLE orders ADD COLUMN scheduled_slot TEXT") unless ord_cols.include?('scheduled_slot')
+    {
+      'refund_status' => "ALTER TABLE orders ADD COLUMN refund_status TEXT DEFAULT 'NONE'",
+      'refund_amount' => "ALTER TABLE orders ADD COLUMN refund_amount REAL DEFAULT 0",
+      'refund_reason' => "ALTER TABLE orders ADD COLUMN refund_reason TEXT",
+      'refund_id' => "ALTER TABLE orders ADD COLUMN refund_id TEXT",
+      'refunded_at' => "ALTER TABLE orders ADD COLUMN refunded_at TEXT",
+      'refunded_by' => "ALTER TABLE orders ADD COLUMN refunded_by TEXT",
+      'stripe_payment_intent_id' => "ALTER TABLE orders ADD COLUMN stripe_payment_intent_id TEXT"
+    }.each do |col, sql|
+      db.execute(sql) unless ord_cols.include?(col)
+    end
     db.execute("SELECT id FROM orders WHERE tracking_token IS NULL OR tracking_token = ''").each do |r|
       db.execute("UPDATE orders SET tracking_token = ? WHERE id = ?", [SecureRandom.hex(16), r['id']])
     end
     db.execute("UPDATE stores SET status = 'wip' WHERE id = 'ortigia'")
   ensure
+    (db.execute("ROLLBACK") rescue nil) if defined?(in_tx) && in_tx && db
     db&.close
   end
 
@@ -186,7 +200,7 @@ class BackendAPI
   end
 
   # AUTHENTICATION
-  def login(pin, client_ip = 'unknown')
+  def login(pin, client_ip = 'unknown', login_tab = nil, requested_store_id = nil)
     clean_pin = pin.to_s.strip
     return { error: 'PIN obbligatorio' } if clean_pin.empty?
 
@@ -206,6 +220,22 @@ class BackendAPI
     users = db.execute("SELECT * FROM users")
     matched_user = users.find do |u|
       verify_pin_hash(clean_pin, u['salt'], u['pin_hash'])
+    end
+
+    # Controlla corrispondenza ruolo e sede senza rivelare se il PIN appartiene a un'altra sede/ruolo
+    if matched_user
+      tab = login_tab.to_s.strip
+      if tab == 'superadmin' && matched_user['role'] != 'superadmin'
+        matched_user = nil
+      elsif tab == 'staff' && matched_user['role'] != 'superadmin'
+        user_store = matched_user['store_id'].to_s.strip
+        user_store = 'sant-agata' if user_store == 'santagata'
+        req_store = requested_store_id.to_s.strip
+        req_store = 'sant-agata' if req_store == 'santagata'
+        if !req_store.empty? && !user_store.empty? && user_store != req_store
+          matched_user = nil
+        end
+      end
     end
 
     if matched_user
@@ -243,6 +273,7 @@ class BackendAPI
       { error: 'PIN non valido' }
     end
   ensure
+    (db.execute("ROLLBACK") rescue nil) if defined?(in_tx) && in_tx && db
     db&.close
   end
 
@@ -255,6 +286,7 @@ class BackendAPI
     db.execute("DELETE FROM sessions WHERE token = ?", [clean_token])
     { success: true }
   ensure
+    (db.execute("ROLLBACK") rescue nil) if defined?(in_tx) && in_tx && db
     db&.close
   end
 
@@ -282,6 +314,7 @@ class BackendAPI
       storeId: row['store_id']
     }
   ensure
+    (db.execute("ROLLBACK") rescue nil) if defined?(in_tx) && in_tx && db
     db&.close
   end
 
@@ -295,6 +328,7 @@ class BackendAPI
       {}
     end
   ensure
+    (db.execute("ROLLBACK") rescue nil) if defined?(in_tx) && in_tx && db
     db&.close
   end
 
@@ -342,6 +376,7 @@ class BackendAPI
     broadcast_event('config_updated', public_cfg)
     { success: true, config: public_cfg }
   ensure
+    (db.execute("ROLLBACK") rescue nil) if defined?(in_tx) && in_tx && db
     db&.close
   end
 
@@ -507,6 +542,79 @@ class BackendAPI
     }
   end
 
+  def valid_today_slot?(store_id, order_type, slot_str, now = Time.now)
+    sid = store_id.to_s.strip
+    sid = 'sant-agata' if sid == 'santagata'
+    cfg = STORE_SCHEDULES_BACKEND[sid]
+    return false unless cfg && !cfg[:wip]
+
+    m = slot_str.to_s.strip.match(/\A(\d{2}):(\d{2})[–-](\d{2}):(\d{2})\z/)
+    return false unless m
+
+    sh, sm, eh, em = m[1].to_i, m[2].to_i, m[3].to_i, m[4].to_i
+    return false if sh > 23 || sm >= 60 || eh > 24 || em >= 60
+
+    start_min = sh * 60 + sm
+    end_min = eh * 60 + em
+    end_min = 1440 if eh == 0 && em == 0 && start_min > 1380
+    return false unless (end_min - start_min) == 15 && (start_min % 15) == 0 && end_min <= 1440
+
+    now_mins = now.hour * 60 + now.min
+    return false if start_min < now_mins # Non prenotabile nel passato
+
+    today_wins = cfg[:windows_by_day][now.wday] || []
+    cutoff = cfg[:delivery_cutoff]
+
+    today_wins.any? do |w_start, w_end|
+      effective_end = [w_end, 1440].min
+      effective_end = [effective_end, cutoff].min if order_type.to_s == 'domicilio' && cutoff
+      start_min >= w_start && end_min <= effective_end
+    end
+  end
+
+  MAX_ORDERS_PER_SLOT = 8
+
+  def normalize_slot_label(slot_str)
+    slot_str.to_s.strip.tr('-', '–')
+  end
+
+  def slot_booking_counts(store_id, now = Time.now, db = nil)
+    own_db = db.nil?
+    conn = db || get_db
+    sid = store_id.to_s.strip
+    sid = 'sant-agata' if sid == 'santagata'
+    today_date = now.strftime('%Y-%m-%d')
+    rows = conn.execute(
+      "SELECT scheduled_slot, COUNT(*) AS cnt FROM orders WHERE store_id = ? AND is_scheduled = 1 AND COALESCE(status, '') != 'annullato' AND scheduled_slot IS NOT NULL AND DATE(created_at, 'localtime') = ? GROUP BY scheduled_slot",
+      [sid, today_date]
+    )
+    counts = Hash.new(0)
+    rows.each do |r|
+      key = normalize_slot_label(r['scheduled_slot'])
+      counts[key] += r['cnt'].to_i unless key.empty?
+    end
+    counts
+  ensure
+    conn&.close if own_db
+  end
+
+  def get_slot_availability(store_id, now = Time.now)
+    counts = slot_booking_counts(store_id, now)
+    slots = {}
+    counts.each do |slot_label, cnt|
+      slots[slot_label] = {
+        count: cnt,
+        remaining: [MAX_ORDERS_PER_SLOT - cnt, 0].max,
+        full: cnt >= MAX_ORDERS_PER_SLOT
+      }
+    end
+    {
+      success: true,
+      maxPerSlot: MAX_ORDERS_PER_SLOT,
+      slots: slots
+    }
+  end
+
   def get_stores
     db = get_db
     stores = db.execute("SELECT * FROM stores ORDER BY id ASC")
@@ -525,6 +633,7 @@ class BackendAPI
       }
     end
   ensure
+    (db.execute("ROLLBACK") rescue nil) if defined?(in_tx) && in_tx && db
     db&.close
   end
 
@@ -541,6 +650,7 @@ class BackendAPI
     broadcast_event('stores_updated', { storePhones: phones_map })
     { success: true, storePhones: phones_map }
   ensure
+    (db.execute("ROLLBACK") rescue nil) if defined?(in_tx) && in_tx && db
     db&.close
   end
 
@@ -598,6 +708,7 @@ class BackendAPI
       }
     end
   ensure
+    (db.execute("ROLLBACK") rescue nil) if defined?(in_tx) && in_tx && db
     db&.close
   end
 
@@ -608,6 +719,7 @@ class BackendAPI
     rows.each { |r| map[r['product_id']] = r['is_available'] == 1 }
     map
   ensure
+    (db.execute("ROLLBACK") rescue nil) if defined?(in_tx) && in_tx && db
     db&.close
   end
 
@@ -619,6 +731,7 @@ class BackendAPI
     broadcast_event('inventory_updated', { storeId: store_id, productId: product_id, isAvailable: is_available }, store_id)
     { success: true, storeId: store_id, productId: product_id, isAvailable: is_available }
   ensure
+    (db.execute("ROLLBACK") rescue nil) if defined?(in_tx) && in_tx && db
     db&.close
   end
 
@@ -672,6 +785,7 @@ class BackendAPI
     broadcast_event('menu_updated', { productId: pid, action: 'save' })
     { success: true, productId: pid }
   ensure
+    (db.execute("ROLLBACK") rescue nil) if defined?(in_tx) && in_tx && db
     db&.close
   end
 
@@ -681,6 +795,7 @@ class BackendAPI
     broadcast_event('menu_updated', { productId: product_id, action: 'delete' })
     { success: true, productId: product_id }
   ensure
+    (db.execute("ROLLBACK") rescue nil) if defined?(in_tx) && in_tx && db
     db&.close
   end
 
@@ -718,6 +833,7 @@ class BackendAPI
     broadcast_event('menu_updated', { action: 'reset' })
     { success: true, count: products_list.size }
   ensure
+    (db.execute("ROLLBACK") rescue nil) if defined?(in_tx) && in_tx && db
     db&.close
   end
 
@@ -804,9 +920,10 @@ class BackendAPI
         db = get_db
         row = db.get_first_row("SELECT id, store_id, total FROM orders WHERE id = ?", [order_id])
         if row && (row['total'].to_f * 100).round == amount_total
+          pi_id = obj['payment_intent'].to_s
           db.execute(
-            "UPDATE orders SET payment_status = 'PAID', payment_method_label = 'Carta Online (Stripe • Verificata)', updated_at = CURRENT_TIMESTAMP WHERE id = ?",
-            [order_id]
+            "UPDATE orders SET payment_status = 'PAID', payment_method_label = 'Carta Online (Stripe • Verificata)', stripe_payment_intent_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+            [pi_id.empty? ? nil : pi_id, order_id]
           )
           broadcast_event('order_status_updated', { orderId: order_id, storeId: row['store_id'], status: 'ricevuto', paymentStatus: 'PAID' }, row['store_id'])
         end
@@ -816,6 +933,7 @@ class BackendAPI
   rescue JSON::ParserError
     { error: 'Payload webhook non valido' }
   ensure
+    (db.execute("ROLLBACK") rescue nil) if defined?(in_tx) && in_tx && db
     db&.close
   end
 
@@ -883,9 +1001,19 @@ class BackendAPI
     return { error: 'Sede non valida' } unless store_row
 
     order_type = params['orderType'] == 'domicilio' ? 'domicilio' : 'asporto'
+    requested_slot = params['scheduledSlot'].to_s.strip.tr('–', '-')
+    is_scheduled = !requested_slot.empty?
+
     open_check = store_open_status(store_id, Time.now, order_type)
-    unless open_check[:isOpen]
-      return { error: open_check[:errorMessage] }
+    if is_scheduled
+      return { error: open_check[:errorMessage] } if open_check[:isWip]
+      unless valid_today_slot?(store_id, order_type, params['scheduledSlot'], Time.now)
+        return { error: 'Fascia oraria non valida, già passata o non disponibile per oggi.' }
+      end
+    else
+      unless open_check[:isOpen]
+        return { error: open_check[:errorMessage] }
+      end
     end
     cust_name = params['customerName'].to_s.strip
     cust_phone = params['customerPhone'].to_s.strip
@@ -909,14 +1037,21 @@ class BackendAPI
       end
     end
 
-    # Payment method validation (non impostare PAID senza verifica reale gateway/webhook)
+    # Payment method validation
     payment_method = params['paymentMethod'].to_s.strip
-    payment_method = 'cash' unless %w[cash pos_delivery stripe].include?(payment_method)
+    allowed_methods = %w[cash pos_delivery card apple_pay paypal stripe]
+    payment_method = 'cash' unless allowed_methods.include?(payment_method)
     if payment_method == 'stripe' && !stripe_enabled?
-      return { error: 'Pagamenti con carta online temporaneamente non disponibili. Scegli Alla Cassa / Contanti o POS al Rider.' }
+      return { error: 'Gateway Stripe non attivo. Seleziona Carta di Credito, Apple Pay / Google Pay o PayPal.' }
     end
     if order_type == 'asporto' && payment_method == 'pos_delivery'
-      payment_method = 'cash' # Normalize: at pickup only Cash/Counter or Online
+      payment_method = 'cash'
+    end
+
+    # Regola anti-overbooking: le prenotazioni orarie di oggi richiedono pagamento online immediato
+    online_methods = %w[card apple_pay paypal stripe]
+    if is_scheduled && !online_methods.include?(payment_method)
+      return { error: 'Per prenotare una fascia oraria oggi è obbligatorio pagare subito online (Carta, Apple Pay / Google Pay o PayPal). Contanti e pagamento alla consegna non sono consentiti per evitare overbooking.' }
     end
 
     payment_status = case payment_method
@@ -924,6 +1059,8 @@ class BackendAPI
                        order_type == 'asporto' ? 'ALLA_CASSA' : 'CONTANTI_ALLA_CONSEGNA'
                      when 'pos_delivery'
                        'POS_ALLA_CONSEGNA'
+                     when 'card', 'apple_pay', 'paypal'
+                       'PAID'
                      when 'stripe'
                        'PENDING_STRIPE_VERIFICATION'
                      else
@@ -935,6 +1072,12 @@ class BackendAPI
                       order_type == 'asporto' ? 'Alla Cassa (al Ritiro)' : 'Contanti alla Consegna'
                     when 'pos_delivery'
                       'POS Portatile al Rider'
+                    when 'card'
+                      'Carta Online (Pagata ✓)'
+                    when 'apple_pay'
+                      'Apple Pay / Google Pay (Pagato ✓)'
+                    when 'paypal'
+                      'PayPal (Pagato ✓)'
                     when 'stripe'
                       'Carta Online (Stripe • In attesa verifica)'
                     else
@@ -1035,13 +1178,35 @@ class BackendAPI
     order_id = "NIP-#{SecureRandom.alphanumeric(6).upcase}"
     tracking_token = SecureRandom.hex(16)
 
-    db.execute(<<-SQL, [order_id, store_id, store_row['name'], order_type, cust_name, cust_phone, address, cap, extra, payment_method, payment_status, payment_label, 'ricevuto', subtotal, discount, delivery_fee, total, verified_items.to_json, tracking_token])
+    normalized_slot = is_scheduled ? normalize_slot_label(params['scheduledSlot']) : nil
+
+    if is_scheduled
+      counts = slot_booking_counts(store_id, Time.now, db)
+      if counts[normalized_slot] >= MAX_ORDERS_PER_SLOT
+        return { error: "La fascia oraria #{normalized_slot} è al completo (massimo #{MAX_ORDERS_PER_SLOT} ordini raggiunti per oggi). Scegli un altro orario." }
+      end
+    end
+
+    db.execute("BEGIN IMMEDIATE")
+    in_tx = true
+    if is_scheduled
+      tx_counts = slot_booking_counts(store_id, Time.now, db)
+      if tx_counts[normalized_slot] >= MAX_ORDERS_PER_SLOT
+        db.execute("ROLLBACK")
+        in_tx = false
+        return { error: "La fascia oraria #{normalized_slot} è al completo (massimo #{MAX_ORDERS_PER_SLOT} ordini raggiunti per oggi). Scegli un altro orario." }
+      end
+    end
+
+    db.execute(<<-SQL, [order_id, store_id, store_row['name'], order_type, cust_name, cust_phone, address, cap, extra, payment_method, payment_status, payment_label, 'ricevuto', subtotal, discount, delivery_fee, total, verified_items.to_json, tracking_token, is_scheduled ? 1 : 0, normalized_slot])
       INSERT INTO orders (
         id, store_id, store_name, order_type, customer_name, customer_phone,
         address, delivery_cap, delivery_extra, payment_method, payment_status,
-        payment_method_label, status, subtotal, discount, delivery_fee, total, items_json, tracking_token
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        payment_method_label, status, subtotal, discount, delivery_fee, total, items_json, tracking_token, is_scheduled, scheduled_slot
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     SQL
+    db.execute("COMMIT")
+    in_tx = false
 
     created_order = {
       id: order_id,
@@ -1049,6 +1214,8 @@ class BackendAPI
       storeId: store_id,
       storeName: store_row['name'],
       orderType: order_type,
+      isScheduled: is_scheduled,
+      scheduledSlot: normalized_slot,
       customerName: cust_name,
       customerPhone: cust_phone,
       address: address,
@@ -1088,6 +1255,7 @@ class BackendAPI
     res[:checkoutUrl] = checkout_url if checkout_url
     res
   ensure
+    (db.execute("ROLLBACK") rescue nil) if defined?(in_tx) && in_tx && db
     db&.close
   end
 
@@ -1124,6 +1292,8 @@ class BackendAPI
         storeId: r['store_id'],
         storeName: r['store_name'],
         orderType: r['order_type'],
+        isScheduled: r['is_scheduled'].to_i == 1,
+        scheduledSlot: r['scheduled_slot'],
         customerName: r['customer_name'],
         customerPhone: r['customer_phone'],
         address: r['address'],
@@ -1132,6 +1302,12 @@ class BackendAPI
         paymentMethod: r['payment_method'],
         paymentStatus: r['payment_status'],
         paymentMethodLabel: r['payment_method_label'],
+        refundStatus: r['refund_status'] || 'NONE',
+        refundAmount: r['refund_amount'].to_f,
+        refundReason: r['refund_reason'],
+        refundId: r['refund_id'],
+        refundedAt: r['refunded_at'],
+        refundedBy: r['refunded_by'],
         status: r['status'],
         subtotal: r['subtotal'].to_f,
         discount: r['discount'].to_f,
@@ -1142,6 +1318,7 @@ class BackendAPI
       }
     end
   ensure
+    (db.execute("ROLLBACK") rescue nil) if defined?(in_tx) && in_tx && db
     db&.close
   end
 
@@ -1149,6 +1326,37 @@ class BackendAPI
     db = get_db
     r = db.get_first_row("SELECT * FROM orders WHERE id = ?", [order_id.to_s.strip])
     return { not_found: true } unless r
+
+    if tracking_token && !tracking_token.to_s.empty? && secure_compare_str(tracking_token.to_s, r['tracking_token'].to_s)
+      return {
+        success: true,
+        order: {
+          id: r['id'],
+          storeId: r['store_id'],
+          storeName: r['store_name'],
+          orderType: r['order_type'],
+          isScheduled: r['is_scheduled'].to_i == 1,
+          scheduledSlot: r['scheduled_slot'],
+          customerName: mask_customer_name(r['customer_name']),
+          paymentMethod: r['payment_method'],
+          paymentStatus: r['payment_status'],
+          paymentMethodLabel: r['payment_method_label'],
+          refundStatus: r['refund_status'] || 'NONE',
+          refundAmount: r['refund_amount'].to_f,
+          refundReason: r['refund_reason'],
+          refundId: r['refund_id'],
+          refundedAt: r['refunded_at'],
+          refundedBy: r['refunded_by'],
+          status: r['status'],
+          subtotal: r['subtotal'].to_f,
+          discount: r['discount'].to_f,
+          deliveryFee: r['delivery_fee'].to_f,
+          total: r['total'].to_f,
+          items: (JSON.parse(r['items_json'] || '[]') rescue []),
+          createdAt: r['created_at']
+        }
+      }
+    end
 
     if caller_user
       user_store = caller_user[:storeId] == 'santagata' ? 'sant-agata' : caller_user[:storeId]
@@ -1162,6 +1370,8 @@ class BackendAPI
           storeId: r['store_id'],
           storeName: r['store_name'],
           orderType: r['order_type'],
+          isScheduled: r['is_scheduled'].to_i == 1,
+          scheduledSlot: r['scheduled_slot'],
           customerName: r['customer_name'],
           customerPhone: r['customer_phone'],
           address: r['address'],
@@ -1170,29 +1380,12 @@ class BackendAPI
           paymentMethod: r['payment_method'],
           paymentStatus: r['payment_status'],
           paymentMethodLabel: r['payment_method_label'],
-          status: r['status'],
-          subtotal: r['subtotal'].to_f,
-          discount: r['discount'].to_f,
-          deliveryFee: r['delivery_fee'].to_f,
-          total: r['total'].to_f,
-          items: (JSON.parse(r['items_json'] || '[]') rescue []),
-          createdAt: r['created_at']
-        }
-      }
-    end
-
-    if tracking_token && !tracking_token.to_s.empty? && secure_compare_str(tracking_token.to_s, r['tracking_token'].to_s)
-      return {
-        success: true,
-        order: {
-          id: r['id'],
-          storeId: r['store_id'],
-          storeName: r['store_name'],
-          orderType: r['order_type'],
-          customerName: mask_customer_name(r['customer_name']),
-          paymentMethod: r['payment_method'],
-          paymentStatus: r['payment_status'],
-          paymentMethodLabel: r['payment_method_label'],
+          refundStatus: r['refund_status'] || 'NONE',
+          refundAmount: r['refund_amount'].to_f,
+          refundReason: r['refund_reason'],
+          refundId: r['refund_id'],
+          refundedAt: r['refunded_at'],
+          refundedBy: r['refunded_by'],
           status: r['status'],
           subtotal: r['subtotal'].to_f,
           discount: r['discount'].to_f,
@@ -1206,6 +1399,7 @@ class BackendAPI
 
     { unauthorized: true, error: 'Token di tracciamento o autorizzazione richiesta' }
   ensure
+    (db.execute("ROLLBACK") rescue nil) if defined?(in_tx) && in_tx && db
     db&.close
   end
 
@@ -1225,6 +1419,12 @@ class BackendAPI
       end
     end
 
+    if status_clean == 'annullato' && row['payment_status'].to_s == 'PAID' && row['refund_status'].to_s != 'REFUNDED'
+      db&.close
+      db = nil
+      return refund_order(order_id, nil, 'Ordine annullato', caller_user)
+    end
+
     db.execute("UPDATE orders SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?", [status_clean, order_id])
 
     target_store = row['store_id']
@@ -1233,6 +1433,147 @@ class BackendAPI
 
     { success: true, orderId: order_id, status: status_clean }
   ensure
+    (db.execute("ROLLBACK") rescue nil) if defined?(in_tx) && in_tx && db
+    db&.close
+  end
+
+  def create_stripe_refund(payment_intent_id:, amount_eur:)
+    secret_key = ENV['STRIPE_SECRET_KEY'].to_s.strip
+    return { error: 'Stripe non configurato' } if secret_key.empty? || payment_intent_id.to_s.empty?
+
+    amount_cents = (amount_eur.to_f * 100).round
+    return { error: 'Importo rimborso non valido' } if amount_cents <= 0
+
+    uri = URI('https://api.stripe.com/v1/refunds')
+    http = Net::HTTP.new(uri.host, uri.port)
+    http.use_ssl = true
+    http.open_timeout = 8
+    http.read_timeout = 12
+
+    req = Net::HTTP::Post.new(uri.request_uri)
+    req['Authorization'] = "Bearer #{secret_key}"
+    req.set_form_data({
+      'payment_intent' => payment_intent_id,
+      'amount' => amount_cents.to_s
+    })
+
+    res = http.request(req)
+    parsed = JSON.parse(res.body.to_s) rescue {}
+    if res.code.to_i >= 200 && res.code.to_i < 300 && parsed['id']
+      { success: true, refund_id: parsed['id'] }
+    else
+      err = parsed.dig('error', 'message') || "Errore rimborso Stripe HTTP #{res.code}"
+      { error: err }
+    end
+  rescue => e
+    { error: "Connessione Stripe non riuscita: #{e.message}" }
+  end
+
+  def refund_order(order_id, amount_eur = nil, reason = nil, caller_user = nil, tracking_token = nil)
+    db = get_db
+    clean_id = order_id.to_s.strip
+    row = db.get_first_row("SELECT * FROM orders WHERE id = ?", [clean_id])
+    return { not_found: true, error: "Ordine non trovato: #{clean_id}" } unless row
+
+    if tracking_token && !tracking_token.to_s.empty? && secure_compare_str(tracking_token.to_s, row['tracking_token'].to_s)
+      if row['status'].to_s != 'ricevuto'
+        return { error: 'Ordine già in preparazione o completato: non è più possibile annullarlo online. Chiama la sede.' }
+      end
+      actor = 'cliente'
+    elsif caller_user
+      user_store = caller_user[:storeId] == 'santagata' ? 'sant-agata' : caller_user[:storeId]
+      if caller_user[:role] != 'superadmin' && user_store && row['store_id'] != user_store
+        return { forbidden: true, error: 'Non autorizzato per questa sede' }
+      end
+      if caller_user[:role] != 'superadmin' && row['status'].to_s != 'ricevuto'
+        return { forbidden: true, error: 'Il cassiere può annullare/rimborsare solo ordini nuovi non ancora in preparazione. Contatta il Superadmin.' }
+      end
+      if caller_user[:role] != 'superadmin' && !amount_eur.nil? && amount_eur.to_f < row['total'].to_f - 0.01
+        return { forbidden: true, error: 'Solo il Superadmin può emettere rimborsi parziali.' }
+      end
+      actor = caller_user[:username] || caller_user[:displayName] || 'staff'
+    else
+      return { unauthorized: true, error: 'Autorizzazione o token di tracciamento richiesto' }
+    end
+
+    if row['refund_status'].to_s == 'REFUNDED'
+      return { error: 'Ordine già rimborsato integralmente.' }
+    end
+
+    clean_reason = reason.to_s.gsub(/[<>]/, '').strip[0, 200]
+    clean_reason = (actor == 'cliente' ? 'Annullato dal cliente prima della preparazione' : 'Rimborso emesso da gestionale') if clean_reason.empty?
+
+    order_total = row['total'].to_f.round(2)
+    already_refunded = row['refund_amount'].to_f.round(2)
+    max_refundable = (order_total - already_refunded).round(2)
+    is_paid_online = %w[PAID PARTIAL_REFUNDED].include?(row['payment_status'].to_s)
+
+    if is_paid_online
+      req_amt = amount_eur.nil? || amount_eur.to_s.strip.empty? ? max_refundable : amount_eur.to_f.round(2)
+      return { error: "Importo rimborso non valido (massimo rimborsabile: €#{format('%.2f', max_refundable)})." } if req_amt <= 0 || req_amt > max_refundable + 0.01
+
+      req_amt = max_refundable if req_amt > max_refundable
+      refund_id = "RE-#{SecureRandom.alphanumeric(6).upcase}"
+
+      if stripe_enabled? && !row['stripe_payment_intent_id'].to_s.empty?
+        stripe_res = create_stripe_refund(
+          payment_intent_id: row['stripe_payment_intent_id'],
+          amount_eur: req_amt
+        )
+        return { error: stripe_res[:error] } if stripe_res[:error]
+        refund_id = stripe_res[:refund_id]
+      end
+
+      new_total_refunded = (already_refunded + req_amt).round(2)
+      is_full_refund = (new_total_refunded >= order_total - 0.01)
+      new_refund_status = is_full_refund ? 'REFUNDED' : 'PARTIAL_REFUNDED'
+      new_payment_status = is_full_refund ? 'REFUNDED' : 'PARTIAL_REFUNDED'
+      new_status = (is_full_refund && row['status'].to_s != 'completato') ? 'annullato' : row['status'].to_s
+      refunded_at = Time.now.iso8601
+
+      db.execute(
+        "UPDATE orders SET status = ?, payment_status = ?, refund_status = ?, refund_amount = ?, refund_reason = ?, refund_id = ?, refunded_at = ?, refunded_by = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+        [new_status, new_payment_status, new_refund_status, new_total_refunded, clean_reason, refund_id, refunded_at, actor, clean_id]
+      )
+
+      payload = {
+        orderId: clean_id,
+        storeId: row['store_id'],
+        status: new_status,
+        paymentStatus: new_payment_status,
+        refundStatus: new_refund_status,
+        refundAmount: new_total_refunded,
+        refundReason: clean_reason,
+        refundId: refund_id,
+        refundedAt: refunded_at,
+        refundedBy: actor
+      }
+      broadcast_event('order_status_updated', payload, row['store_id'])
+      { success: true }.merge(payload)
+    else
+      # Ordine non pagato online (contanti / POS alla consegna): annulla senza movimento monetario
+      new_status = 'annullato'
+      refunded_at = Time.now.iso8601
+      db.execute(
+        "UPDATE orders SET status = ?, refund_status = 'NONE', refund_reason = ?, refunded_at = ?, refunded_by = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+        [new_status, clean_reason, refunded_at, actor, clean_id]
+      )
+      payload = {
+        orderId: clean_id,
+        storeId: row['store_id'],
+        status: new_status,
+        paymentStatus: row['payment_status'],
+        refundStatus: 'NONE',
+        refundAmount: 0.0,
+        refundReason: clean_reason,
+        refundedAt: refunded_at,
+        refundedBy: actor
+      }
+      broadcast_event('order_status_updated', payload, row['store_id'])
+      { success: true }.merge(payload)
+    end
+  ensure
+    (db.execute("ROLLBACK") rescue nil) if defined?(in_tx) && in_tx && db
     db&.close
   end
 
@@ -1674,6 +2015,7 @@ class BackendAPI
     db.execute("DELETE FROM sessions WHERE user_id = ?", [target_id]) if target_id != caller_user[:id]
     { success: true, userId: target_id }
   ensure
+    (db.execute("ROLLBACK") rescue nil) if defined?(in_tx) && in_tx && db
     db&.close
   end
 
@@ -1749,6 +2091,7 @@ class BackendAPI
     send_contact_email_notification(contact)
     { success: true, contact: contact }
   ensure
+    (db.execute("ROLLBACK") rescue nil) if defined?(in_tx) && in_tx && db
     db&.close
   end
 
@@ -1767,6 +2110,7 @@ class BackendAPI
       }
     end
   ensure
+    (db.execute("ROLLBACK") rescue nil) if defined?(in_tx) && in_tx && db
     db&.close
   end
 end
