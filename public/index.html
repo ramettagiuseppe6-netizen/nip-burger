@@ -55,38 +55,11 @@
     }
   </script>
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- React & Babel CDNs -->
-  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin="anonymous"></script>
-  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin="anonymous"></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js" crossorigin="anonymous"></script>
-  <!-- Canvas Confetti for Payment Success -->
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js" crossorigin="anonymous"></script>
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-            display: ['"Outfit"', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              primary: '#ffee00',
-              yellow: '#ffee00',
-              darkYellow: '#e6d700',
-              dark: '#0C0E12',
-              surface: '#151822',
-              surfaceHover: '#1F2432',
-              border: '#2A303C',
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <!-- Local Compiled Tailwind CSS & React Vendor Scripts (Zero CDN dependency) -->
+  <link rel="stylesheet" href="/vendor/tailwind.css">
+  <script src="/vendor/react.production.min.js"></script>
+  <script src="/vendor/react-dom.production.min.js"></script>
+  <script src="/vendor/confetti.browser.js"></script>
   <style>
     body {
       background-color: #0C0E12;
@@ -177,20 +150,20 @@
     ];
 
     const MENU_FRIES_OPTIONS = [
-  { label: 'Classiche', priceDelta: 0, default: true },
-  { label: 'Dolci', priceDelta: 1.0 }
+  { label: 'Classiche', priceDelta: 0, default: true, image: '/uploads/customizer/patatine-classiche.jpg' },
+  { label: 'Dolci', priceDelta: 1.0, image: '/uploads/customizer/patatine-dolci.jpg' }
 ];
 
     const MENU_DRINK_OPTIONS = [
-  { label: 'Coca Cola', priceDelta: 0, default: true },
-  { label: 'Coca Cola Zero', priceDelta: 0 },
-  { label: 'Fanta', priceDelta: 0 },
-  { label: 'Sprite', priceDelta: 0 },
-  { label: 'Lemon Soda', priceDelta: 0 },
-  { label: 'Chinotto', priceDelta: 0 },
-  { label: 'Acqua Naturale', priceDelta: 0 },
-  { label: 'Acqua Frizzante', priceDelta: 0 },
-  { label: 'Birra 33CL', priceDelta: 0 }
+  { label: 'Coca Cola', priceDelta: 0, default: true, image: '/uploads/customizer/coca-cola.jpg' },
+  { label: 'Coca Cola Zero', priceDelta: 0, image: '/uploads/customizer/coca-cola-zero.jpg' },
+  { label: 'Fanta', priceDelta: 0, image: '/uploads/customizer/fanta.jpg' },
+  { label: 'Sprite', priceDelta: 0, image: '/uploads/customizer/sprite.jpg' },
+  { label: 'Lemon Soda', priceDelta: 0, image: '/uploads/customizer/lemon-soda.jpg' },
+  { label: 'Chinotto', priceDelta: 0, image: '/uploads/customizer/chinotto.jpg' },
+  { label: 'Acqua Naturale', priceDelta: 0, image: '/uploads/customizer/acqua-naturale.jpg' },
+  { label: 'Acqua Frizzante', priceDelta: 0, image: '/uploads/customizer/acqua-frizzante.jpg' },
+  { label: 'Birra 33CL', priceDelta: 0, image: '/uploads/customizer/birra-33cl.jpg' }
 ];
 
 const BURGER_DIET_OPTIONS = [
@@ -3348,7 +3321,7 @@ const INITIAL_PRODUCTS = [
                 Prima di ordinare, scegli la tua sede
               </h3>
               <p className="text-zinc-400 text-xs sm:text-sm mt-1">
-                Ogni bottega ha il proprio listino prezzi dedicato: seleziona da dove ordini e come desideri ricevere il tuo smash.
+                Seleziona da quale bottega desideri ordinare e come vuoi ricevere il tuo smash.
               </p>
             </div>
 
@@ -3356,9 +3329,8 @@ const INITIAL_PRODUCTS = [
               
               {/* STEP 1: SCEGLI LA SEDE */}
               <div>
-                <label className="font-display font-bold text-xs uppercase tracking-wider text-zinc-300 block mb-2.5 flex items-center justify-between">
-                  <span>1. Seleziona la Sede ({STORE_LOCATIONS.length} botteghe attive)</span>
-                  <span className="text-[11px] text-[#ffee00] font-normal lowercase">prezzi dedicati per sede</span>
+                <label className="font-display font-bold text-xs uppercase tracking-wider text-zinc-300 block mb-2.5">
+                  <span>1. Seleziona la Sede ({STORE_LOCATIONS.length} botteghe)</span>
                 </label>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -3417,11 +3389,6 @@ const INITIAL_PRODUCTS = [
                           <p className={`text-[11px] font-mono mt-0.5 ${isSelected ? 'text-zinc-900 font-bold' : 'text-zinc-300'}`}>
                             📞 {getStorePhone(loc, siteConfig)}
                           </p>
-                          <span className={`inline-block text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md mt-1.5 ${
-                            isSelected ? 'bg-black text-[#ffee00]' : 'bg-black/50 text-amber-400 border border-amber-400/20'
-                          }`}>
-                            {loc.priceLabel}
-                          </span>
                         </div>
 
                         <span className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
@@ -3508,7 +3475,7 @@ const INITIAL_PRODUCTS = [
                     : 'bg-zinc-800 text-zinc-500 cursor-not-allowed'
                 }`}
               >
-                <span>CONFERMA E MOSTRA I PREZZI DEL MENÙ</span>
+                <span>CONFERMA E VAI AL MENÙ</span>
                 <span>→</span>
               </button>
             </div>
@@ -7035,8 +7002,53 @@ function ManagementDashboardView({
       }
     ];
 
+    // --- LANGUAGE CONTEXT (IT / EN) ---
+    const EN_LABEL_MAP = {
+      'Menù Panini (Combo)': 'Burger Combos',
+      'Smash Burger': 'Smash Burgers',
+      'Novità: GTA VI': 'New: GTA VI',
+      'Sfiziosità': 'Sides & Bites',
+      'Bibite': 'Drinks',
+      'Salse': 'Sauces',
+      'Tutto il Menù': 'Full Menu',
+      'Classiche': 'Classic Fries',
+      'Dolci': 'Sweet Potato Fries',
+      'Acqua Naturale': 'Still Water',
+      'Acqua Frizzante': 'Sparkling Water',
+      'Birra 33CL': 'Beer 33cl',
+      'Singolo Patty (Base)': 'Single Patty (Base)',
+      'Doppio Patty (+1 Patty Beef)': 'Double Patty (+1 Beef Patty)',
+      'Triplo Patty (+2 Patty Beef)': 'Triple Patty (+2 Beef Patties)',
+      'Classico': 'Classic',
+      'Vegano': 'Vegan',
+      'Senza Glutine': 'Gluten-Free',
+      'Senza Glutine e Vegano': 'Gluten-Free & Vegan',
+      'NOVITÀ': 'NEW',
+      'EDIZIONE LIMITATA': 'LIMITED EDITION',
+    };
+
+    const LangContext = React.createContext({
+      lang: 'it',
+      setLang: () => {},
+      t: (itText) => itText,
+      trLabel: (val) => val,
+    });
+
     // --- MAIN APP COMPONENT ---
     function App() {
+      const [lang, setLang] = useState(() => {
+        try { return localStorage.getItem('nip_lang') || 'it'; } catch (e) { return 'it'; }
+      });
+      const toggleLang = (nextLang) => {
+        const target = nextLang || (lang === 'it' ? 'en' : 'it');
+        setLang(target);
+        try { localStorage.setItem('nip_lang', target); } catch (e) {}
+        document.documentElement.lang = target;
+      };
+      useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+      const t = (itText, enText) => (lang === 'en' && enText ? enText : itText);
+      const trLabel = (val) => (lang === 'en' && val && EN_LABEL_MAP[val]) ? EN_LABEL_MAP[val] : val;
+
       // Scroll state for progress bar and frosted-glass navbar
       const [scrollProgress, setScrollProgress] = useState(0);
       const [isScrolled, setIsScrolled] = useState(false);
@@ -8154,6 +8166,7 @@ function ManagementDashboardView({
       }
 
       return (
+        <LangContext.Provider value={{ lang, setLang: toggleLang, t, trLabel }}>
         <div className="min-h-screen flex flex-col bg-[#0C0E12] text-zinc-100 antialiased font-sans">
           
           {/* ========================================================= */}
@@ -8194,11 +8207,11 @@ function ManagementDashboardView({
               {/* CENTRO: LINK NAVIGAZIONE (SCHERMI GRANDI) */}
               <nav className="hidden md:flex items-center gap-4 lg:gap-8">
                 {[
-                  { name: 'Menu', id: 'menu', icon: '🍔' },
-                  { name: 'Novità GTA VI', id: 'novita', icon: '🌴', isGta: true },
-                  { name: 'Storia', id: 'storia', icon: '📖' },
-                  { name: 'Dove Trovarci', id: 'dove-trovarci', icon: '📍' },
-                  { name: 'Contatti', id: 'contatti', icon: '💬' },
+                  { name: t('Menu', 'Menu'), id: 'menu', icon: '🍔' },
+                  { name: t('Novità GTA VI', 'GTA VI Specials'), id: 'novita', icon: '🌴', isGta: true },
+                  { name: t('Storia', 'Our Story'), id: 'storia', icon: '📖' },
+                  { name: t('Dove Trovarci', 'Locations'), id: 'dove-trovarci', icon: '📍' },
+                  { name: t('Contatti', 'Contact'), id: 'contatti', icon: '💬' },
                 ].map(link => (
                   <button
                     key={link.id}
@@ -8230,9 +8243,10 @@ function ManagementDashboardView({
                 ))}
               </nav>
 
-              {/* DESTRA: ORDINA ORA (BOTTONE CON SFONDO NERO), CARRELLO E KDS */}
-              <div className="flex items-center gap-2.5 sm:gap-3">
-                {/* Selettore rapido sede e modalità d'ordine nella navbar */}
+              {/* DESTRA: CARRELLO + HAMBURGER (mobile) | SEDE + LINGUA + ADMIN + CARRELLO + ORDINA ORA (desktop) */}
+              <div className="flex items-center gap-2 sm:gap-3">
+
+                {/* Selettore rapido sede e modalità d'ordine — SOLO DESKTOP */}
                 <button
                   onClick={() => setIsLocationModalOpen(true)}
                   className={`hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-full text-xs transition-all border ${
@@ -8245,12 +8259,44 @@ function ManagementDashboardView({
                   <span>📍</span>
                   <span>
                     {selectedStoreId 
-                      ? `${STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name} • ${orderType === 'asporto' ? '🛍️ Ritiro' : '🛵 Consegna'}` 
-                      : 'Scegli Sede & Ordine'}
+                      ? `${STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name} • ${orderType === 'asporto' ? t('🛍️ Ritiro', '🛍️ Pickup') : t('🛵 Consegna', '🛵 Delivery')}` 
+                      : t('Scegli Sede & Ordine', 'Choose Store & Order')}
                   </span>
                 </button>
 
-                {/* Shortcut visibile solo ed esclusivamente se una sessione Staff/Superadmin è attiva */}
+                {/* SELETTORE LINGUA IT / EN — SOLO DESKTOP */}
+                <div
+                  className={`hidden sm:flex items-center p-0.5 rounded-full border text-[11px] font-black transition-all ${
+                    isScrolled
+                      ? 'bg-zinc-100 border-zinc-300 text-zinc-800'
+                      : 'bg-zinc-900/80 border-zinc-700 text-zinc-200'
+                  }`}
+                  role="group"
+                  aria-label="Language selector"
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggleLang('it')}
+                    className={`px-2 py-1 rounded-full transition-all cursor-pointer ${
+                      lang === 'it' ? 'bg-[#ffee00] text-black shadow-sm' : 'hover:opacity-80'
+                    }`}
+                    title="Italiano"
+                  >
+                    IT
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toggleLang('en')}
+                    className={`px-2 py-1 rounded-full transition-all cursor-pointer ${
+                      lang === 'en' ? 'bg-[#ffee00] text-black shadow-sm' : 'hover:opacity-80'
+                    }`}
+                    title="English"
+                  >
+                    EN
+                  </button>
+                </div>
+
+                {/* Shortcut Admin — SOLO DESKTOP */}
                 {mgmtSession && (
                   <button
                     onClick={() => setViewMode(viewMode === 'admin_dashboard' ? 'client' : 'admin_dashboard')}
@@ -8285,20 +8331,20 @@ function ManagementDashboardView({
 
                   {/* MENU A TENDINA CON IMMAGINI */}
                   {isCartOpen && (
-                    <div className="absolute right-0 top-full mt-3 w-80 sm:w-96 bg-[#131620]/98 backdrop-blur-2xl border border-zinc-700/90 rounded-3xl shadow-2xl z-50 overflow-hidden text-zinc-100 flex flex-col max-h-[82vh] animate-in fade-in duration-200 ring-1 ring-black/30">
+                    <div className="absolute right-0 top-full mt-3 w-80 sm:w-96 bg-white/95 backdrop-blur-2xl border border-stone-200/90 rounded-3xl shadow-[0_24px_60px_rgba(0,0,0,0.22)] z-50 overflow-hidden text-zinc-900 flex flex-col max-h-[82vh] animate-in fade-in duration-200 ring-1 ring-black/5">
                       
                       {/* Header Tendina */}
-                      <div className="p-4 bg-[#181C28] border-b border-zinc-800 flex items-center justify-between">
+                      <div className="p-4 bg-[#f5f2e3]/90 border-b border-stone-200 flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <span className="text-lg">🛒</span>
-                          <h4 className="font-display font-bold text-sm text-white">Il tuo Carrello</h4>
-                          <span className="bg-[#ffee00] text-black text-[10px] font-black px-2 py-0.5 rounded-full">
-                            {totalCartCount} {totalCartCount === 1 ? 'prodotto' : 'prodotti'}
+                          <h4 className="font-display font-black text-sm text-zinc-950">{t('Il tuo Carrello', 'Your Cart')}</h4>
+                          <span className="bg-[#ffee00] text-zinc-950 border border-black/10 text-[10px] font-black px-2 py-0.5 rounded-full">
+                            {totalCartCount} {totalCartCount === 1 ? t('prodotto', 'item') : t('prodotti', 'items')}
                           </span>
                         </div>
                         <button 
                           onClick={() => setIsCartOpen(false)}
-                          className="text-zinc-400 hover:text-white text-xs p-1 rounded-lg"
+                          className="text-zinc-500 hover:text-zinc-950 hover:bg-stone-200/70 text-xs p-1.5 rounded-lg transition-colors cursor-pointer"
                         >
                           ✕
                         </button>
@@ -8306,74 +8352,74 @@ function ManagementDashboardView({
 
                       {/* Info Sede & Modalità d'ordine nel Carrello */}
                       {selectedStoreId && (
-                        <div className="px-4 py-1.5 bg-[#141722] border-b border-zinc-800/80 flex items-center justify-between text-[11px] text-zinc-300">
-                          <span>📍 Sede: <strong className="text-white">{STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name}</strong></span>
-                          <span className="text-amber-400 font-bold">{orderType === 'asporto' ? '🛍️ Ritiro' : '🛵 Consegna'}</span>
+                        <div className="px-4 py-2 bg-[#fdfcf8]/95 border-b border-stone-200/80 flex items-center justify-between text-[11px] text-zinc-700">
+                          <span>📍 {t('Sede:', 'Store:')} <strong className="text-zinc-950">{STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name}</strong></span>
+                          <span className="text-amber-700 font-bold">{orderType === 'asporto' ? t('🛍️ Ritiro', '🛍️ Pickup') : t('🛵 Consegna', '🛵 Delivery')}</span>
                         </div>
                       )}
 
                       {/* Lista articoli con IMMAGINE DI CIÒ CHE SI È PRESO */}
-                      <div className="p-3.5 overflow-y-auto space-y-3 custom-scrollbar max-h-72 flex-1">
+                      <div className="p-3.5 overflow-y-auto space-y-2.5 custom-scrollbar max-h-72 flex-1 bg-white/60">
                         {cart.length === 0 ? (
                           <div className="text-center py-8 text-zinc-500 text-xs">
-                            <span className="text-3xl block mb-2 opacity-50">🍔</span>
-                            Il carrello è vuoto.<br/>Aggiungi qualche delizia dal menù!
+                            <span className="text-3xl block mb-2 opacity-60">🍔</span>
+                            {t('Il carrello è vuoto.', 'Your cart is empty.')}<br/>{t('Aggiungi qualche delizia dal menù!', 'Add something delicious from the menu!')}
                           </div>
                         ) : (
                           cart.map(item => (
-                            <div key={item.cartId} className="bg-[#181C27] border border-zinc-800 rounded-2xl p-2.5 flex gap-3 items-center hover:border-zinc-700 transition-colors">
+                            <div key={item.cartId} className="bg-white/95 border border-stone-200/90 rounded-2xl p-2.5 flex gap-3 items-center shadow-sm hover:border-amber-300 transition-colors">
                               
                               {/* FOTO / IMMAGINE DEL PRODOTTO PRESO */}
                               <img 
                                 src={getItemImage(item)} 
                                 alt={item.name} 
-                                className="w-14 h-14 rounded-xl object-cover shrink-0 border border-zinc-700/80 shadow-sm"
+                                className="w-14 h-14 rounded-xl object-cover shrink-0 border border-stone-200 shadow-sm"
                               />
 
                               {/* Dettagli piatto */}
                               <div className="flex-1 min-w-0 text-left">
-                                <div className="flex justify-between items-start gap-1">
-                                  <h5 className="font-bold text-xs text-white truncate">{item.name}</h5>
-                                  <span className="font-mono text-xs font-bold text-[#ffee00] shrink-0">
+                                <div className="flex justify-between items-start gap-1.5">
+                                  <h5 className="font-bold text-xs text-zinc-950 truncate">{item.name}</h5>
+                                  <span className="font-mono text-xs font-black text-zinc-950 bg-[#ffee00]/35 px-1.5 py-0.5 rounded-md shrink-0">
                                     €{(item.unitPrice * item.quantity).toFixed(2)}
                                   </span>
                                 </div>
 
                                 {item.friesOption && (
-                                  <p className="text-[10px] text-amber-300 truncate">Patatine: {item.friesOption}</p>
+                                  <p className="text-[10px] text-amber-700 font-medium truncate">Patatine: {item.friesOption}</p>
                                 )}
                                 {item.drinkOption && (
-                                  <p className="text-[10px] text-amber-300 truncate">Bibita: {item.drinkOption}</p>
+                                  <p className="text-[10px] text-amber-700 font-medium truncate">Bibita: {item.drinkOption}</p>
                                 )}
                                 {item.size && (
-                                  <p className="text-[10px] text-zinc-400 truncate">{item.size}</p>
+                                  <p className="text-[10px] text-zinc-600 truncate">{item.size}</p>
                                 )}
                                 {item.dietOption && item.dietOption !== 'Classico' && (
-                                  <p className="text-[10px] text-sky-300 font-semibold truncate">Opzione: {item.dietOption}</p>
+                                  <p className="text-[10px] text-sky-700 font-semibold truncate">Opzione: {item.dietOption}</p>
                                 )}
 
                                 {/* Rimozioni ed extra */}
                                 {item.removed?.length > 0 && (
-                                  <p className="text-[10px] text-red-400 truncate">✕ {item.removed.join(', ')}</p>
+                                  <p className="text-[10px] text-red-600 font-medium truncate">✕ {item.removed.join(', ')}</p>
                                 )}
                                 {item.extras?.length > 0 && (
-                                  <p className="text-[10px] text-emerald-400 truncate">+ {item.extras.join(', ')}</p>
+                                  <p className="text-[10px] text-emerald-700 font-medium truncate">+ {item.extras.join(', ')}</p>
                                 )}
 
                                 {/* Controlli quantità */}
-                                <div className="flex items-center justify-between mt-1 pt-1 border-t border-zinc-800/80">
-                                  <span className="text-[10px] text-zinc-500">€{item.unitPrice.toFixed(2)} cad.</span>
-                                  <div className="flex items-center gap-1.5 bg-black rounded-lg px-1.5 py-0.5 border border-zinc-800">
+                                <div className="flex items-center justify-between mt-1.5 pt-1.5 border-t border-stone-200/80">
+                                  <span className="text-[10px] text-zinc-500 font-medium">€{item.unitPrice.toFixed(2)} cad.</span>
+                                  <div className="flex items-center gap-1.5 bg-stone-100 rounded-lg px-1.5 py-0.5 border border-stone-300">
                                     <button 
                                       onClick={(e) => { e.stopPropagation(); handleUpdateCartQuantity(item.cartId, -1); }} 
-                                      className="text-zinc-400 hover:text-white text-xs px-1 font-bold"
+                                      className="text-zinc-700 hover:text-zinc-950 text-xs px-1 font-bold cursor-pointer"
                                     >
                                       -
                                     </button>
-                                    <span className="font-mono text-[11px] font-bold text-white px-1">{item.quantity}</span>
+                                    <span className="font-mono text-[11px] font-bold text-zinc-950 px-1">{item.quantity}</span>
                                     <button 
                                       onClick={(e) => { e.stopPropagation(); handleUpdateCartQuantity(item.cartId, 1); }} 
-                                      className="text-zinc-400 hover:text-white text-xs px-1 font-bold"
+                                      className="text-zinc-700 hover:text-zinc-950 text-xs px-1 font-bold cursor-pointer"
                                     >
                                       +
                                     </button>
@@ -8388,16 +8434,16 @@ function ManagementDashboardView({
 
                       {/* Footer con Totale e Pulsante Checkout */}
                       {cart.length > 0 && (
-                        <div className="p-4 bg-[#161924] border-t border-zinc-800 space-y-3">
+                        <div className="p-4 bg-[#f5f2e3]/95 border-t border-stone-200 space-y-3">
                           <div className="flex justify-between items-center text-xs">
-                            <span className="text-zinc-400">Totale Ordine:</span>
-                            <span className="font-display font-black text-base text-[#ffee00]">
+                            <span className="text-zinc-600 font-semibold">Totale Ordine:</span>
+                            <span className="font-display font-black text-lg text-zinc-950">
                               €{totalAmount.toFixed(2)}
                             </span>
                           </div>
 
                           {activeStoreSchedule && !activeStoreSchedule.isOpen && (
-                            <div className="p-2.5 rounded-xl bg-red-950/70 border border-red-500/40 text-[11px] text-red-200 font-medium space-y-2">
+                            <div className="p-2.5 rounded-xl bg-red-50 border border-red-300 text-[11px] text-red-900 font-medium space-y-2">
                               <p>{activeStoreSchedule.errorMessage}</p>
                               {activeStoreSchedule.isPickupOpen && (
                                 <button
@@ -8406,7 +8452,7 @@ function ManagementDashboardView({
                                     setOrderType('asporto');
                                     localStorage.setItem('nip_order_type', 'asporto');
                                   }}
-                                  className="w-full py-1.5 px-3 rounded-lg bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-[11px] cursor-pointer transition-colors"
+                                  className="w-full py-1.5 px-3 rounded-lg bg-[#ffee00] hover:bg-[#ffe600] text-zinc-950 border border-black/15 font-display font-black text-[11px] cursor-pointer transition-colors"
                                 >
                                   Passa a Ritiro al Locale (Aperto ora) →
                                 </button>
@@ -8422,11 +8468,11 @@ function ManagementDashboardView({
                             }}
                             className={`w-full font-display font-black text-xs sm:text-sm py-3 rounded-2xl flex items-center justify-center gap-2 transition-transform transform ${
                               activeStoreSchedule && !activeStoreSchedule.isOpen
-                                ? 'bg-zinc-800 text-zinc-500 border border-zinc-700 cursor-not-allowed'
-                                : 'bg-[#ffee00] hover:bg-[#ffe600] text-black shadow-xl shadow-[#ffee00]/20 active:scale-95 cursor-pointer'
+                                ? 'bg-stone-200 text-zinc-500 border border-stone-300 cursor-not-allowed'
+                                : 'bg-[#ffee00] hover:bg-[#ffe600] text-zinc-950 border border-black/15 shadow-lg shadow-amber-200/60 active:scale-95 cursor-pointer'
                             }`}
                           >
-                            <span>{activeStoreSchedule && !activeStoreSchedule.isOpen ? 'Ordinazioni chiuse ora' : 'Procedi al Checkout'}</span>
+                            <span>{activeStoreSchedule && !activeStoreSchedule.isOpen ? t('Ordinazioni chiuse ora', 'Ordering closed now') : t('Procedi al Checkout', 'Proceed to Checkout')}</span>
                             {(!activeStoreSchedule || activeStoreSchedule.isOpen) && <span>→</span>}
                           </button>
                         </div>
@@ -8436,7 +8482,7 @@ function ManagementDashboardView({
                   )}
                 </div>
 
-                {/* BOTTONE ORDINA ORA (SFONDO NERO) */}
+                {/* BOTTONE ORDINA ORA — SOLO DESKTOP */}
                 <button
                   onClick={() => {
                     setViewMode('client');
@@ -8446,9 +8492,9 @@ function ManagementDashboardView({
                       scrollToSection('menu');
                     }
                   }}
-                  className="bg-black hover:bg-zinc-900 text-white font-display font-black text-xs sm:text-sm px-5 py-2.5 rounded-full shadow-xl hover:shadow-2xl transition-all transform active:scale-95 border border-zinc-800 hover:border-black flex items-center gap-2 group ring-2 ring-black/10"
+                  className="hidden sm:flex bg-black hover:bg-zinc-900 text-white font-display font-black text-xs sm:text-sm px-5 py-2.5 rounded-full shadow-xl hover:shadow-2xl transition-all transform active:scale-95 border border-zinc-800 hover:border-black items-center gap-2 group ring-2 ring-black/10"
                 >
-                  <span>Ordina Ora</span>
+                  <span>{t('Ordina Ora', 'Order Now')}</span>
                   <svg className="w-4 h-4 text-amber-400 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                   </svg>
@@ -8457,9 +8503,10 @@ function ManagementDashboardView({
                 {/* Hamburger per mobile */}
                 <button
                   onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                  className={`md:hidden p-2 rounded-xl border transition-colors ${
-                    isScrolled ? 'text-black border-zinc-300 bg-zinc-100' : 'text-white border-zinc-800 bg-zinc-900'
+                  className={`md:hidden p-2.5 rounded-xl border transition-colors ${
+                    isScrolled ? 'text-black border-zinc-300 bg-zinc-100' : 'text-white border-zinc-800 bg-zinc-900/80'
                   }`}
+                  aria-label="Apri menu"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={mobileMenuOpen ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16"} />
@@ -8471,54 +8518,126 @@ function ManagementDashboardView({
 
             {/* Menu Dropdown Mobile */}
             {mobileMenuOpen && (
-              <div className="md:hidden mt-3 px-4 pt-3 pb-4 bg-white/95 backdrop-blur-xl border-b border-zinc-200 text-zinc-900 shadow-2xl rounded-b-3xl">
-                <div className="flex flex-col gap-2">
-                  <button 
-                    onClick={() => scrollToSection('menu')} 
-                    className="text-left font-bold py-2 px-3 rounded-xl hover:bg-zinc-100 text-zinc-800"
+              <div className="md:hidden mt-2 mx-3 pb-4 bg-[#111318]/98 backdrop-blur-xl border border-zinc-700/50 text-zinc-100 shadow-2xl rounded-2xl overflow-hidden">
+
+                {/* CTA: ORDINA ORA — in evidenza gialla come prima voce */}
+                <div className="p-3 border-b border-zinc-700/40">
+                  <button
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      if (!selectedStoreId) {
+                        setIsLocationModalOpen(true);
+                      } else {
+                        scrollToSection('menu');
+                      }
+                    }}
+                    className="w-full bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-sm py-3 px-4 rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 shadow"
                   >
-                    🍔 Menù
+                    <span>{t('Ordina Ora', 'Order Now')}</span>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                    </svg>
                   </button>
-                  <button 
-                    onClick={() => { setSelectedCategory('novita'); scrollToSection('novita'); setMobileMenuOpen(false); }} 
-                    className="text-left font-bold py-2.5 px-3 rounded-xl bg-[#e36468]/10 text-[#e36468] flex items-center justify-between"
+                </div>
+
+                {/* Info sede attiva */}
+                <div className="px-3 pt-3">
+                  <button
+                    onClick={() => { setMobileMenuOpen(false); setIsLocationModalOpen(true); }}
+                    className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
+                      selectedStoreId
+                        ? 'bg-zinc-800/70 border border-zinc-700 text-amber-300 hover:bg-zinc-700'
+                        : 'bg-[#ffee00]/10 border border-[#ffee00]/40 text-[#ffee00] animate-pulse'
+                    }`}
                   >
-                    <span className="flex items-center gap-2">
-                      <span>🌴</span>
-                      <span>Novità: GTA VI Vice City</span>
+                    <span>📍</span>
+                    <span className="flex-1 text-left truncate">
+                      {selectedStoreId
+                        ? `${STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name} • ${orderType === 'asporto' ? t('🛍️ Ritiro', '🛍️ Pickup') : t('🛵 Consegna', '🛵 Delivery')}`
+                        : t('Scegli Sede & Modalità →', 'Choose Store & Order Type →')}
                     </span>
-                    <span className="text-[10px] bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#f9af6e] text-white font-black px-2 py-0.5 rounded-full shadow-sm">
+                    <svg className="w-4 h-4 shrink-0 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </button>
+                </div>
+
+                {/* Link di navigazione */}
+                <div className="flex flex-col gap-0.5 p-3">
+                  <button
+                    onClick={() => { scrollToSection('menu'); setMobileMenuOpen(false); }}
+                    className="text-left font-bold py-2.5 px-3.5 rounded-xl hover:bg-zinc-800 text-zinc-200 flex items-center gap-3 transition-colors"
+                  >
+                    <span>🍔</span> {t('Menù', 'Menu')}
+                  </button>
+                  <button
+                    onClick={() => { setSelectedCategory('novita'); scrollToSection('novita'); setMobileMenuOpen(false); }}
+                    className="text-left font-bold py-2.5 px-3.5 rounded-xl bg-[#e36468]/10 text-[#e36468] flex items-center justify-between transition-colors"
+                  >
+                    <span className="flex items-center gap-3">
+                      <span>🌴</span>
+                      <span>{t('Novità: GTA VI Vice City', 'New: GTA VI Vice City')}</span>
+                    </span>
+                    <span className="text-[10px] bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#f9af6e] text-white font-black px-2 py-0.5 rounded-full shadow-sm shrink-0">
                       VI
                     </span>
                   </button>
-                  <button 
-                    onClick={() => scrollToSection('storia')} 
-                    className="text-left font-bold py-2 px-3 rounded-xl hover:bg-zinc-100 text-zinc-800"
+                  <button
+                    onClick={() => { scrollToSection('storia'); setMobileMenuOpen(false); }}
+                    className="text-left font-bold py-2.5 px-3.5 rounded-xl hover:bg-zinc-800 text-zinc-200 flex items-center gap-3 transition-colors"
                   >
-                    📖 Storia
+                    <span>📖</span> {t('Storia', 'Our Story')}
                   </button>
-                  <button 
-                    onClick={() => scrollToSection('dove-trovarci')} 
-                    className="text-left font-bold py-2 px-3 rounded-xl hover:bg-zinc-100 text-zinc-800"
+                  <button
+                    onClick={() => { scrollToSection('dove-trovarci'); setMobileMenuOpen(false); }}
+                    className="text-left font-bold py-2.5 px-3.5 rounded-xl hover:bg-zinc-800 text-zinc-200 flex items-center gap-3 transition-colors"
                   >
-                    📍 Dove Trovarci
+                    <span>📍</span> {t('Dove Trovarci', 'Locations')}
                   </button>
-                  <button 
-                    onClick={() => scrollToSection('contatti')} 
-                    className="text-left font-bold py-2 px-3 rounded-xl hover:bg-zinc-100 text-zinc-800"
+                  <button
+                    onClick={() => { scrollToSection('contatti'); setMobileMenuOpen(false); }}
+                    className="text-left font-bold py-2.5 px-3.5 rounded-xl hover:bg-zinc-800 text-zinc-200 flex items-center gap-3 transition-colors"
                   >
-                    💬 Contatti
+                    <span>💬</span> {t('Contatti', 'Contact')}
                   </button>
-                  {mgmtSession && (
-                    <button 
-                      onClick={() => { setMobileMenuOpen(false); setViewMode('admin_dashboard'); }} 
-                      className="text-left font-bold py-2.5 px-3 rounded-xl bg-amber-500/10 text-amber-300 border border-amber-500/30 flex items-center justify-between"
+                </div>
+
+                {/* Barra in fondo: Lingua + Admin */}
+                <div className="flex items-center justify-between gap-2 px-3 pb-3 pt-1 border-t border-zinc-700/40 mt-1">
+                  {/* Toggle lingua */}
+                  <div
+                    className="flex items-center p-0.5 bg-zinc-800 border border-zinc-700 rounded-full text-[11px] font-black text-zinc-300"
+                    role="group"
+                    aria-label="Language selector"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => toggleLang('it')}
+                      className={`px-3 py-1 rounded-full transition-all cursor-pointer ${lang === 'it' ? 'bg-[#ffee00] text-black shadow-sm' : 'hover:text-white'}`}
                     >
-                      <span>⚡ Gestione: {mgmtSession.role === 'superadmin' ? 'Superadmin' : mgmtSession.storeName}</span>
-                      <span className="text-xs bg-amber-400 text-black px-2 py-0.5 rounded-full font-mono font-bold">Pannello →</span>
+                      🇮🇹 IT
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => toggleLang('en')}
+                      className={`px-3 py-1 rounded-full transition-all cursor-pointer ${lang === 'en' ? 'bg-[#ffee00] text-black shadow-sm' : 'hover:text-white'}`}
+                    >
+                      🇬🇧 EN
+                    </button>
+                  </div>
+
+                  {/* Admin shortcut (solo se sessione attiva) */}
+                  {mgmtSession && (
+                    <button
+                      onClick={() => { setMobileMenuOpen(false); setViewMode('admin_dashboard'); }}
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#ffee00] text-black border border-black/10 cursor-pointer"
+                    >
+                      <span>⚡</span>
+                      <span>{mgmtSession.role === 'superadmin' ? 'Superadmin' : `Staff ${mgmtSession.storeName}`}</span>
                     </button>
                   )}
                 </div>
+
               </div>
             )}
           </header>
@@ -8570,7 +8689,7 @@ function ManagementDashboardView({
                     {/* Badge Pill */}
                     <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 text-[#ffee00] text-[11px] sm:text-xs font-black uppercase tracking-widest px-4 py-1.5 rounded-full mb-6 shadow-2xl">
                       <span className="w-2 h-2 rounded-full bg-[#ffee00] animate-ping"></span>
-                      <span>{siteConfig?.hero?.badgeText || "AUTENTICA CARNE BLACK ANGUS SULLA PIASTRA"}</span>
+                      <span>{t(siteConfig?.hero?.badgeText || "AUTENTICA CARNE BLACK ANGUS SULLA PIASTRA", "AUTHENTIC BLACK ANGUS SMASHED ON THE GRILL")}</span>
                     </div>
 
                     {/* SCRITTA GRANDE "SMASH REVOLUTION" */}
@@ -8580,7 +8699,7 @@ function ManagementDashboardView({
 
                     {/* SEZIONE TESTO SOTTO IL TITOLO */}
                     <p className="text-base sm:text-xl text-zinc-100 font-medium leading-relaxed max-w-2xl mx-auto drop-shadow-lg mb-10">
-                      {siteConfig?.hero?.subtitle || "Carne di prima scelta, pane artigianale proveniente da forni vicini alle nostre location. Uno smash come si deve!"}
+                      {t(siteConfig?.hero?.subtitle || "Carne di prima scelta, pane artigianale proveniente da forni vicini alle nostre location. Uno smash come si deve!", "Prime beef, artisan buns baked fresh near our locations. A proper smash burger!")}
                     </p>
 
                     {/* I DUE PULSANTI AL CENTRO */}
@@ -8596,7 +8715,7 @@ function ManagementDashboardView({
                         }}
                         className="w-full sm:w-auto bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-sm sm:text-base px-8 py-4 rounded-full shadow-2xl shadow-[#ffee00]/30 transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center border border-[#ffee00]"
                       >
-                        <span>{siteConfig?.hero?.ctaMenuText || "SCOPRI IL MENU"}</span>
+                        <span>{t(siteConfig?.hero?.ctaMenuText || "SCOPRI IL MENU", "EXPLORE THE MENU")}</span>
                       </button>
 
                       {/* Pulsante Destro: TROVA IL LOCALE -> (effetto vetro scuro trasparente) */}
@@ -8604,7 +8723,7 @@ function ManagementDashboardView({
                         onClick={() => scrollToSection('dove-trovarci')}
                         className="w-full sm:w-auto bg-black/45 hover:bg-black/75 backdrop-blur-md border border-white/25 hover:border-white/50 text-white font-display font-bold text-sm sm:text-base px-8 py-4 rounded-full shadow-2xl transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center gap-2.5 group"
                       >
-                        <span>{siteConfig?.hero?.ctaLocationsText || "TROVA IL LOCALE"}</span>
+                        <span>{t(siteConfig?.hero?.ctaLocationsText || "TROVA IL LOCALE", "FIND A LOCATION")}</span>
                         <span className="text-[#ffee00] font-bold group-hover:translate-x-1 transition-transform">→</span>
                       </button>
 
@@ -8714,10 +8833,10 @@ function ManagementDashboardView({
                       <div className="mb-8 bg-white/95 border-2 border-amber-400 p-4 sm:p-5 rounded-3xl flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg shadow-amber-200/40">
                         <div>
                           <span className="inline-block bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider mb-1.5">
-                            SELEZIONE SEDE RICHIESTA
+                            {t('SELEZIONE SEDE RICHIESTA', 'STORE SELECTION REQUIRED')}
                           </span>
                           <h4 className="font-display font-black text-zinc-950 text-base sm:text-lg">
-                            Seleziona la tua sede per visualizzare disponibilità e listino prezzi
+                            {t('Seleziona la tua sede per visualizzare disponibilità e ordinare', 'Select your store to view availability and order')}
                           </h4>
                         </div>
                         <button
@@ -8725,7 +8844,7 @@ function ManagementDashboardView({
                           onClick={() => setIsLocationModalOpen(true)}
                           className="w-full sm:w-auto bg-[#ffee00] hover:bg-[#ffe600] text-zinc-950 font-display font-black text-xs px-6 py-3 rounded-xl border border-black/15 shadow-md transition-all cursor-pointer shrink-0"
                         >
-                          Scegli Sede e Modalità →
+                          {t('Scegli Sede e Modalità →', 'Choose Store & Order Type →')}
                         </button>
                       </div>
                     ) : (
@@ -8734,15 +8853,12 @@ function ManagementDashboardView({
                           <div className="flex items-center gap-3">
                             <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${activeStoreSchedule?.isOpen ? 'bg-emerald-500 animate-pulse' : (activeStoreSchedule?.isWip ? 'bg-amber-500' : 'bg-red-500')}`}></span>
                             <div className="text-xs sm:text-sm text-zinc-900">
-                              <span className="text-zinc-500 font-medium">Stai ordinando da: </span>
+                              <span className="text-zinc-500 font-medium">{t('Stai ordinando da: ', 'Ordering from: ')}</span>
                               <strong className="text-zinc-950 font-display font-black text-sm sm:text-base">
                                 {STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name}
                               </strong>
                               <span className="text-zinc-600 hidden sm:inline ml-1 text-xs">
                                 ({STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.address})
-                              </span>
-                              <span className="ml-2 bg-amber-50 border border-amber-300 text-amber-900 px-2.5 py-0.5 rounded-lg text-[10px] font-mono font-bold inline-block mt-1 sm:mt-0">
-                                {STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.priceLabel}
                               </span>
                               {activeStoreSchedule && (
                                 <div className="flex flex-wrap items-center gap-2 mt-1">
@@ -8782,7 +8898,7 @@ function ManagementDashboardView({
                                   orderType === 'asporto' ? 'bg-[#ffee00] text-zinc-950 font-black shadow-sm border border-black/10' : 'text-zinc-600 hover:text-zinc-950 hover:bg-white/70'
                                 }`}
                               >
-                                Ritiro al Locale
+                                {t('Ritiro al Locale', 'Store Pickup')}
                               </button>
                               <button
                                 type="button"
@@ -8794,7 +8910,7 @@ function ManagementDashboardView({
                                   orderType === 'domicilio' ? 'bg-[#ffee00] text-zinc-950 font-black shadow-sm border border-black/10' : 'text-zinc-600 hover:text-zinc-950 hover:bg-white/70'
                                 }`}
                               >
-                                Consegna a Domicilio
+                                {t('Consegna a Domicilio', 'Home Delivery')}
                               </button>
                             </div>
 
@@ -8803,7 +8919,7 @@ function ManagementDashboardView({
                               onClick={() => setIsLocationModalOpen(true)}
                               className="bg-stone-100 hover:bg-stone-200 text-zinc-900 text-xs font-bold px-3.5 py-2 rounded-xl border border-zinc-300 transition-colors cursor-pointer"
                             >
-                              Cambia Sede
+                              {t('Cambia Sede', 'Change Store')}
                             </button>
                           </div>
                         </div>
@@ -8850,13 +8966,17 @@ function ManagementDashboardView({
                     <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
                       <div>
                         <div className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-600 bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/20 mb-2">
-                          <span>✦</span> PRODOTTI ARTIGIANALI FRESCHI
+                          <span>✦</span> {t('PRODOTTI ARTIGIANALI FRESCHI', 'FRESH ARTISAN INGREDIENTS')}
                         </div>
                         <h2 className="font-display font-black text-3xl sm:text-5xl text-zinc-950 tracking-tight">
-                          Il Nostro Menù
+                          {t('Il Nostro Menù', 'Our Menu')}
                         </h2>
                         <p className="text-xs sm:text-sm text-zinc-600 mt-1">
-                          {INITIAL_CATEGORIES.find(c => c.id === selectedCategory)?.name || 'I nostri piatti'}
+                          {(() => {
+                            const activeCat = INITIAL_CATEGORIES.find(c => c.id === selectedCategory);
+                            if (!activeCat) return t('I nostri piatti', 'Our dishes');
+                            return activeCat.id === 'desserts' ? t('Dolci', 'Desserts & Shakes') : trLabel(activeCat.name);
+                          })()}
                         </p>
                       </div>
 
@@ -8866,7 +8986,7 @@ function ManagementDashboardView({
                           type="text"
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
-                          placeholder="Cerca un panino, combo..."
+                          placeholder={t('Cerca un panino, combo...', 'Search for a burger, combo...')}
                           className="w-full bg-white border border-zinc-300 rounded-2xl px-4 py-3 pl-10 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#ffee00] focus:ring-2 focus:ring-[#ffee00]/40 shadow-sm transition-all"
                         />
                         <svg className="w-4 h-4 text-zinc-400 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -8888,7 +9008,7 @@ function ManagementDashboardView({
                                 : 'bg-white text-zinc-800 hover:bg-amber-50 hover:text-zinc-950 border-zinc-200/90 hover:border-zinc-400 shadow-sm'
                             }`}
                           >
-                            <span className="block">{cat.name}</span>
+                            <span className="block">{cat.id === 'desserts' ? t('Dolci', 'Desserts & Shakes') : trLabel(cat.name)}</span>
                           </button>
                         ))}
                       </div>
@@ -8951,7 +9071,7 @@ function ManagementDashboardView({
                             <div className="p-6 pt-0 mt-2 flex items-center justify-between border-t border-zinc-100 pt-4">
                               <div>
                                 <span className="text-[10px] text-zinc-400 block uppercase font-bold tracking-wider">
-                                  {product.category === 'combo' ? 'Prezzo menù' : 'Prezzo base'}
+                                  {product.category === 'combo' ? t('Prezzo menù', 'Combo price') : t('Prezzo base', 'Base price')}
                                 </span>
                                 {selectedStoreId ? (
                                   <span className="font-display font-black text-2xl text-zinc-950">
@@ -8959,7 +9079,7 @@ function ManagementDashboardView({
                                   </span>
                                 ) : (
                                   <span className="text-xs font-bold text-amber-900 bg-amber-100/90 px-2.5 py-1 rounded-xl border border-amber-300 inline-flex items-center gap-1 shadow-sm">
-                                    <span>📍</span> Scegli sede per il prezzo
+                                    <span>📍</span> {t('Scegli sede per il prezzo', 'Select store for price')}
                                   </span>
                                 )}
                               </div>
@@ -8970,7 +9090,7 @@ function ManagementDashboardView({
                                   disabled
                                   className="bg-zinc-800 text-zinc-400 font-display font-black text-xs px-4 py-3 rounded-2xl border border-zinc-700 cursor-not-allowed opacity-70 flex items-center gap-1.5"
                                 >
-                                  <span>✕ Esaurito a {STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name}</span>
+                                  <span>✕ {t('Esaurito a', 'Sold out in')} {STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name}</span>
                                 </button>
                               ) : (
                                 <button
@@ -8984,7 +9104,7 @@ function ManagementDashboardView({
                                   }}
                                   className="bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-xs px-5 py-3 rounded-2xl border border-black/10 transition-transform transform active:scale-95 flex items-center gap-2 shadow-md shadow-[#ffee00]/25 cursor-pointer"
                                 >
-                                  <span>{selectedStoreId ? 'Personalizza' : 'Scegli Sede'}</span>
+                                  <span>{selectedStoreId ? t('Personalizza', 'Customize') : t('Scegli Sede', 'Choose Store')}</span>
                                   <span>{selectedStoreId ? '+' : '📍'}</span>
                                 </button>
                               )}
@@ -10631,6 +10751,7 @@ function ManagementDashboardView({
           )}
 
         </div>
+        </LangContext.Provider>
       );
     }
 
@@ -10868,7 +10989,20 @@ function ManagementDashboardView({
       );
     }
 
+    const BURGER_EXTRA_VISUALS = {
+      'fried eggo': { icon: '🍳', badge: 'bg-amber-400/20 border-amber-400/50 text-amber-200', layer: 'bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-300 text-zinc-950' },
+      'jalapenos': { icon: '🌶️', badge: 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200', layer: 'bg-gradient-to-r from-emerald-600 to-lime-500 text-white' },
+      'bacon': { icon: '🥓', badge: 'bg-rose-500/20 border-rose-400/50 text-rose-200', layer: 'bg-gradient-to-r from-rose-700 via-red-600 to-amber-700 text-white' },
+      'bacon jam': { icon: '🍯', badge: 'bg-orange-500/20 border-orange-400/50 text-orange-200', layer: 'bg-gradient-to-r from-amber-800 to-orange-700 text-amber-100' },
+      'onions': { icon: '🧅', badge: 'bg-purple-500/20 border-purple-400/50 text-purple-200', layer: 'bg-gradient-to-r from-purple-700/80 to-fuchsia-600/80 text-white' },
+      'lettuce': { icon: '🥬', badge: 'bg-green-500/20 border-green-400/50 text-green-200', layer: 'bg-gradient-to-r from-green-600 to-emerald-500 text-white' },
+      'tomato': { icon: '🍅', badge: 'bg-red-500/20 border-red-400/50 text-red-200', layer: 'bg-gradient-to-r from-red-600 to-rose-500 text-white' },
+      'pickles': { icon: '🥒', badge: 'bg-lime-500/20 border-lime-400/50 text-lime-200', layer: 'bg-gradient-to-r from-lime-700 to-green-600 text-white' },
+      'ufo burger': { icon: '🛸', badge: 'bg-[#ffee00]/20 border-[#ffee00]/60 text-[#ffee00]', layer: 'bg-gradient-to-r from-[#ffee00] to-amber-400 text-black' }
+    };
+
     function ProductModal({ product, storeId, orderType, onClose, onAdd, onOpenAllergens }) {
+      const { t, trLabel } = React.useContext(LangContext);
       const isComboMenu = product.category === 'combo';
       const hasBurgerOptions = isComboMenu || product.category === 'burgers';
 
@@ -10880,6 +11014,14 @@ function ManagementDashboardView({
       const [removedIngredients, setRemovedIngredients] = useState([]);
       const [selectedExtras, setSelectedExtras] = useState([]);
       const [notes, setNotes] = useState('');
+      const [stepIdx, setStepIdx] = useState(0);
+      const advanceTimerRef = useRef(null);
+
+      useEffect(() => {
+        return () => {
+          if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
+        };
+      }, []);
 
       const toggleRemoved = (ing) => {
         setRemovedIngredients(prev => prev.includes(ing) ? prev.filter(x => x !== ing) : [...prev, ing]);
@@ -10907,221 +11049,228 @@ function ManagementDashboardView({
       const ufoExtra = allExtras.find(e => e.name.toLowerCase() === 'ufo burger');
       const standardExtras = allExtras.filter(e => e.name.toLowerCase() !== 'ufo burger');
 
+      const wizardSteps = [
+        ...(isComboMenu ? [{ id: 'fries', short: t('Patatine', 'Fries'), title: t('Scegli le Patatine', 'Choose your Fries'), subtitle: t('Passo 1: seleziona il contorno incluso nel tuo menù', 'Step 1: select the side included in your combo'), icon: '🍟', optional: false }] : []),
+        ...(isComboMenu ? [{ id: 'drink', short: t('Bibita', 'Drink'), title: t('Scegli la Bibita', 'Choose your Drink'), subtitle: t('Seleziona la bevanda fresca da abbinare', 'Select a cold drink to pair with your meal'), icon: '🥤', optional: false }] : []),
+        ...((product.pattyLock !== 'locked' && product.sizeOptions?.length > 1) ? [{ id: 'patty', short: 'Patty', title: t('Quantità Patty', 'Patty Count'), subtitle: t('Scegli quanta carne smash vuoi nel panino', 'Choose how many smash patties you want'), icon: '🥩', optional: false }] : []),
+        ...(hasBurgerOptions ? [{ id: 'diet', short: t('Dieta', 'Diet'), title: t('Opzione Alimentare', 'Dietary Option'), subtitle: t('Scegli tipologia di preparazione e bun', 'Choose bun & preparation style'), icon: '🌾', optional: false }] : []),
+        ...((product.removableIngredients?.length > 0) ? [{ id: 'remove', short: t('Togli', 'Remove'), title: t('Vuoi togliere qualcosa?', 'Remove Ingredients?'), subtitle: t('Tocca gli ingredienti che preferisci escludere', 'Tap any ingredients you would like to leave out'), icon: '✂️', optional: true }] : []),
+        ...((allExtras.length > 0) ? [{ id: 'extras', short: t('Extra', 'Extras'), title: t('Vuoi aggiungere Extra?', 'Add Extras?'), subtitle: t('Arricchisci il tuo smash o attivalo in versione UFO', 'Upgrade your smash or make it a UFO Burger'), icon: '✨', optional: true }] : []),
+        { id: 'summary', short: t('Riepilogo', 'Summary'), title: t('Riepilogo & Note', 'Summary & Notes'), subtitle: t('Controlla le tue scelte prima di aggiungere al carrello', 'Review your choices before adding to cart'), icon: '✅', optional: false }
+      ];
+
+      const safeStepIdx = Math.min(Math.max(0, stepIdx), wizardSteps.length - 1);
+      const currentStep = wizardSteps[safeStepIdx];
+      const isLastStep = safeStepIdx === wizardSteps.length - 1;
+      const progressPct = Math.round(((safeStepIdx + 1) / wizardSteps.length) * 100);
+
+      const goNext = () => {
+        if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
+        setStepIdx(prev => Math.min(wizardSteps.length - 1, prev + 1));
+      };
+
+      const goPrev = () => {
+        if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
+        setStepIdx(prev => Math.max(0, prev - 1));
+      };
+
+      const selectAndAdvance = (setter, val) => {
+        setter(val);
+        if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
+        advanceTimerRef.current = setTimeout(() => {
+          setStepIdx(prev => Math.min(wizardSteps.length - 1, prev + 1));
+        }, 180);
+      };
+
       return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="fixed inset-0 bg-black/80 backdrop-blur-sm" onClick={onClose}></div>
-          <div className="relative bg-[#151822] border border-zinc-700 rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl z-10 flex flex-col max-h-[90vh]">
-            <div className="relative h-48 bg-zinc-900 shrink-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
+          <div className="fixed inset-0 bg-black/85 backdrop-blur-md" onClick={onClose}></div>
+          <div className="relative bg-[#151822] border border-zinc-700/90 rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl z-10 flex flex-col max-h-[92vh] animate-in fade-in zoom-in-95 duration-200">
+            {/* Header Immagine */}
+            <div className="relative h-36 sm:h-40 bg-zinc-900 shrink-0">
               <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
-              <button onClick={onClose} className="absolute top-3 right-3 bg-black/70 text-white w-8 h-8 rounded-full flex items-center justify-center">✕</button>
-              <div className="absolute bottom-3 left-4 right-4">
-                <span className="text-[10px] font-bold text-[#ffee00] uppercase tracking-wider block mb-0.5">
-                  📍 Listino: {store?.name || 'Sede Nip'} ({store?.priceLabel || ''})
-                </span>
-                <h3 className="font-display font-black text-2xl text-white">{product.name}</h3>
-                <p className="text-xs text-amber-400 font-medium">{product.tagline}</p>
+              <div className="absolute inset-0 bg-gradient-to-t from-[#151822] via-black/45 to-black/20"></div>
+              <button onClick={onClose} className="absolute top-3 right-3 bg-black/75 hover:bg-black text-white w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-transform hover:scale-105">✕</button>
+              <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold text-[#ffee00] uppercase tracking-wider block mb-0.5">
+                    📍 {t(`Bottega di ${store?.name || 'Sede Nip'}`, `${store?.name || 'Nip'} Kitchen`)}
+                  </span>
+                  <h3 className="font-display font-black text-xl sm:text-2xl text-white leading-tight truncate">{product.name}</h3>
+                  <p className="text-[11px] text-amber-300 font-medium line-clamp-1">{product.tagline}</p>
+                </div>
+                <div className="bg-black/80 border border-[#ffee00]/40 px-2.5 py-1 rounded-xl shrink-0 text-right">
+                  <span className="text-[9px] text-zinc-400 block leading-none">{t('Totale ora', 'Current total')}</span>
+                  <span className="font-mono font-black text-sm text-[#ffee00]">€{unitPrice.toFixed(2)}</span>
+                </div>
               </div>
             </div>
 
+            {/* Corpo Singolo Step */}
             <div className="p-5 overflow-y-auto space-y-4 custom-scrollbar flex-1 text-xs">
-              {/* Scelta Patatine e Bibita ALL'INIZIO per i Menu Combo */}
-              {isComboMenu && (
-                <div className="space-y-4">
-                  <div>
-                    <label className="font-bold text-[#ffee00] block mb-2 uppercase tracking-wider text-[11px]">
-                      Patatine incluse nel Menù:
-                    </label>
-                    <div className="grid grid-cols-2 gap-2">
-                      {MENU_FRIES_OPTIONS.map(opt => {
-                        const isSel = selectedFries?.label === opt.label;
-                        const delta = applyStoreMultiplier(opt.priceDelta || 0, mult);
-                        return (
-                          <button
-                            key={opt.label}
-                            type="button"
-                            onClick={() => setSelectedFries(opt)}
-                            className={`flex items-center justify-between p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                              isSel
-                                ? 'bg-[#ffee00]/15 border-[#ffee00] text-white font-bold shadow-sm'
-                                : 'bg-[#181C26] border-zinc-800 text-zinc-300 hover:border-zinc-600'
-                            }`}
-                          >
-                            <div className="flex items-center gap-2">
-                              <span className={`w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center shrink-0 ${isSel ? 'border-[#ffee00]' : 'border-zinc-600'}`}>
-                                {isSel && <span className="w-1.5 h-1.5 rounded-full bg-[#ffee00]"></span>}
-                              </span>
-                              <span>{opt.label}</span>
-                            </div>
-                            <span className={`font-mono font-bold text-[11px] ${delta > 0 ? 'text-[#ffee00]' : 'text-zinc-400'}`}>
-                              {delta > 0 ? `+€${delta.toFixed(2)}` : 'Incluso'}
+              <div className="space-y-0.5">
+                {wizardSteps.length > 1 && (
+                  <span className="text-[10px] font-display font-black text-[#ffee00] uppercase tracking-wider block">
+                    {t(`Passaggio ${safeStepIdx + 1} di ${wizardSteps.length}`, `Step ${safeStepIdx + 1} of ${wizardSteps.length}`)}
+                  </span>
+                )}
+                <h4 className="font-display font-black text-lg text-white flex items-center gap-2">
+                  <span>{currentStep.icon}</span>
+                  <span>{currentStep.title}</span>
+                </h4>
+                <p className="text-[11px] text-zinc-400">{currentStep.subtitle}</p>
+              </div>
+
+              {/* STEP: PATATINE */}
+              {currentStep.id === 'fries' && (
+                <div className="grid grid-cols-1 gap-2.5 animate-in fade-in duration-150">
+                  {MENU_FRIES_OPTIONS.map(opt => {
+                    const isSel = selectedFries?.label === opt.label;
+                    const delta = applyStoreMultiplier(opt.priceDelta || 0, mult);
+                    return (
+                      <button
+                        key={opt.label}
+                        type="button"
+                        onClick={() => selectAndAdvance(setSelectedFries, opt)}
+                        className={`flex items-center justify-between p-4 rounded-2xl border text-left transition-all cursor-pointer ${
+                          isSel
+                            ? 'bg-[#ffee00]/15 border-[#ffee00] text-white font-bold shadow-lg shadow-[#ffee00]/10 scale-[1.01]'
+                            : 'bg-[#181C26] border-zinc-800 text-zinc-200 hover:border-zinc-500 hover:bg-[#1e2330]'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <img
+                            src={opt.image || (opt.label.toLowerCase().includes('dolci') ? '/uploads/customizer/patatine-dolci.jpg' : '/uploads/customizer/patatine-classiche.jpg')}
+                            alt={opt.label}
+                            className="w-12 h-12 rounded-xl bg-white object-contain p-1 shrink-0 shadow-sm"
+                          />
+                          <div>
+                            <span className="text-sm font-display font-bold block">{trLabel(opt.label)}</span>
+                            <span className="text-[11px] text-zinc-400 font-normal">
+                              {opt.label.toLowerCase().includes('dolci') ? t('Patate dolci croccanti dorate', 'Crispy golden sweet potato fries') : t('Patatine classiche croccanti', 'Crispy classic fries')}
                             </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="font-bold text-[#ffee00] block mb-2 uppercase tracking-wider text-[11px]">
-                      Bibita inclusa nel Menù:
-                    </label>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-                      {MENU_DRINK_OPTIONS.map(opt => {
-                        const isSel = selectedDrink?.label === opt.label;
-                        const delta = applyStoreMultiplier(opt.priceDelta || 0, mult);
-                        return (
-                          <button
-                            key={opt.label}
-                            type="button"
-                            onClick={() => setSelectedDrink(opt)}
-                            className={`flex items-center justify-between px-2.5 py-2 rounded-xl border text-left transition-all cursor-pointer ${
-                              isSel
-                                ? 'bg-[#ffee00]/15 border-[#ffee00] text-white font-bold shadow-sm'
-                                : 'bg-[#181C26] border-zinc-800 text-zinc-300 hover:border-zinc-600'
-                            }`}
-                          >
-                            <div className="flex items-center gap-1.5 min-w-0">
-                              <span className={`w-3 h-3 rounded-full border-2 flex items-center justify-center shrink-0 ${isSel ? 'border-[#ffee00]' : 'border-zinc-600'}`}>
-                                {isSel && <span className="w-1.5 h-1.5 rounded-full bg-[#ffee00]"></span>}
-                              </span>
-                              <span className="truncate text-[11px]">{opt.label}</span>
-                            </div>
-                            {delta > 0 && (
-                              <span className="font-mono font-bold text-[10px] text-[#ffee00] shrink-0 ml-1">
-                                +€{delta.toFixed(2)}
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Descrizione completa del piatto */}
-              {product.description && (
-                <p className="text-[11px] text-zinc-300 leading-relaxed bg-[#181C28]/70 px-3 py-2.5 rounded-xl border border-zinc-800/80">
-                  {product.description}
-                </p>
-              )}
-
-              {/* Box Allergeni Specifici Prodotto */}
-              {(() => {
-                const allergens = product.allergens != null ? product.allergens : (PRODUCT_ALLERGENS_MAP[product.id] || ['🌾 Glutine', '🥛 Latte/Lattosio', '🌱 Sesamo']);
-                return (
-                  <div className="bg-[#181C28] p-3 rounded-2xl border border-zinc-800 space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-black uppercase text-amber-400 flex items-center gap-1">
-                        <span>🌾 Allergeni (Reg. UE 1169/2011)</span>
-                      </span>
-                      {onOpenAllergens && (
-                        <button 
-                          type="button" 
-                          onClick={onOpenAllergens}
-                          className="text-[10px] text-zinc-400 hover:text-white underline cursor-pointer"
-                        >
-                          Registro Completo →
-                        </button>
-                      )}
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {allergens.length > 0 ? allergens.map((a, i) => (
-                        <span key={i} className="bg-amber-500/10 text-amber-300 border border-amber-500/20 text-[10px] px-2 py-0.5 rounded-md font-medium">
-                          {a}
+                          </div>
+                        </div>
+                        <span className={`font-mono font-black text-xs px-2.5 py-1 rounded-xl ${delta > 0 ? 'bg-[#ffee00]/15 text-[#ffee00]' : 'bg-emerald-500/15 text-emerald-400'}`}>
+                          {delta > 0 ? `+€${delta.toFixed(2)}` : t('Incluso', 'Included')}
                         </span>
-                      )) : (
-                        <span className="text-emerald-400 text-[10px]">✓ Nessun allergene presente</span>
-                      )}
-                    </div>
-                  </div>
-                );
-              })()}
-
-              {/* Scelta Patty / Formato (3 opzioni standard, max triplo su Double Truffle, o bloccato su GTA/Special) */}
-              {product.pattyLock === 'locked' ? (
-                <div className="bg-[#181C28] p-3 rounded-2xl border border-zinc-700/80 flex items-center gap-2.5 text-[11px] text-zinc-300">
-                  <span className="text-base">🔒</span>
-                  <div>
-                    <strong className="text-white block">Patty fisso da ricetta originale</strong>
-                    <span className="text-zinc-400">Questo panino non è modificabile in termini di quantità di patty.</span>
-                  </div>
-                </div>
-              ) : product.sizeOptions?.length > 1 && (
-                <div>
-                  <label className="font-bold text-zinc-300 block mb-2">
-                    Scegli Quantità Patty / Formato:
-                  </label>
-                  <div className="space-y-1.5">
-                    {product.sizeOptions.map(opt => {
-                      const isSel = selectedSize?.label === opt.label;
-                      const delta = applyStoreMultiplier(opt.priceDelta || 0, mult);
-                      return (
-                        <button
-                          key={opt.label}
-                          type="button"
-                          onClick={() => setSelectedSize(opt)}
-                          className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                            isSel
-                              ? 'bg-[#ffee00]/15 border-[#ffee00] text-white font-bold shadow-sm'
-                              : 'bg-[#181C26] border-zinc-800 text-zinc-300 hover:border-zinc-600'
-                          }`}
-                        >
-                          <div className="flex items-center gap-2">
-                            <span className={`w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center ${isSel ? 'border-[#ffee00]' : 'border-zinc-600'}`}>
-                              {isSel && <span className="w-1.5 h-1.5 rounded-full bg-[#ffee00]"></span>}
-                            </span>
-                            <span>{opt.label}</span>
-                          </div>
-                          <span className={`font-mono font-bold ${delta > 0 ? 'text-[#ffee00]' : 'text-zinc-400'}`}>
-                            {delta > 0 ? `+€${delta.toFixed(2)}` : 'Incluso'}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
 
-              {/* Opzione Alimentare (Classico, Vegano, Senza Glutine, Senza Glutine e Vegano) */}
-              {hasBurgerOptions && (
-                <div>
-                  <label className="font-bold text-zinc-300 block mb-2">Opzione Alimentare:</label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                    {BURGER_DIET_OPTIONS.map(opt => {
-                      const isSel = selectedDiet?.label === opt.label;
-                      const delta = applyStoreMultiplier(opt.priceDelta || 0, mult);
-                      return (
-                        <button
-                          key={opt.label}
-                          type="button"
-                          onClick={() => setSelectedDiet(opt)}
-                          className={`flex items-center justify-between p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                            isSel
-                              ? 'bg-[#ffee00]/15 border-[#ffee00] text-white font-bold shadow-sm'
-                              : 'bg-[#181C26] border-zinc-800 text-zinc-300 hover:border-zinc-600'
-                          }`}
-                        >
-                          <div className="flex items-center gap-2 min-w-0">
-                            <span className={`w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center shrink-0 ${isSel ? 'border-[#ffee00]' : 'border-zinc-600'}`}>
-                              {isSel && <span className="w-1.5 h-1.5 rounded-full bg-[#ffee00]"></span>}
-                            </span>
-                            <span className="truncate">{opt.label}</span>
-                          </div>
-                          <span className={`font-mono font-bold text-[11px] shrink-0 ml-1.5 ${delta > 0 ? 'text-[#ffee00]' : 'text-zinc-400'}`}>
-                            {delta > 0 ? `+€${delta.toFixed(2)}` : 'Incluso'}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
+              {/* STEP: BIBITA */}
+              {currentStep.id === 'drink' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 animate-in fade-in duration-150">
+                  {MENU_DRINK_OPTIONS.map(opt => {
+                    const isSel = selectedDrink?.label === opt.label;
+                    const delta = applyStoreMultiplier(opt.priceDelta || 0, mult);
+                    return (
+                      <button
+                        key={opt.label}
+                        type="button"
+                        onClick={() => selectAndAdvance(setSelectedDrink, opt)}
+                        className={`flex items-center justify-between p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                          isSel
+                            ? 'bg-[#ffee00]/15 border-[#ffee00] text-white font-bold shadow-md scale-[1.01]'
+                            : 'bg-[#181C26] border-zinc-800 text-zinc-200 hover:border-zinc-500 hover:bg-[#1e2330]'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <img
+                            src={opt.image || '/uploads/customizer/coca-cola.jpg'}
+                            alt={opt.label}
+                            className="w-11 h-11 rounded-xl bg-white object-contain p-1 shrink-0 shadow-sm"
+                          />
+                          <span className="text-xs font-bold truncate">{trLabel(opt.label)}</span>
+                        </div>
+                        <span className={`font-mono font-bold text-[11px] shrink-0 ml-2 ${delta > 0 ? 'text-[#ffee00]' : 'text-emerald-400'}`}>
+                          {delta > 0 ? `+€${delta.toFixed(2)}` : t('Inclusa', 'Included')}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
 
-              {product.removableIngredients?.length > 0 && (
-                <div>
-                  <label className="font-bold text-zinc-300 block mb-2">Rimuovi Ingredienti:</label>
-                  <div className="flex flex-wrap gap-2">
+              {/* STEP: QUANTITA PATTY */}
+              {currentStep.id === 'patty' && (
+                <div className="grid grid-cols-1 gap-2.5 animate-in fade-in duration-150">
+                  {product.sizeOptions.map(opt => {
+                    const isSel = selectedSize?.label === opt.label;
+                    const delta = applyStoreMultiplier(opt.priceDelta || 0, mult);
+                    const cnt = opt.label.toLowerCase().includes('tripl') ? 3 : (opt.label.toLowerCase().includes('doppi') || opt.label.toLowerCase().includes('double') ? 2 : 1);
+                    const pattyImg = `/uploads/customizer/patty-${cnt}.jpg`;
+                    return (
+                      <button
+                        key={opt.label}
+                        type="button"
+                        onClick={() => selectAndAdvance(setSelectedSize, opt)}
+                        className={`w-full flex items-center justify-between p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
+                          isSel
+                            ? 'bg-[#ffee00]/15 border-[#ffee00] text-white font-bold shadow-md scale-[1.01]'
+                            : 'bg-[#181C26] border-zinc-800 text-zinc-200 hover:border-zinc-500 hover:bg-[#1e2330]'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <img
+                            src={pattyImg}
+                            alt={opt.label}
+                            className="w-12 h-12 rounded-xl bg-white object-contain p-1 shrink-0 shadow-sm"
+                          />
+                          <span className="text-sm font-display font-bold">{trLabel(opt.label)}</span>
+                        </div>
+                        <span className={`font-mono font-black text-xs px-2.5 py-1 rounded-xl ${delta > 0 ? 'bg-[#ffee00]/15 text-[#ffee00]' : 'bg-emerald-500/15 text-emerald-400'}`}>
+                          {delta > 0 ? `+€${delta.toFixed(2)}` : t('Incluso', 'Included')}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* STEP: OPZIONE ALIMENTARE */}
+              {currentStep.id === 'diet' && (
+                <div className="grid grid-cols-1 gap-2.5 animate-in fade-in duration-150">
+                  {BURGER_DIET_OPTIONS.map(opt => {
+                    const isSel = selectedDiet?.label === opt.label;
+                    const delta = applyStoreMultiplier(opt.priceDelta || 0, mult);
+                    const dietIcon = opt.label.toLowerCase().includes('glutine') && opt.label.toLowerCase().includes('vegano')
+                      ? '🌱🌾'
+                      : opt.label.toLowerCase().includes('vegano')
+                        ? '🌱'
+                        : opt.label.toLowerCase().includes('glutine')
+                          ? '🌾'
+                          : '🍔';
+                    return (
+                      <button
+                        key={opt.label}
+                        type="button"
+                        onClick={() => selectAndAdvance(setSelectedDiet, opt)}
+                        className={`flex items-center justify-between p-4 rounded-2xl border text-left transition-all cursor-pointer ${
+                          isSel
+                            ? 'bg-[#ffee00]/15 border-[#ffee00] text-white font-bold shadow-md scale-[1.01]'
+                            : 'bg-[#181C26] border-zinc-800 text-zinc-200 hover:border-zinc-500 hover:bg-[#1e2330]'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="text-xl">{dietIcon}</span>
+                          <span className="text-sm font-display font-bold truncate">{opt.label}</span>
+                        </div>
+                        <span className={`font-mono font-black text-xs px-2.5 py-1 rounded-xl shrink-0 ml-2 ${delta > 0 ? 'bg-[#ffee00]/15 text-[#ffee00]' : 'bg-emerald-500/15 text-emerald-400'}`}>
+                          {delta > 0 ? `+€${delta.toFixed(2)}` : 'Incluso'}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* STEP: RIMUOVI INGREDIENTI */}
+              {currentStep.id === 'remove' && (
+                <div className="space-y-3 animate-in fade-in duration-150">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {product.removableIngredients.map(ing => {
                       const isRemoved = removedIngredients.includes(ing);
                       return (
@@ -11129,9 +11278,16 @@ function ManagementDashboardView({
                           key={ing}
                           type="button"
                           onClick={() => toggleRemoved(ing)}
-                          className={`px-3 py-1.5 rounded-xl border ${isRemoved ? 'bg-red-950/80 border-red-500 text-red-200 line-through' : 'bg-[#181C26] border-zinc-700 text-zinc-300'}`}
+                          className={`flex items-center justify-between p-3.5 rounded-2xl border font-bold transition-all cursor-pointer ${
+                            isRemoved
+                              ? 'bg-red-950/70 border-red-500 text-red-200'
+                              : 'bg-[#181C26] border-zinc-800 text-zinc-200 hover:border-zinc-600'
+                          }`}
                         >
-                          {isRemoved ? '✕ ' : ''}{ing}
+                          <span className={isRemoved ? 'line-through' : ''}>{ing}</span>
+                          <span className={`text-[11px] px-2 py-0.5 rounded-lg ${isRemoved ? 'bg-red-500/20 text-red-300' : 'bg-zinc-800 text-zinc-400'}`}>
+                            {isRemoved ? '✕ Rimosso' : 'Incluso'}
+                          </span>
                         </button>
                       );
                     })}
@@ -11139,22 +11295,34 @@ function ManagementDashboardView({
                 </div>
               )}
 
-              {allExtras.length > 0 && (
-                <div className="space-y-2.5">
-                  <label className="font-bold text-zinc-300 block">Extra:</label>
+              {/* STEP: EXTRA & UFO BURGER */}
+              {currentStep.id === 'extras' && (
+                <div className="space-y-2.5 animate-in fade-in duration-150">
                   {standardExtras.length > 0 && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {standardExtras.map(extra => {
                         const isChecked = selectedExtras.some(e => e.name === extra.name);
                         const extraAdjustedPrice = applyStoreMultiplier(extra.price || 0, mult);
+                        const vis = BURGER_EXTRA_VISUALS[extra.name.toLowerCase()] || { icon: '✨', badge: 'bg-emerald-500/20 border-emerald-500/40 text-emerald-200' };
                         return (
-                          <label key={extra.name} className={`flex items-center justify-between p-2.5 rounded-xl border cursor-pointer transition-all ${isChecked ? 'bg-emerald-950/40 border-emerald-500 text-white font-bold' : 'bg-[#181C26] border-zinc-800 text-zinc-300 hover:border-zinc-600'}`}>
-                            <div className="flex items-center gap-2">
-                              <input type="checkbox" checked={isChecked} onChange={() => toggleExtra(extra)} className="rounded text-emerald-500 accent-emerald-500" />
-                              <span>{extra.name}</span>
+                          <button
+                            key={extra.name}
+                            type="button"
+                            onClick={() => toggleExtra(extra)}
+                            className={`flex items-center justify-between p-3 rounded-2xl border cursor-pointer transition-all text-left ${
+                              isChecked
+                                ? `${vis.badge} font-bold shadow-md scale-[1.01]`
+                                : 'bg-[#181C26] border-zinc-800 text-zinc-300 hover:border-zinc-600'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="text-lg">{vis.icon}</span>
+                              <span className="truncate">{extra.name}</span>
                             </div>
-                            <span className="font-mono text-emerald-400 font-bold">+€{extraAdjustedPrice.toFixed(2)}</span>
-                          </label>
+                            <span className={`font-mono font-bold text-[11px] shrink-0 ml-1 ${isChecked ? 'text-white' : 'text-emerald-400'}`}>
+                              {isChecked ? '✓ ' : '+'}€{extraAdjustedPrice.toFixed(2)}
+                            </span>
+                          </button>
                         );
                       })}
                     </div>
@@ -11163,36 +11331,133 @@ function ManagementDashboardView({
                     const isChecked = selectedExtras.some(e => e.name === ufoExtra.name);
                     const ufoPrice = applyStoreMultiplier(ufoExtra.price || 0, mult);
                     return (
-                      <label className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-all ${isChecked ? 'bg-amber-500/15 border-[#ffee00] text-white font-bold shadow-sm' : 'bg-[#181C28] border-amber-500/30 text-zinc-200 hover:border-amber-400/60'}`}>
-                        <div className="flex items-center gap-2.5">
-                          <input type="checkbox" checked={isChecked} onChange={() => toggleExtra(ufoExtra)} className="rounded text-amber-400 accent-[#ffee00]" />
+                      <button
+                        type="button"
+                        onClick={() => toggleExtra(ufoExtra)}
+                        className={`w-full flex items-center justify-between p-3.5 rounded-2xl border cursor-pointer transition-all text-left ${
+                          isChecked
+                            ? 'bg-gradient-to-r from-[#ffee00]/20 to-amber-500/15 border-[#ffee00] text-white font-bold shadow-lg shadow-[#ffee00]/10 scale-[1.01]'
+                            : 'bg-[#181C28] border-amber-500/30 text-zinc-200 hover:border-amber-400/60'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className={`text-2xl transition-transform duration-300 ${isChecked ? 'scale-125 rotate-12' : ''}`}>🛸</span>
                           <div>
-                            <span className="font-bold block">Ufo Burger</span>
+                            <span className="font-display font-black text-sm block">Ufo Burger (Pressa Calda)</span>
                             <span className="text-[10px] text-zinc-400 font-normal">Bun sigillato caldo a pressa stile UFO</span>
                           </div>
                         </div>
-                        <span className="font-mono text-[#ffee00] font-bold">+€{ufoPrice.toFixed(2)}</span>
-                      </label>
+                        <span className="font-mono text-[#ffee00] font-black text-xs shrink-0 ml-2">
+                          {isChecked ? '✓ Attivo • ' : '+'}€{ufoPrice.toFixed(2)}
+                        </span>
+                      </button>
                     );
                   })()}
                 </div>
               )}
 
-              {/* Note speciali per la preparazione */}
-              <div>
-                <label className="font-bold text-zinc-300 block mb-1.5 flex justify-between items-center">
-                  <span>Note per la cucina (facoltativo):</span>
-                  <span className="text-[10px] text-zinc-500">{notes.length}/150</span>
-                </label>
-                <input
-                  type="text"
-                  maxLength={150}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value.slice(0, 150))}
-                  placeholder="Es. Bun extra tostato, no posate..."
-                  className="w-full bg-[#181C26] border border-zinc-700/80 rounded-xl p-2.5 text-xs text-white placeholder-zinc-500 focus:border-[#ffee00] outline-none"
-                />
-              </div>
+              {/* STEP FINALE: RIEPILOGO, ALLERGENI & NOTE */}
+              {currentStep.id === 'summary' && (
+                <div className="space-y-3.5 animate-in fade-in duration-150">
+                  {wizardSteps.length > 1 && (
+                    <div className="bg-[#181C28] p-3.5 rounded-2xl border border-zinc-800 space-y-2">
+                      <span className="text-[10px] font-black uppercase tracking-wider text-[#ffee00] block">
+                        Le tue scelte (clicca per modificare):
+                      </span>
+                      <div className="space-y-1.5 text-[11px]">
+                        {isComboMenu && (
+                          <div onClick={() => setStepIdx(wizardSteps.findIndex(s => s.id === 'fries'))} className="flex justify-between items-center py-1 border-b border-zinc-800/80 cursor-pointer hover:text-[#ffee00]">
+                            <span className="text-zinc-400">🍟 Patatine:</span>
+                            <span className="font-bold text-white">{selectedFries?.label} →</span>
+                          </div>
+                        )}
+                        {isComboMenu && (
+                          <div onClick={() => setStepIdx(wizardSteps.findIndex(s => s.id === 'drink'))} className="flex justify-between items-center py-1 border-b border-zinc-800/80 cursor-pointer hover:text-[#ffee00]">
+                            <span className="text-zinc-400">🥤 Bibita:</span>
+                            <span className="font-bold text-white">{selectedDrink?.label} →</span>
+                          </div>
+                        )}
+                        {selectedSize && (
+                          <div onClick={() => { const i = wizardSteps.findIndex(s => s.id === 'patty'); if (i >= 0) setStepIdx(i); }} className="flex justify-between items-center py-1 border-b border-zinc-800/80 cursor-pointer hover:text-[#ffee00]">
+                            <span className="text-zinc-400">🥩 Formato Patty:</span>
+                            <span className="font-bold text-white">{selectedSize.label}{product.pattyLock === 'locked' ? ' 🔒' : ' →'}</span>
+                          </div>
+                        )}
+                        {hasBurgerOptions && selectedDiet && (
+                          <div onClick={() => setStepIdx(wizardSteps.findIndex(s => s.id === 'diet'))} className="flex justify-between items-center py-1 border-b border-zinc-800/80 cursor-pointer hover:text-[#ffee00]">
+                            <span className="text-zinc-400">🌾 Opzione Alimentare:</span>
+                            <span className="font-bold text-white">{selectedDiet.label} →</span>
+                          </div>
+                        )}
+                        {removedIngredients.length > 0 && (
+                          <div onClick={() => setStepIdx(wizardSteps.findIndex(s => s.id === 'remove'))} className="flex justify-between items-center py-1 border-b border-zinc-800/80 cursor-pointer hover:text-[#ffee00]">
+                            <span className="text-zinc-400">✂️ Rimozioni:</span>
+                            <span className="font-bold text-red-300">Senza {removedIngredients.join(', ')} →</span>
+                          </div>
+                        )}
+                        {selectedExtras.length > 0 && (
+                          <div onClick={() => setStepIdx(wizardSteps.findIndex(s => s.id === 'extras'))} className="flex justify-between items-center py-1 cursor-pointer hover:text-[#ffee00]">
+                            <span className="text-zinc-400">✨ Extra:</span>
+                            <span className="font-bold text-emerald-300">{selectedExtras.map(e => e.name).join(', ')} →</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {product.description && (
+                    <p className="text-[11px] text-zinc-300 leading-relaxed bg-[#181C28]/70 px-3 py-2.5 rounded-xl border border-zinc-800/80">
+                      {product.description}
+                    </p>
+                  )}
+
+                  {(() => {
+                    const allergens = product.allergens != null ? product.allergens : (PRODUCT_ALLERGENS_MAP[product.id] || ['🌾 Glutine', '🥛 Latte/Lattosio', '🌱 Sesamo']);
+                    return (
+                      <div className="bg-[#181C28] p-3 rounded-2xl border border-zinc-800 space-y-1.5">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[10px] font-black uppercase text-amber-400 flex items-center gap-1">
+                            <span>🌾 Allergeni (Reg. UE 1169/2011)</span>
+                          </span>
+                          {onOpenAllergens && (
+                            <button 
+                              type="button" 
+                              onClick={onOpenAllergens}
+                              className="text-[10px] text-zinc-400 hover:text-white underline cursor-pointer"
+                            >
+                              Registro Completo →
+                            </button>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {allergens.length > 0 ? allergens.map((a, i) => (
+                            <span key={i} className="bg-amber-500/10 text-amber-300 border border-amber-500/20 text-[10px] px-2 py-0.5 rounded-md font-medium">
+                              {a}
+                            </span>
+                          )) : (
+                            <span className="text-emerald-400 text-[10px]">✓ Nessun allergene presente</span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  <div>
+                    <label className="font-bold text-zinc-300 block mb-1.5 flex justify-between items-center">
+                      <span>📝 Note per la cucina (facoltativo):</span>
+                      <span className="text-[10px] text-zinc-500">{notes.length}/150</span>
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={150}
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value.slice(0, 150))}
+                      placeholder="Es. Bun extra tostato, salse a parte..."
+                      className="w-full bg-[#181C26] border border-zinc-700/80 rounded-xl p-2.5 text-xs text-white placeholder-zinc-500 focus:border-[#ffee00] outline-none"
+                    />
+                  </div>
+                </div>
+              )}
             </div>
 
             {(() => {
@@ -11211,38 +11476,72 @@ function ManagementDashboardView({
                       🛵 Consegne rider chiuse oltre le {modalStoreSched.deliveryCutoffLabel} — disponibile solo Ritiro al Locale.
                     </div>
                   )}
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-2 bg-black rounded-xl p-1">
-                      <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="px-2 font-bold">-</button>
-                      <span className="font-mono px-2 font-bold">{quantity}</span>
-                      <button onClick={() => setQuantity(quantity + 1)} className="px-2 font-bold">+</button>
+                  {!isLastStep ? (
+                    <div className="flex items-center justify-between gap-3">
+                      <button
+                        type="button"
+                        disabled={safeStepIdx === 0}
+                        onClick={goPrev}
+                        className={`px-4 py-3 rounded-2xl font-display font-bold text-xs border transition-all ${
+                          safeStepIdx === 0
+                            ? 'bg-zinc-900 text-zinc-600 border-zinc-800 cursor-not-allowed'
+                            : 'bg-zinc-800 hover:bg-zinc-700 text-white border-zinc-700 cursor-pointer'
+                        }`}
+                      >
+                        {t('← Indietro', '← Back')}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={goNext}
+                        className="flex-1 bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-xs sm:text-sm py-3 px-4 rounded-2xl shadow-lg shadow-[#ffee00]/15 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
+                      >
+                        <span>{t('Avanti', 'Next')}</span>
+                        <span>→</span>
+                      </button>
                     </div>
-                    <button
-                      disabled={blockedByHours}
-                      onClick={() => !blockedByHours && onAdd({
-                        productId: product.id,
-                        name: product.name,
-                        image: product.image,
-                        unitPrice,
-                        quantity,
-                        friesOption: isComboMenu ? (selectedFries?.label || null) : null,
-                        drinkOption: isComboMenu ? (selectedDrink?.label || null) : null,
-                        size: selectedSize?.label || null,
-                        dietOption: hasBurgerOptions ? (selectedDiet?.label || null) : null,
-                        removed: removedIngredients,
-                        extras: selectedExtras.map(e => e.name),
-                        notes,
-                      })}
-                      className={`flex-1 font-display font-black text-xs sm:text-sm py-3 px-4 rounded-2xl border flex items-center justify-between shadow ${
-                        blockedByHours
-                          ? 'bg-zinc-800 text-zinc-500 border-zinc-700 cursor-not-allowed'
-                          : 'bg-black hover:bg-zinc-900 text-white border-zinc-700 cursor-pointer'
-                      }`}
-                    >
-                      <span>{blockedByHours ? modalStoreSched.badgeText : 'Aggiungi al Carrello'}</span>
-                      <span className={`font-mono ${blockedByHours ? 'text-zinc-500' : 'text-amber-400'}`}>€{totalPrice.toFixed(2)}</span>
-                    </button>
-                  </div>
+                  ) : (
+                    <div className="flex items-center justify-between gap-3">
+                      {wizardSteps.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={goPrev}
+                          className="px-3.5 py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-display font-bold text-xs border border-zinc-700 cursor-pointer shrink-0"
+                        >
+                          {t('← Indietro', '← Back')}
+                        </button>
+                      )}
+                      <div className="flex items-center gap-2 bg-black rounded-xl p-1">
+                        <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="px-2 font-bold">-</button>
+                        <span className="font-mono px-2 font-bold">{quantity}</span>
+                        <button onClick={() => setQuantity(quantity + 1)} className="px-2 font-bold">+</button>
+                      </div>
+                      <button
+                        disabled={blockedByHours}
+                        onClick={() => !blockedByHours && onAdd({
+                          productId: product.id,
+                          name: product.name,
+                          image: product.image,
+                          unitPrice,
+                          quantity,
+                          friesOption: isComboMenu ? (selectedFries?.label || null) : null,
+                          drinkOption: isComboMenu ? (selectedDrink?.label || null) : null,
+                          size: selectedSize?.label || null,
+                          dietOption: hasBurgerOptions ? (selectedDiet?.label || null) : null,
+                          removed: removedIngredients,
+                          extras: selectedExtras.map(e => e.name),
+                          notes,
+                        })}
+                        className={`flex-1 font-display font-black text-xs sm:text-sm py-3 px-4 rounded-2xl border flex items-center justify-between shadow ${
+                          blockedByHours
+                            ? 'bg-zinc-800 text-zinc-500 border-zinc-700 cursor-not-allowed'
+                            : 'bg-[#ffee00] hover:bg-[#ffe600] text-black border-[#ffee00] cursor-pointer'
+                        }`}
+                      >
+                        <span>{blockedByHours ? modalStoreSched.badgeText : t('Aggiungi al Carrello', 'Add to Cart')}</span>
+                        <span className={`font-mono font-black ${blockedByHours ? 'text-zinc-500' : 'text-black'}`}>€{totalPrice.toFixed(2)}</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
               );
             })()}
@@ -11255,34 +11554,6 @@ function ManagementDashboardView({
     root.render(<App />);
   </script>
 
-  <script>
-    window.addEventListener('DOMContentLoaded', function() {
-      try {
-        console.log("Compiling JSX with Babel...");
-        const code = document.getElementById('app-source').textContent;
-        const res = Babel.transform(code, {
-          presets: [['react', { runtime: 'classic' }]],
-          filename: 'app.jsx'
-        });
-        console.log("Babel compilation succeeded! Executing script...");
-        const scriptEl = document.createElement('script');
-        scriptEl.textContent = res.code;
-        document.body.appendChild(scriptEl);
-        // Clear any previous error banner if compilation succeeded
-        const existingBanner = document.getElementById('debug-error-banner');
-        if (existingBanner) existingBanner.remove();
-      } catch (err) {
-        console.error("BABEL COMPILATION ERROR:", err);
-        let box = document.getElementById('debug-error-banner');
-        if (!box) {
-          box = document.createElement('div');
-          box.id = 'debug-error-banner';
-          box.style = 'position:fixed;top:0;left:0;right:0;max-height:90vh;overflow:auto;background:#e11d48;color:white;font-family:monospace;font-size:13px;padding:20px;z-index:999999;box-shadow:0 10px 30px rgba(0,0,0,0.5);white-space:pre-wrap;';
-          document.documentElement.appendChild(box);
-        }
-        box.textContent = '⚠️ JSX / BABEL COMPILATION ERROR:\n\n' + err.message + '\n\n' + (err.codeFrame || '') + '\n\nStack:\n' + (err.stack || '');
-      }
-    });
-  </script>
+  <script src="/app.compiled.js" defer></script>
 </body>
 </html>
