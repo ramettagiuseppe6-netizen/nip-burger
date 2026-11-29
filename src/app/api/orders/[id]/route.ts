@@ -11,9 +11,10 @@ export async function GET(
 ) {
   const orderId = decodeURIComponent(context.params.id || '');
   const token = req.nextUrl.searchParams.get('token');
+  const sessionId = req.nextUrl.searchParams.get('session_id');
   const user = await authenticateRequest(req);
 
-  const res = await getOrderById(orderId, user, token);
+  const res = await getOrderById(orderId, user, token, sessionId);
   if ('notFound' in res) {
     return jsonNoStore({ error: 'Ordine non trovato' }, 404);
   }

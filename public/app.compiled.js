@@ -5488,14 +5488,16 @@ function App() {
     const openTodaySlots = todayReservationSlots.filter(s => !getSlotCapacity(s.value).full);
     const canBookToday = openTodaySlots.length > 0;
     const canProceedCheckout = Boolean((activeStoreSchedule && activeStoreSchedule.isOpen) || canBookToday);
-    // Ripristina tracker se ritorno da Stripe Checkout (?paid_order=...&token=...)
+    // Ripristina tracker se ritorno da Stripe Checkout (?paid_order=...&token=...) o annullamento (?canceled_order=...)
     useEffect(() => {
         try {
             const sp = new URLSearchParams(window.location.search);
             const paidId = sp.get('paid_order');
             const tok = sp.get('token');
+            const sessionId = sp.get('session_id');
             if (paidId && tok) {
-                fetch(`/api/orders/${encodeURIComponent(paidId)}?token=${encodeURIComponent(tok)}`, { credentials: 'same-origin' })
+                const sessionParam = sessionId ? `&session_id=${encodeURIComponent(sessionId)}` : '';
+                fetch(`/api/orders/${encodeURIComponent(paidId)}?token=${encodeURIComponent(tok)}${sessionParam}`, { credentials: 'same-origin' })
                     .then(r => (r.ok ? r.json() : null))
                     .then(data => {
                     if (data?.success && data.order) {
@@ -5506,6 +5508,24 @@ function App() {
                     }
                 })
                     .catch(() => { });
+                return;
+            }
+            const canceledId = sp.get('canceled_order');
+            if (canceledId && tok) {
+                fetch(`/api/orders/${encodeURIComponent(canceledId)}/cancel`, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ trackingToken: tok, reason: 'Pagamento annullato su Stripe dal cliente' })
+                })
+                    .catch(() => { })
+                    .finally(() => {
+                    history.replaceState(null, '', window.location.pathname);
+                    setIsCheckoutOpen(true);
+                    alert(language === 'en'
+                        ? 'Payment was cancelled. No charge has been made and you can retry checkout.'
+                        : 'Pagamento annullato su Stripe: nessun addebito effettuato. Puoi riprovare quando vuoi.');
+                });
             }
         }
         catch (e) { }
@@ -7515,7 +7535,7 @@ function App() {
                                                 React.createElement("span", { className: "font-bold text-xs text-white flex items-center gap-1.5" },
                                                     React.createElement("span", null, pm.icon),
                                                     React.createElement("span", null, t(pm.labelIt, pm.labelEn))),
-                                                React.createElement("span", { className: "text-[10px] font-bold px-2 py-0.5 rounded-full border text-emerald-400 bg-emerald-950/60 border-emerald-500/30 shrink-0" }, t(pm.badgeIt, pm.badgeEn))),
+                                                React.createElement("span", { className: "text-[10px] font-bold px-2 py-0.5 rounded-full border text-emerald-400 bg-emerald-950/60 border-emerald-500/30 shrink-0" }, siteConfig?.onlinePaymentsEnabled ? t('Stripe Checkout ✓', 'Stripe Checkout ✓') : t(pm.badgeIt, pm.badgeEn))),
                                             React.createElement("p", { className: "text-[11px] text-zinc-400 mt-0.5" }, t(pm.descIt, pm.descEn)))));
                                 }),
                                 React.createElement("label", { onClick: () => orderTiming !== 'scheduled' && setPaymentMethod('cash'), className: `flex items-start gap-3 p-3 rounded-2xl border transition-all ${orderTiming === 'scheduled'

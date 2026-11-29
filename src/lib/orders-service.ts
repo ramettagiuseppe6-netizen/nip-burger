@@ -218,6 +218,8 @@ export async function createOrder(params: Record<string, any>, originBaseUrl?: s
     };
   }
 
+  const useStripeCheckout = Boolean(stripe) && onlineMethods.includes(paymentMethod);
+
   const paymentStatusMap: Record<string, string> = {
     cash: orderType === 'asporto' ? 'ALLA_CASSA' : 'CONTANTI_ALLA_CONSEGNA',
     pos_delivery: 'POS_ALLA_CONSEGNA',
@@ -232,11 +234,15 @@ export async function createOrder(params: Record<string, any>, originBaseUrl?: s
     card: 'Carta Online (Pagata ✓)',
     apple_pay: 'Apple Pay / Google Pay (Pagato ✓)',
     paypal: 'PayPal (Pagato ✓)',
-    stripe: 'Carta Online (Stripe • In attesa verifica)',
+    stripe: 'Pagamento Online (Stripe • In attesa verifica)',
   };
 
-  const paymentStatus = paymentStatusMap[paymentMethod] || 'PENDING';
-  const paymentLabel = paymentLabelMap[paymentMethod] || 'Da definire';
+  const paymentStatus = useStripeCheckout
+    ? 'PENDING_STRIPE_VERIFICATION'
+    : paymentStatusMap[paymentMethod] || 'PENDING';
+  const paymentLabel = useStripeCheckout
+    ? 'Pagamento Online (Stripe • In attesa verifica)'
+    : paymentLabelMap[paymentMethod] || 'Da definire';
 
   const rawItems = Array.isArray(params.items) ? params.items : [];
   if (rawItems.length === 0) return { error: 'Carrello vuoto' };
@@ -484,7 +490,7 @@ export async function createOrder(params: Record<string, any>, originBaseUrl?: s
   }
 
   let checkoutUrl: string | undefined;
-  if (paymentMethod === 'stripe' && stripe) {
+  if (useStripeCheckout && stripe) {
     try {
       const appUrl = (
         originBaseUrl ||
@@ -497,7 +503,6 @@ export async function createOrder(params: Record<string, any>, originBaseUrl?: s
 
       const session = await stripe.checkout.sessions.create({
         mode: 'payment',
-        payment_method_types: ['card'],
         client_reference_id: orderId,
         metadata: { order_id: orderId },
         line_items: [
@@ -512,8 +517,8 @@ export async function createOrder(params: Record<string, any>, originBaseUrl?: s
             quantity: 1,
           },
         ],
-        success_url: `${appUrl}/?paid_order=${encodeURIComponent(orderId)}&token=${encodeURIComponent(trackingToken)}`,
-        cancel_url: `${appUrl}/?canceled_order=${encodeURIComponent(orderId)}`,
+        success_url: `${appUrl}/?paid_order=${encodeURIComponent(orderId)}&token=${encodeURIComponent(trackingToken)}&session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${appUrl}/?canceled_order=${encodeURIComponent(orderId)}&token=${encodeURIComponent(trackingToken)}`,
       });
       if (!session.url) throw new Error('URL sessione Stripe mancante');
       checkoutUrl = session.url;
@@ -562,6 +567,44 @@ export async function createOrder(params: Record<string, any>, originBaseUrl?: s
   };
 }
 
+async function markStripeOrderPaid(
+  orderId: string,
+  expectedAmountTotal: number,
+  paymentIntentId: string | null,
+  mode: 'postgres' | 'memory'
+): Promise<boolean> {
+  if (mode === 'postgres') {
+    const res = await getPool()!.query<{ id: string; total: number }>(
+      'SELECT id, total FROM orders WHERE id = $1',
+      [orderId]
+    );
+    const row = res.rows[0];
+    if (row && Math.round(Number(row.total) * 100) === expectedAmountTotal) {
+      await getPool()!.query(
+        `UPDATE orders
+         SET payment_status = 'PAID',
+             payment_method_label = 'Pagamento Online (Stripe • Verificato ✓)',
+             stripe_payment_intent_id = COALESCE($1, stripe_payment_intent_id),
+             updated_at = NOW()
+         WHERE id = $2`,
+        [paymentIntentId, orderId]
+      );
+      return true;
+    }
+    return false;
+  }
+
+  const o = getMemoryState().orders.find((x) => x.id === orderId);
+  if (o && Math.round(o.total * 100) === expectedAmountTotal) {
+    o.paymentStatus = 'PAID';
+    o.paymentMethodLabel = 'Pagamento Online (Stripe • Verificato ✓)';
+    if (paymentIntentId) o.stripePaymentIntentId = paymentIntentId;
+    o.updatedAt = new Date().toISOString();
+    return true;
+  }
+  return false;
+}
+
 export async function getOrders(
   storeId?: string | null,
   limit = 50,
@@ -578,18 +621,25 @@ export async function getOrders(
     const pool = getPool()!;
     if (effectiveStore && effectiveStore !== 'all') {
       const res = await pool.query(
-        'SELECT * FROM orders WHERE store_id = $1 ORDER BY created_at DESC LIMIT $2',
+        `SELECT * FROM orders
+         WHERE store_id = $1 AND payment_status != 'PENDING_STRIPE_VERIFICATION'
+         ORDER BY created_at DESC LIMIT $2`,
         [effectiveStore, cleanLimit]
       );
       return res.rows.map(formatPgOrderRow);
     }
-    const res = await pool.query('SELECT * FROM orders ORDER BY created_at DESC LIMIT $1', [
-      cleanLimit,
-    ]);
+    const res = await pool.query(
+      `SELECT * FROM orders
+       WHERE payment_status != 'PENDING_STRIPE_VERIFICATION'
+       ORDER BY created_at DESC LIMIT $1`,
+      [cleanLimit]
+    );
     return res.rows.map(formatPgOrderRow);
   }
 
-  let list = getMemoryState().orders;
+  let list = getMemoryState().orders.filter(
+    (o) => o.paymentStatus !== 'PENDING_STRIPE_VERIFICATION'
+  );
   if (effectiveStore && effectiveStore !== 'all') {
     list = list.filter((o) => o.storeId === effectiveStore);
   }
@@ -602,7 +652,8 @@ export async function getOrders(
 export async function getOrderById(
   orderId: string,
   callerUser?: AuthUser | null,
-  trackingToken?: string | null
+  trackingToken?: string | null,
+  stripeSessionId?: string | null
 ) {
   const cleanId = String(orderId || '').trim();
   const mode = await ensureDbReady();
@@ -616,14 +667,45 @@ export async function getOrderById(
   }
 
   if (!row) return { notFound: true as const };
+  let activeRow: Record<string, any> = row;
 
   const storedTrackingToken = String(
-    mode === 'postgres' ? row.tracking_token || '' : row.trackingToken || ''
+    mode === 'postgres' ? activeRow.tracking_token || '' : activeRow.trackingToken || ''
   );
 
   // Tracking token check takes precedence (public customer receipt polling)
   if (trackingToken && secureCompare(String(trackingToken), storedTrackingToken)) {
-    const formatted = mode === 'postgres' ? formatPgOrderRow(row) : row;
+    const currentPaymentStatus = mode === 'postgres' ? activeRow.payment_status : activeRow.paymentStatus;
+    const cleanSessionId = String(stripeSessionId || '').trim();
+    if (cleanSessionId && currentPaymentStatus === 'PENDING_STRIPE_VERIFICATION') {
+      const stripe = getStripeClient();
+      if (stripe) {
+        try {
+          const sess = await stripe.checkout.sessions.retrieve(cleanSessionId);
+          const sessOrderId = String(sess.metadata?.order_id || sess.client_reference_id || '').trim();
+          if (sess.payment_status === 'paid' && sessOrderId === cleanId) {
+            const piId =
+              typeof sess.payment_intent === 'string'
+                ? sess.payment_intent
+                : sess.payment_intent?.id ?? null;
+            const updated = await markStripeOrderPaid(cleanId, Number(sess.amount_total || 0), piId, mode);
+            if (updated) {
+              if (mode === 'postgres') {
+                const refreshed = await getPool()!.query('SELECT * FROM orders WHERE id = $1', [cleanId]);
+                if (refreshed.rows[0]) activeRow = refreshed.rows[0];
+              } else {
+                const refreshedMem = getMemoryState().orders.find((o) => o.id === cleanId);
+                if (refreshedMem) activeRow = refreshedMem;
+              }
+            }
+          }
+        } catch {
+          // Ignore invalid/transient session retrieval error and wait for webhook
+        }
+      }
+    }
+
+    const formatted = mode === 'postgres' ? formatPgOrderRow(activeRow) : activeRow;
     return {
       success: true as const,
       order: {
@@ -991,32 +1073,7 @@ export async function handleStripeWebhook(rawBody: string, sigHeader: string | n
     if (orderId) {
       const mode = await ensureDbReady();
       const piId = obj.payment_intent ? String(obj.payment_intent) : null;
-      if (mode === 'postgres') {
-        const res = await getPool()!.query<{ id: string; total: number }>(
-          'SELECT id, total FROM orders WHERE id = $1',
-          [orderId]
-        );
-        const row = res.rows[0];
-        if (row && Math.round(Number(row.total) * 100) === amountTotal) {
-          await getPool()!.query(
-            `UPDATE orders
-             SET payment_status = 'PAID',
-                 payment_method_label = 'Carta Online (Stripe • Verificata)',
-                 stripe_payment_intent_id = $1,
-                 updated_at = NOW()
-             WHERE id = $2`,
-            [piId, orderId]
-          );
-        }
-      } else {
-        const o = getMemoryState().orders.find((x) => x.id === orderId);
-        if (o && Math.round(o.total * 100) === amountTotal) {
-          o.paymentStatus = 'PAID';
-          o.paymentMethodLabel = 'Carta Online (Stripe • Verificata)';
-          o.stripePaymentIntentId = piId;
-          o.updatedAt = new Date().toISOString();
-        }
-      }
+      await markStripeOrderPaid(orderId, amountTotal, piId, mode);
     }
   }
 
