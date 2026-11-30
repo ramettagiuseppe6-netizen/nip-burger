@@ -56,7 +56,7 @@
   </script>
 
   <!-- Local Compiled Tailwind CSS & React Vendor Scripts (Zero CDN dependency) -->
-  <link rel="stylesheet" href="/vendor/tailwind.css?v=e491e586">
+  <link rel="stylesheet" href="/vendor/tailwind.css?v=a20f4b2a">
   <script src="/vendor/react.production.min.js"></script>
   <script src="/vendor/react-dom.production.min.js"></script>
   <script src="/vendor/confetti.browser.js"></script>
@@ -2423,9 +2423,9 @@ const INITIAL_PRODUCTS = [
     }
 
     const ONLINE_PAYMENT_METHODS = [
-      { id: 'card', icon: '💳', labelIt: 'Carta di Credito / Debito', labelEn: 'Credit / Debit Card', badgeIt: 'Istantaneo ✓', badgeEn: 'Instant ✓', descIt: 'Visa, Mastercard, American Express e carte prepagate.', descEn: 'Visa, Mastercard, Amex and debit cards.' },
-      { id: 'apple_pay', icon: '📱', labelIt: 'Apple Pay / Google Pay', labelEn: 'Apple Pay / Google Pay', badgeIt: 'Tap & Pay ✓', badgeEn: 'Tap & Pay ✓', descIt: 'Paga in un tocco con Apple Pay o Google Pay.', descEn: 'Fast one-tap payment via Apple Pay or Google Pay.' },
-      { id: 'paypal', icon: '🅿️', labelIt: 'PayPal', labelEn: 'PayPal', badgeIt: 'Express ✓', badgeEn: 'Express ✓', descIt: 'Paga rapidamente con il tuo account PayPal.', descEn: 'Pay quickly with your PayPal account.' },
+      { id: 'card', icon: '💳', iconImg: '/images/logos/credit-card.png', labelIt: 'Carta di Credito / Debito', labelEn: 'Credit / Debit Card', badgeIt: 'Istantaneo ✓', badgeEn: 'Instant ✓', descIt: 'Visa, Mastercard, American Express e carte prepagate.', descEn: 'Visa, Mastercard, Amex and debit cards.' },
+      { id: 'apple_pay', icon: '📱', iconImg: '/images/logos/apple-google-pay.png', labelIt: 'Apple Pay / Google Pay', labelEn: 'Apple Pay / Google Pay', badgeIt: 'Tap & Pay ✓', badgeEn: 'Tap & Pay ✓', descIt: 'Paga in un tocco con Apple Pay o Google Pay.', descEn: 'Fast one-tap payment via Apple Pay or Google Pay.' },
+      { id: 'paypal', icon: '🅿️', iconImg: '/images/logos/paypal.png', labelIt: 'PayPal', labelEn: 'PayPal', badgeIt: 'Express ✓', badgeEn: 'Express ✓', descIt: 'Paga rapidamente con il tuo account PayPal.', descEn: 'Pay quickly with your PayPal account.' },
     ];
     const isOnlinePaymentMethod = (m) => ['card', 'apple_pay', 'paypal', 'stripe'].includes(m);
 
@@ -9901,13 +9901,20 @@ function ManagementDashboardView({
                     {/* INTESTAZIONE SEZIONE CON LOGO ICONICO "VI" E STILE TRAMONTO VICE CITY */}
                     <div className="text-center max-w-3xl mx-auto mb-16 flex flex-col items-center">
                       
-                      {/* Logo Iconico "VI" con ampio spazio interno per evitare tagli su font italic + gradiente */}
+                      {/* Logo Iconico "VI" + "Grand Theft Auto" ufficiale */}
                       <div className="flex flex-col items-center justify-center mb-6">
-                        <div className="relative inline-flex items-center justify-center select-none px-4 sm:px-8 py-2">
+                        <div className="relative inline-flex items-center justify-center select-none w-44 h-44 sm:w-56 sm:h-56">
                           <div className="absolute inset-2 bg-gradient-to-br from-[#e36468]/35 to-[#fce29a]/25 blur-3xl rounded-full pointer-events-none"></div>
-                          <span className="relative font-display font-black text-8xl sm:text-9xl tracking-normal bg-gradient-to-br from-[#9d4f98] via-[#f07460] to-[#fce29a] bg-clip-text text-transparent italic inline-block leading-[1.25] px-8 sm:px-10 py-4">
-                            VI
-                          </span>
+                          <img
+                            src="/images/logos/gta-vi.png"
+                            alt="GTA VI"
+                            className="relative w-full h-full object-contain drop-shadow-[0_12px_28px_rgba(227,100,104,0.45)]"
+                          />
+                          <img
+                            src="/images/logos/gta-text.png"
+                            alt="Grand Theft Auto"
+                            className="absolute inset-0 w-full h-full object-contain drop-shadow-[0_4px_14px_rgba(0,0,0,0.85)] pointer-events-none"
+                          />
                         </div>
                         {/* Palm badge posizionato sotto, pulito e ben distanziato */}
                         <div className="mt-2 inline-flex items-center gap-2 bg-[#20102b]/95 backdrop-blur-md px-5 py-2 rounded-full border border-[#f07460]/50 text-[11px] sm:text-xs font-black tracking-[0.25em] text-[#fce29a] uppercase shadow-lg shadow-[#f07460]/25">
@@ -11548,8 +11555,16 @@ function ManagementDashboardView({
                               />
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center justify-between gap-2">
-                                  <span className="font-bold text-xs text-white flex items-center gap-1.5">
-                                    <span>{pm.icon}</span>
+                                  <span className="font-bold text-xs text-white flex items-center gap-2">
+                                    {pm.iconImg ? (
+                                      <img
+                                        src={pm.iconImg}
+                                        alt={t(pm.labelIt, pm.labelEn)}
+                                        className="h-6 w-auto max-w-[74px] object-contain rounded-md bg-white px-1.5 py-0.5 shrink-0 shadow-sm"
+                                      />
+                                    ) : (
+                                      <span>{pm.icon}</span>
+                                    )}
                                     <span>{t(pm.labelIt, pm.labelEn)}</span>
                                   </span>
                                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border text-emerald-400 bg-emerald-950/60 border-emerald-500/30 shrink-0">
@@ -12637,6 +12652,6 @@ function ManagementDashboardView({
     root.render(<App />);
   </script>
 
-  <script src="/app.compiled.js?v=c11fbd4d" defer></script>
+  <script src="/app.compiled.js?v=081f8c79" defer></script>
 </body>
 </html>

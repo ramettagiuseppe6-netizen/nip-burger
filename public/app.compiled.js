@@ -2176,9 +2176,9 @@ function getStoreScheduleStatus(storeId, now = new Date(), orderType = null) {
     };
 }
 const ONLINE_PAYMENT_METHODS = [
-    { id: 'card', icon: '💳', labelIt: 'Carta di Credito / Debito', labelEn: 'Credit / Debit Card', badgeIt: 'Istantaneo ✓', badgeEn: 'Instant ✓', descIt: 'Visa, Mastercard, American Express e carte prepagate.', descEn: 'Visa, Mastercard, Amex and debit cards.' },
-    { id: 'apple_pay', icon: '📱', labelIt: 'Apple Pay / Google Pay', labelEn: 'Apple Pay / Google Pay', badgeIt: 'Tap & Pay ✓', badgeEn: 'Tap & Pay ✓', descIt: 'Paga in un tocco con Apple Pay o Google Pay.', descEn: 'Fast one-tap payment via Apple Pay or Google Pay.' },
-    { id: 'paypal', icon: '🅿️', labelIt: 'PayPal', labelEn: 'PayPal', badgeIt: 'Express ✓', badgeEn: 'Express ✓', descIt: 'Paga rapidamente con il tuo account PayPal.', descEn: 'Pay quickly with your PayPal account.' },
+    { id: 'card', icon: '💳', iconImg: '/images/logos/credit-card.png', labelIt: 'Carta di Credito / Debito', labelEn: 'Credit / Debit Card', badgeIt: 'Istantaneo ✓', badgeEn: 'Instant ✓', descIt: 'Visa, Mastercard, American Express e carte prepagate.', descEn: 'Visa, Mastercard, Amex and debit cards.' },
+    { id: 'apple_pay', icon: '📱', iconImg: '/images/logos/apple-google-pay.png', labelIt: 'Apple Pay / Google Pay', labelEn: 'Apple Pay / Google Pay', badgeIt: 'Tap & Pay ✓', badgeEn: 'Tap & Pay ✓', descIt: 'Paga in un tocco con Apple Pay o Google Pay.', descEn: 'Fast one-tap payment via Apple Pay or Google Pay.' },
+    { id: 'paypal', icon: '🅿️', iconImg: '/images/logos/paypal.png', labelIt: 'PayPal', labelEn: 'PayPal', badgeIt: 'Express ✓', badgeEn: 'Express ✓', descIt: 'Paga rapidamente con il tuo account PayPal.', descEn: 'Pay quickly with your PayPal account.' },
 ];
 const isOnlinePaymentMethod = (m) => ['card', 'apple_pay', 'paypal', 'stripe'].includes(m);
 function validateClientPhoneNumber(rawPhone) {
@@ -7111,9 +7111,10 @@ function App() {
                     React.createElement("div", { className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10" },
                         React.createElement("div", { className: "text-center max-w-3xl mx-auto mb-16 flex flex-col items-center" },
                             React.createElement("div", { className: "flex flex-col items-center justify-center mb-6" },
-                                React.createElement("div", { className: "relative inline-flex items-center justify-center select-none px-4 sm:px-8 py-2" },
+                                React.createElement("div", { className: "relative inline-flex items-center justify-center select-none w-44 h-44 sm:w-56 sm:h-56" },
                                     React.createElement("div", { className: "absolute inset-2 bg-gradient-to-br from-[#e36468]/35 to-[#fce29a]/25 blur-3xl rounded-full pointer-events-none" }),
-                                    React.createElement("span", { className: "relative font-display font-black text-8xl sm:text-9xl tracking-normal bg-gradient-to-br from-[#9d4f98] via-[#f07460] to-[#fce29a] bg-clip-text text-transparent italic inline-block leading-[1.25] px-8 sm:px-10 py-4" }, "VI")),
+                                    React.createElement("img", { src: "/images/logos/gta-vi.png", alt: "GTA VI", className: "relative w-full h-full object-contain drop-shadow-[0_12px_28px_rgba(227,100,104,0.45)]" }),
+                                    React.createElement("img", { src: "/images/logos/gta-text.png", alt: "Grand Theft Auto", className: "absolute inset-0 w-full h-full object-contain drop-shadow-[0_4px_14px_rgba(0,0,0,0.85)] pointer-events-none" })),
                                 React.createElement("div", { className: "mt-2 inline-flex items-center gap-2 bg-[#20102b]/95 backdrop-blur-md px-5 py-2 rounded-full border border-[#f07460]/50 text-[11px] sm:text-xs font-black tracking-[0.25em] text-[#fce29a] uppercase shadow-lg shadow-[#f07460]/25" },
                                     React.createElement("span", null, "\uD83C\uDF34"),
                                     React.createElement("span", null, "VICE CITY SPECIAL DROP"),
@@ -7764,8 +7765,8 @@ function App() {
                                         React.createElement("input", { type: "radio", name: "checkoutPayment", checked: isSel, onChange: () => setPaymentMethod(pm.id), className: "mt-1 text-[#ffee00] focus:ring-0 cursor-pointer" }),
                                         React.createElement("div", { className: "flex-1 min-w-0" },
                                             React.createElement("div", { className: "flex items-center justify-between gap-2" },
-                                                React.createElement("span", { className: "font-bold text-xs text-white flex items-center gap-1.5" },
-                                                    React.createElement("span", null, pm.icon),
+                                                React.createElement("span", { className: "font-bold text-xs text-white flex items-center gap-2" },
+                                                    pm.iconImg ? (React.createElement("img", { src: pm.iconImg, alt: t(pm.labelIt, pm.labelEn), className: "h-6 w-auto max-w-[74px] object-contain rounded-md bg-white px-1.5 py-0.5 shrink-0 shadow-sm" })) : (React.createElement("span", null, pm.icon)),
                                                     React.createElement("span", null, t(pm.labelIt, pm.labelEn))),
                                                 React.createElement("span", { className: "text-[10px] font-bold px-2 py-0.5 rounded-full border text-emerald-400 bg-emerald-950/60 border-emerald-500/30 shrink-0" }, siteConfig?.onlinePaymentsEnabled ? t('Stripe Checkout ✓', 'Stripe Checkout ✓') : t(pm.badgeIt, pm.badgeEn))),
                                             React.createElement("p", { className: "text-[11px] text-zinc-400 mt-0.5" }, t(pm.descIt, pm.descEn)))));
