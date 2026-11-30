@@ -5266,7 +5266,41 @@ function App() {
     const [deliveryCap, setDeliveryCap] = useState('');
     const [deliveryExtra, setDeliveryExtra] = useState('');
     const [isStreetDropdownOpen, setIsStreetDropdownOpen] = useState(false);
+    const [remoteStreetSuggestions, setRemoteStreetSuggestions] = useState([]);
+    const [isSearchingStreets, setIsSearchingStreets] = useState(false);
     const [deliveryAddress, setDeliveryAddress] = useState('');
+    useEffect(() => {
+        if (!isCheckoutOpen || orderType !== 'domicilio')
+            return;
+        const q = (deliveryStreet || '').trim();
+        if (q.length < 3) {
+            setRemoteStreetSuggestions([]);
+            setIsSearchingStreets(false);
+            return;
+        }
+        const controller = new AbortController();
+        setIsSearchingStreets(true);
+        const timer = setTimeout(() => {
+            fetch(`/api/streets?store_id=${encodeURIComponent(selectedStoreId)}&q=${encodeURIComponent(q)}`, {
+                signal: controller.signal
+            })
+                .then(r => (r.ok ? r.json() : null))
+                .then(data => {
+                if (data?.success && Array.isArray(data.suggestions)) {
+                    setRemoteStreetSuggestions(data.suggestions);
+                }
+                else {
+                    setRemoteStreetSuggestions([]);
+                }
+            })
+                .catch(() => { })
+                .finally(() => setIsSearchingStreets(false));
+        }, 280);
+        return () => {
+            clearTimeout(timer);
+            controller.abort();
+        };
+    }, [deliveryStreet, selectedStoreId, isCheckoutOpen, orderType]);
     const [customerName, setCustomerName] = useState('');
     const [customerPhone, setCustomerPhone] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('combo');
@@ -7577,33 +7611,51 @@ function App() {
                             React.createElement("div", { className: "relative" },
                                 React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1 flex items-center justify-between" },
                                     React.createElement("span", null, "Via / Piazza / Corso *"),
-                                    React.createElement("span", { className: "text-[10px] text-amber-400 font-normal" }, "completamento rapido")),
+                                    React.createElement("span", { className: "text-[10px] text-amber-400 font-normal" }, isSearchingStreets ? 'ricerca vie...' : 'autocompletamento stradario')),
                                 React.createElement("input", { type: "text", required: true, maxLength: 80, value: deliveryStreet, onChange: (e) => {
                                         setDeliveryStreet(e.target.value);
                                         setIsStreetDropdownOpen(true);
-                                    }, onFocus: () => setIsStreetDropdownOpen(true), placeholder: "es. Via Vittorio Emanuele...", className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-xs text-white placeholder-zinc-500 focus:border-[#ffee00] outline-none" }),
-                                isStreetDropdownOpen && (React.createElement("div", { className: "absolute left-0 right-0 top-full mt-1 bg-[#141722] border border-zinc-700 rounded-2xl shadow-2xl z-40 max-h-44 overflow-y-auto custom-scrollbar p-1 ring-1 ring-black/50" },
-                                    React.createElement("div", { className: "px-2.5 py-1 text-[10px] font-bold text-zinc-400 uppercase tracking-wider border-b border-zinc-800 flex justify-between items-center" },
-                                        React.createElement("span", null,
-                                            "Vie suggerite (",
-                                            STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name,
-                                            ")"),
-                                        React.createElement("button", { type: "button", onClick: () => setIsStreetDropdownOpen(false), className: "text-zinc-400 hover:text-white" }, "\u2715")),
-                                    (CITY_STREETS[selectedStoreId]?.streets || [
+                                    }, onFocus: () => setIsStreetDropdownOpen(true), onBlur: () => setTimeout(() => setIsStreetDropdownOpen(false), 160), onKeyDown: (e) => {
+                                        if (e.key === 'Escape')
+                                            setIsStreetDropdownOpen(false);
+                                    }, placeholder: "es. Via Etnea, Corso Italia...", className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-xs text-white placeholder-zinc-500 focus:border-[#ffee00] outline-none" }),
+                                isStreetDropdownOpen && (() => {
+                                    const defaultCap = CITY_STREETS[selectedStoreId]?.defaultCap || '95124';
+                                    const qLower = (deliveryStreet || '').trim().toLowerCase();
+                                    const localMatches = (CITY_STREETS[selectedStoreId]?.streets || [
                                         'Via Roma', 'Corso Italia', 'Via Garibaldi', 'Via Dante', 'Via Cavour'
                                     ])
-                                        .filter(s => s.toLowerCase().includes((deliveryStreet || '').toLowerCase()))
-                                        .map(st => (React.createElement("button", { key: st, type: "button", onClick: () => {
-                                            setDeliveryStreet(st);
-                                            if (!deliveryCap) {
-                                                setDeliveryCap(CITY_STREETS[selectedStoreId]?.defaultCap || '95124');
-                                            }
-                                            setIsStreetDropdownOpen(false);
-                                        }, className: "w-full text-left px-3 py-2 text-xs text-zinc-200 hover:text-white hover:bg-[#1E2332] rounded-xl transition-colors flex items-center justify-between group" },
-                                        React.createElement("span", { className: "font-medium group-hover:text-[#ffee00]" }, st),
-                                        React.createElement("span", { className: "text-[10px] text-zinc-500 font-mono" },
-                                            "CAP ",
-                                            CITY_STREETS[selectedStoreId]?.defaultCap || '95124'))))))),
+                                        .filter(s => !qLower || s.toLowerCase().includes(qLower))
+                                        .map(s => ({ street: s, cap: defaultCap, city: STORE_LOCATIONS.find(x => x.id === selectedStoreId)?.name || '' }));
+                                    const seen = new Set();
+                                    const combined = [];
+                                    [...remoteStreetSuggestions, ...localMatches].forEach(item => {
+                                        const k = item.street.toLowerCase();
+                                        if (!seen.has(k)) {
+                                            seen.add(k);
+                                            combined.push(item);
+                                        }
+                                    });
+                                    return (React.createElement("div", { className: "absolute left-0 right-0 top-full mt-1 bg-[#141722] border border-zinc-700 rounded-2xl shadow-2xl z-40 max-h-48 overflow-y-auto custom-scrollbar p-1 ring-1 ring-black/50" },
+                                        React.createElement("div", { className: "px-2.5 py-1 text-[10px] font-bold text-zinc-400 uppercase tracking-wider border-b border-zinc-800 flex justify-between items-center" },
+                                            React.createElement("span", null, isSearchingStreets
+                                                ? `Ricerca in ${STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name}...`
+                                                : `Vie suggerite (${STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name})`),
+                                            React.createElement("button", { type: "button", onMouseDown: (e) => { e.preventDefault(); setIsStreetDropdownOpen(false); }, className: "text-zinc-400 hover:text-white px-1" }, "\u2715")),
+                                        combined.length > 0 ? (combined.slice(0, 10).map((item, idx) => (React.createElement("button", { key: `${item.street}-${item.cap}-${idx}`, type: "button", onMouseDown: (e) => {
+                                                e.preventDefault();
+                                                setDeliveryStreet(item.street);
+                                                if (item.cap)
+                                                    setDeliveryCap(item.cap);
+                                                setIsStreetDropdownOpen(false);
+                                            }, className: "w-full text-left px-3 py-2 text-xs text-zinc-200 hover:text-white hover:bg-[#1E2332] rounded-xl transition-colors flex items-center justify-between group" },
+                                            React.createElement("span", { className: "font-medium group-hover:text-[#ffee00] truncate pr-2" }, item.street),
+                                            React.createElement("span", { className: "text-[10px] text-zinc-500 font-mono shrink-0" },
+                                                "CAP ",
+                                                item.cap))))) : (React.createElement("div", { className: "px-3 py-2.5 text-[11px] text-zinc-400" }, isSearchingStreets
+                                            ? 'Ricerca sullo stradario in corso...'
+                                            : 'Nessun suggerimento esatto: puoi continuare a scrivere la via e inserire Civico e CAP qui sotto.'))));
+                                })()),
                             React.createElement("div", { className: "grid grid-cols-2 gap-2.5" },
                                 React.createElement("div", null,
                                     React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1 flex items-center justify-between" },
