@@ -19,10 +19,10 @@
       });
     }
   </script>
-  <!-- Google Fonts -->
+  <!-- Google Fonts: Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
   <!-- Global Error Logger Overlay -->
   <script>
     window.__errors = [];
@@ -56,7 +56,7 @@
   </script>
 
   <!-- Local Compiled Tailwind CSS & React Vendor Scripts (Zero CDN dependency) -->
-  <link rel="stylesheet" href="/vendor/tailwind.css?v=20004923">
+  <link rel="stylesheet" href="/vendor/tailwind.css?v=8bf86ef9">
   <script src="/vendor/react.production.min.js"></script>
   <script src="/vendor/react-dom.production.min.js"></script>
   <script src="/vendor/confetti.browser.js"></script>
@@ -65,6 +65,30 @@
       background-color: #0C0E12;
       color: #F3F4F6;
       font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    /* Apple Liquid Glass aesthetic (attivo su smartphone < 768px) */
+    @media (max-width: 767px) {
+      .mobile-liquid-glass {
+        background: linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(18, 21, 30, 0.62) 100%) !important;
+        backdrop-filter: blur(28px) saturate(190%) !important;
+        -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.22) !important;
+        box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.30), inset 0 -1px 0 0 rgba(255, 255, 255, 0.06), 0 18px 42px rgba(0, 0, 0, 0.50) !important;
+      }
+      .mobile-liquid-glass-light {
+        background: linear-gradient(145deg, rgba(255, 255, 255, 0.82) 0%, rgba(248, 246, 238, 0.66) 100%) !important;
+        backdrop-filter: blur(28px) saturate(190%) !important;
+        -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.72) !important;
+        box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.92), 0 12px 32px rgba(0, 0, 0, 0.14) !important;
+      }
+      .mobile-liquid-pill {
+        background: linear-gradient(145deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 100%) !important;
+        backdrop-filter: blur(18px) saturate(175%) !important;
+        -webkit-backdrop-filter: blur(18px) saturate(175%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.20) !important;
+        box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.24) !important;
+      }
     }
     .custom-scrollbar::-webkit-scrollbar {
       height: 6px;
@@ -8912,10 +8936,10 @@ function ManagementDashboardView({
           {/* 2. HEADER CON EFFETTO TRASPARENTE -> VETRO BIANCO         */}
           {/* ========================================================= */}
           <header 
-            className={`fixed top-1.5 left-0 right-0 z-40 transition-all duration-300 ${
+            className={`fixed top-1.5 left-0 right-0 z-40 transition-all duration-300 max-md:mx-2.5 max-md:mt-1 max-md:rounded-3xl ${
               isScrolled 
-                ? 'glass-scrolled py-3' 
-                : 'bg-transparent py-5'
+                ? 'glass-scrolled py-3 max-md:mobile-liquid-glass-light max-md:py-2.5' 
+                : 'bg-transparent py-5 max-md:mobile-liquid-glass max-md:py-2.5'
             }`}
           >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
@@ -9260,7 +9284,7 @@ function ManagementDashboardView({
 
             {/* Menu Dropdown Mobile */}
             {mobileMenuOpen && (
-              <div className="md:hidden mt-2 mx-3 pb-4 bg-[#111318]/98 backdrop-blur-xl border border-zinc-700/50 text-zinc-100 shadow-2xl rounded-2xl overflow-hidden">
+              <div className="md:hidden mt-2.5 mx-1 pb-4 mobile-liquid-glass text-zinc-100 shadow-2xl rounded-3xl overflow-hidden">
 
                 {/* CTA: ORDINA ORA — in evidenza gialla come prima voce */}
                 <div className="p-3 border-b border-zinc-700/40">
@@ -10731,7 +10755,7 @@ function ManagementDashboardView({
                 className="fixed inset-0 bg-black/80 backdrop-blur-md animate-backdrop-fade"
                 onClick={() => setIsTrackerOpen(false)}
               />
-              <div className="relative bg-[#151822] border border-zinc-700/80 rounded-3xl max-w-xl w-full max-h-[88vh] overflow-y-auto custom-scrollbar p-6 sm:p-8 shadow-2xl shadow-black z-10 animate-slide-up-modal">
+              <div className="relative bg-[#151822] mobile-liquid-glass border border-zinc-700/80 rounded-3xl max-w-xl w-full max-h-[88vh] overflow-y-auto custom-scrollbar p-6 sm:p-8 shadow-2xl shadow-black z-10 animate-slide-up-modal">
                 <button
                   type="button"
                   onClick={() => setIsTrackerOpen(false)}
@@ -10964,7 +10988,7 @@ function ManagementDashboardView({
               role="region"
               aria-label="Tracking Ordine Attivo"
               onClick={() => setIsTrackerOpen(true)}
-              className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-40 bg-[#141721] border-2 border-[#ffee00] rounded-2xl p-3.5 shadow-2xl shadow-black/90 flex items-center justify-between cursor-pointer hover:bg-[#1A1E2B] transition-all transform hover:scale-[1.02] active:scale-95 group"
+              className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-40 bg-[#141721] mobile-liquid-glass border-2 border-[#ffee00] rounded-3xl sm:rounded-2xl p-3.5 shadow-2xl shadow-black/90 flex items-center justify-between cursor-pointer hover:bg-[#1A1E2B] transition-all transform hover:scale-[1.02] active:scale-95 group"
             >
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-[#ffee00] text-black font-black flex items-center justify-center text-lg animate-pulse shrink-0">
@@ -11006,7 +11030,7 @@ function ManagementDashboardView({
             <aside 
               role="region"
               aria-label="Informativa Cookie e Privacy"
-              className="fixed bottom-0 left-0 right-0 z-50 bg-[#11131B]/95 backdrop-blur-md border-t border-zinc-800 p-4 sm:p-5 shadow-2xl"
+              className="fixed bottom-0 left-0 right-0 z-50 bg-[#11131B]/95 backdrop-blur-md border-t border-zinc-800 p-4 sm:p-5 shadow-2xl max-md:bottom-3 max-md:left-3 max-md:right-3 max-md:rounded-3xl max-md:mobile-liquid-glass"
             >
               <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="flex items-start gap-3 text-xs text-zinc-300">
@@ -11043,7 +11067,7 @@ function ManagementDashboardView({
           {isCheckoutOpen && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
               <div className="fixed inset-0 bg-black/80 backdrop-blur-md" onClick={() => setIsCheckoutOpen(false)}></div>
-              <div className="relative bg-[#141720] border border-zinc-700 rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto custom-scrollbar p-5 sm:p-6 z-10 shadow-2xl">
+              <div className="relative bg-[#141720] mobile-liquid-glass border border-zinc-700 rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto custom-scrollbar p-5 sm:p-6 z-10 shadow-2xl">
                 {paymentStep === 'input' && (
                   <form onSubmit={handleStartPayment} className="space-y-4">
                     <div className="flex items-center justify-between gap-2">
@@ -11778,7 +11802,7 @@ function ManagementDashboardView({
                 className="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity" 
                 onClick={() => setMapsModalLocation(null)}
               ></div>
-              <div className="relative bg-[#151822] border border-zinc-700 rounded-3xl max-w-sm sm:max-w-md w-full p-6 sm:p-7 shadow-2xl z-10 text-center animate-in fade-in zoom-in-95 duration-200">
+              <div className="relative bg-[#151822] mobile-liquid-glass border border-zinc-700 rounded-3xl max-w-sm sm:max-w-md w-full p-6 sm:p-7 shadow-2xl z-10 text-center animate-in fade-in zoom-in-95 duration-200">
                 <button 
                   onClick={() => setMapsModalLocation(null)} 
                   className="absolute top-4 right-4 text-zinc-400 hover:text-white bg-zinc-800/80 hover:bg-zinc-800 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-colors"
@@ -12168,42 +12192,42 @@ function ManagementDashboardView({
       };
 
       return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
-          <div className="fixed inset-0 bg-black/85 backdrop-blur-md" onClick={onClose}></div>
-          <div className="relative bg-[#151822] border border-zinc-700/90 rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl z-10 flex flex-col max-h-[92vh] animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2.5 sm:p-4 md:p-6">
+          <div className="fixed inset-0 bg-black/80 backdrop-blur-md" onClick={onClose}></div>
+          <div className="relative bg-[#151822] mobile-liquid-glass border border-zinc-700/90 rounded-3xl max-w-lg md:max-w-2xl lg:max-w-3xl w-full overflow-hidden shadow-2xl z-10 flex flex-col max-h-[92vh] animate-in fade-in zoom-in-95 duration-200">
             {/* Header Immagine */}
-            <div className="relative h-36 sm:h-40 bg-zinc-900 shrink-0">
+            <div className="relative h-40 md:h-52 lg:h-56 bg-zinc-900 shrink-0">
               <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#151822] via-black/45 to-black/20"></div>
-              <button onClick={onClose} className="absolute top-3 right-3 bg-black/75 hover:bg-black text-white w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-transform hover:scale-105">✕</button>
-              <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2">
+              <button onClick={onClose} className="absolute top-3.5 right-3.5 bg-black/75 hover:bg-black text-white w-9 h-9 md:w-10 md:h-10 rounded-full flex items-center justify-center cursor-pointer transition-transform hover:scale-105">✕</button>
+              <div className="absolute bottom-3.5 left-4 right-4 md:left-6 md:right-6 flex items-end justify-between gap-3">
                 <div className="min-w-0">
-                  <span className="text-[10px] font-bold text-[#ffee00] uppercase tracking-wider block mb-0.5">
+                  <span className="text-[10px] md:text-xs font-bold text-[#ffee00] uppercase tracking-wider block mb-0.5">
                     📍 {t(`Bottega di ${store?.name || 'Sede Nip'}`, `${store?.name || 'Nip'} Kitchen`)}
                   </span>
-                  <h3 className="font-display font-black text-xl sm:text-2xl text-white leading-tight truncate">{product.name}</h3>
-                  <p className="text-[11px] text-amber-300 font-medium line-clamp-1">{product.tagline}</p>
+                  <h3 className="font-display font-black text-xl sm:text-2xl md:text-3xl text-white leading-tight truncate">{product.name}</h3>
+                  <p className="text-[11px] md:text-xs text-amber-300 font-medium line-clamp-1">{product.tagline}</p>
                 </div>
-                <div className="bg-black/80 border border-[#ffee00]/40 px-2.5 py-1 rounded-xl shrink-0 text-right">
-                  <span className="text-[9px] text-zinc-400 block leading-none">{t('Totale ora', 'Current total')}</span>
-                  <span className="font-mono font-black text-sm text-[#ffee00]">€{unitPrice.toFixed(2)}</span>
+                <div className="bg-black/80 border border-[#ffee00]/40 px-3 py-1.5 md:px-3.5 md:py-2 rounded-2xl shrink-0 text-right">
+                  <span className="text-[9px] md:text-[10px] text-zinc-400 block leading-none">{t('Totale ora', 'Current total')}</span>
+                  <span className="font-mono font-black text-sm md:text-lg text-[#ffee00]">€{unitPrice.toFixed(2)}</span>
                 </div>
               </div>
             </div>
 
             {/* Corpo Singolo Step */}
-            <div className="p-5 overflow-y-auto space-y-4 custom-scrollbar flex-1 text-xs">
+            <div className="p-5 md:p-7 overflow-y-auto space-y-4 md:space-y-5 custom-scrollbar flex-1 text-xs md:text-sm">
               <div className="space-y-0.5">
                 {wizardSteps.length > 1 && (
-                  <span className="text-[10px] font-display font-black text-[#ffee00] uppercase tracking-wider block">
+                  <span className="text-[10px] md:text-xs font-display font-black text-[#ffee00] uppercase tracking-wider block">
                     {t(`Passaggio ${safeStepIdx + 1} di ${wizardSteps.length}`, `Step ${safeStepIdx + 1} of ${wizardSteps.length}`)}
                   </span>
                 )}
-                <h4 className="font-display font-black text-lg text-white flex items-center gap-2">
+                <h4 className="font-display font-black text-lg md:text-2xl text-white flex items-center gap-2">
                   <span>{currentStep.icon}</span>
                   <span>{currentStep.title}</span>
                 </h4>
-                <p className="text-[11px] text-zinc-400">{currentStep.subtitle}</p>
+                <p className="text-[11px] md:text-xs text-zinc-400">{currentStep.subtitle}</p>
               </div>
 
               {/* STEP: PATATINE */}
@@ -12647,6 +12671,6 @@ function ManagementDashboardView({
     root.render(<App />);
   </script>
 
-  <script src="/app.compiled.js?v=e9cf9448" defer></script>
+  <script src="/app.compiled.js?v=abe0eff0" defer></script>
 </body>
 </html>
