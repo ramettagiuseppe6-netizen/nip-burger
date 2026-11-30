@@ -12,7 +12,7 @@ const INITIAL_CATEGORIES = [
 const MASCOT_BY_CATEGORY = {
     combo: '/images/mascot/mascot-combo.png',
     burgers: '/images/mascot/mascot-burger.png',
-    novita: '/images/mascot/mascot-grill.png',
+    novita: '/images/mascot/mascot-checkout.png',
     sides: '/images/mascot/mascot-fries.png',
     drinks: '/images/mascot/mascot-drink.png',
     sauces: '/images/mascot/mascot-sauces.png',
