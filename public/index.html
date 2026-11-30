@@ -56,7 +56,7 @@
   </script>
 
   <!-- Local Compiled Tailwind CSS & React Vendor Scripts (Zero CDN dependency) -->
-  <link rel="stylesheet" href="/vendor/tailwind.css?v=71ab6893">
+  <link rel="stylesheet" href="/vendor/tailwind.css?v=bfd56b45">
   <script src="/vendor/react.production.min.js"></script>
   <script src="/vendor/react-dom.production.min.js"></script>
   <script src="/vendor/confetti.browser.js"></script>
@@ -193,6 +193,25 @@
       { id: 'desserts', name: 'Dolci' },
       { id: 'all', name: 'Tutto il Menù' },
     ];
+
+    const MASCOT_BY_CATEGORY = {
+      combo: '/images/mascot/mascot-combo.png',
+      burgers: '/images/mascot/mascot-burger.png',
+      novita: '/images/mascot/mascot-grill.png',
+      sides: '/images/mascot/mascot-fries.png',
+      drinks: '/images/mascot/mascot-drink.png',
+      sauces: '/images/mascot/mascot-sauces.png',
+      desserts: '/images/mascot/mascot-desserts.png',
+      all: '/images/mascot/mascot-combo.png',
+    };
+
+    const getOrderMascot = (status) => {
+      if (status === 'annullato') return '/images/mascot/mascot-empty.png';
+      if (status === 'ricevuto') return '/images/mascot/mascot-receipt.png';
+      if (status === 'in_preparazione') return '/images/mascot/mascot-grill.png';
+      if (status === 'pronto' || status === 'completato') return '/images/mascot/mascot-serve.png';
+      return '/images/mascot/mascot-receipt.png';
+    };
 
     const MENU_FRIES_OPTIONS = [
   { label: 'Classiche', priceDelta: 0, default: true, image: '/uploads/customizer/patatine-classiche.jpg' },
@@ -3493,11 +3512,18 @@ const INITIAL_PRODUCTS = [
             {/* Intestazione */}
             <div className="mb-5 text-center sm:text-left">
               <div className="flex items-center justify-between gap-3 mb-3">
-                <img 
-                  src="/logo.png" 
-                  alt="Nip Burger - Smash In Town" 
-                  className="h-12 w-auto object-contain drop-shadow" 
-                />
+                <div className="flex items-center gap-3">
+                  <img 
+                    src="/logo.png" 
+                    alt="Nip Burger - Smash In Town" 
+                    className="h-12 w-auto object-contain drop-shadow" 
+                  />
+                  <img
+                    src="/images/mascot/mascot-phone.png"
+                    alt="Ordina online"
+                    className="h-12 sm:h-14 w-auto object-contain drop-shadow"
+                  />
+                </div>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase bg-[#ffee00] text-black shadow-sm">
                   <span>📍</span> {t('SELEZIONA LOCATION', 'SELECT LOCATION')}
                 </span>
@@ -9161,8 +9187,12 @@ function ManagementDashboardView({
                       {/* Lista articoli con IMMAGINE DI CIÒ CHE SI È PRESO */}
                       <div className="p-3.5 overflow-y-auto space-y-2.5 custom-scrollbar max-h-72 flex-1 bg-white/60">
                         {cart.length === 0 ? (
-                          <div className="text-center py-8 text-zinc-500 text-xs">
-                            <span className="text-3xl block mb-2 opacity-60">🍔</span>
+                          <div className="text-center py-6 text-zinc-500 text-xs">
+                            <img
+                              src="/images/mascot/mascot-empty.png"
+                              alt={t('Carrello vuoto', 'Empty cart')}
+                              className="w-24 h-28 mx-auto mb-2 object-contain drop-shadow-sm"
+                            />
                             {t('Il carrello è vuoto.', 'Your cart is empty.')}<br/>{t('Aggiungi qualche delizia dal menù!', 'Add something delicious from the menu!')}
                           </div>
                         ) : (
@@ -9806,21 +9836,29 @@ function ManagementDashboardView({
                     )}
                     
                     {/* PARTE SUPERIORE: INTESTAZIONE & SEARCH */}
-                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-                      <div>
-                        <div className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-600 bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/20 mb-2">
-                          <span>✦</span> {t('PRODOTTI ARTIGIANALI FRESCHI', 'FRESH ARTISAN INGREDIENTS')}
+                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 sm:mb-8">
+                      <div className="flex items-center justify-between sm:justify-start gap-4">
+                        <div>
+                          <div className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-600 bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/20 mb-2">
+                            <span>✦</span> {t('PRODOTTI ARTIGIANALI FRESCHI', 'FRESH ARTISAN INGREDIENTS')}
+                          </div>
+                          <h2 className="font-display font-black text-3xl sm:text-5xl text-zinc-950 tracking-tight">
+                            {t('Il Nostro Menù', 'Our Menu')}
+                          </h2>
+                          <p className="text-xs sm:text-sm text-zinc-600 mt-1 font-medium">
+                            {(() => {
+                              const activeCat = INITIAL_CATEGORIES.find(c => c.id === selectedCategory);
+                              if (!activeCat) return t('I nostri piatti', 'Our dishes');
+                              return activeCat.id === 'desserts' ? t('Dolci', 'Desserts & Shakes') : trLabel(activeCat.name);
+                            })()}
+                          </p>
                         </div>
-                        <h2 className="font-display font-black text-3xl sm:text-5xl text-zinc-950 tracking-tight">
-                          {t('Il Nostro Menù', 'Our Menu')}
-                        </h2>
-                        <p className="text-xs sm:text-sm text-zinc-600 mt-1">
-                          {(() => {
-                            const activeCat = INITIAL_CATEGORIES.find(c => c.id === selectedCategory);
-                            if (!activeCat) return t('I nostri piatti', 'Our dishes');
-                            return activeCat.id === 'desserts' ? t('Dolci', 'Desserts & Shakes') : trLabel(activeCat.name);
-                          })()}
-                        </p>
+                        <img
+                          key={selectedCategory}
+                          src={MASCOT_BY_CATEGORY[selectedCategory] || MASCOT_BY_CATEGORY.combo}
+                          alt="Mascot categoria"
+                          className="w-20 h-24 sm:w-28 sm:h-32 object-contain shrink-0 drop-shadow-md transition-transform duration-300 hover:scale-105"
+                        />
                       </div>
 
                       {/* Search Bar su sfondo chiaro */}
@@ -9839,19 +9877,24 @@ function ManagementDashboardView({
                     </div>
 
                     {/* SELEZIONE DELLA CATEGORIA (BEN VISIBILE E MAI TAGLIATA SU DESKTOP E MOBILE) */}
-                    <div className="bg-white/85 backdrop-blur-sm p-2.5 sm:p-3 rounded-3xl border border-zinc-200/90 shadow-sm mb-10">
+                    <div className="bg-white/85 backdrop-blur-sm p-2.5 sm:p-3 rounded-3xl border border-zinc-200/90 shadow-sm mb-8 sm:mb-10">
                       <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5">
                         {INITIAL_CATEGORIES.map(cat => (
                           <button
                             key={cat.id}
                             onClick={() => setSelectedCategory(cat.id)}
-                            className={`px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-2xl text-xs sm:text-sm font-bold leading-snug text-center transition-all cursor-pointer border-2 ${
+                            className={`px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-2xl text-[11px] sm:text-sm font-bold leading-snug text-center transition-all cursor-pointer border-2 flex items-center justify-center gap-1.5 sm:gap-2 ${
                               selectedCategory === cat.id
                                 ? 'bg-[#ffee00] text-zinc-950 font-black border-zinc-950 shadow-md'
                                 : 'bg-white text-zinc-800 hover:bg-amber-50 hover:text-zinc-950 border-zinc-200/90 hover:border-zinc-400 shadow-sm'
                             }`}
                           >
-                            <span className="block">{cat.id === 'desserts' ? t('Dolci', 'Desserts & Shakes') : trLabel(cat.name)}</span>
+                            <img
+                              src={MASCOT_BY_CATEGORY[cat.id] || MASCOT_BY_CATEGORY.combo}
+                              alt=""
+                              className="w-6 h-7 sm:w-7 sm:h-8 object-contain shrink-0 pointer-events-none"
+                            />
+                            <span className="text-left leading-tight">{cat.id === 'desserts' ? t('Dolci', 'Desserts & Shakes') : trLabel(cat.name)}</span>
                           </button>
                         ))}
                       </div>
@@ -10194,7 +10237,13 @@ function ManagementDashboardView({
 
                       {/* In basso a destra: immagine o video quadrato con i bordi smussati */}
                       <div className="flex justify-center lg:justify-end">
-                        <div className="w-full max-w-md aspect-square rounded-3xl overflow-hidden shadow-2xl border-4 border-[#f5f2e3] relative group">
+                        <div className="relative w-full max-w-md">
+                          <img
+                            src="/images/mascot/mascot-grill.png"
+                            alt="Nip Grill Chef"
+                            className="w-20 h-24 sm:w-28 sm:h-32 object-contain absolute -bottom-5 -left-3 sm:-bottom-6 sm:-left-6 z-20 pointer-events-none drop-shadow-xl"
+                          />
+                          <div className="w-full aspect-square rounded-3xl overflow-hidden shadow-2xl border-4 border-[#f5f2e3] relative group">
                           {isVideoMedia(siteConfig?.blackBox?.storyPhoto) ? (
                             <video
                               key={siteConfig.blackBox.storyPhoto}
@@ -10213,6 +10262,7 @@ function ManagementDashboardView({
                             />
                           )}
                           <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-50 pointer-events-none"></div>
+                          </div>
                         </div>
                       </div>
 
@@ -10541,6 +10591,11 @@ function ManagementDashboardView({
                       <div className="relative z-10 max-w-2xl mx-auto">
                         {!isContactFormOpen ? (
                           <>
+                            <img
+                              src="/images/mascot/mascot-phone.png"
+                              alt="Ordina online"
+                              className="w-20 h-24 sm:w-24 sm:h-28 mx-auto mb-3 object-contain drop-shadow-md"
+                            />
                             {/* Titolo al centro: "Fame? Take a NIP." */}
                             <h2 className="font-display font-black text-3xl sm:text-5xl lg:text-6xl text-zinc-950 tracking-tight leading-tight">
                               {t(siteConfig?.contacts?.title || "Fame? Take a NIP.", "Hungry? Take a NIP.")}
@@ -10864,9 +10919,11 @@ function ManagementDashboardView({
                 {/* Progress Stepper oppure Stato Annullato / Rimborsato */}
                 {activeOrder.status === 'annullato' || activeOrder.refundStatus === 'REFUNDED' || activeOrder.refundStatus === 'PARTIAL_REFUNDED' ? (
                   <div className="my-6 bg-red-950/40 border border-red-500/40 rounded-2xl p-4 space-y-2 text-center">
-                    <div className="text-2xl">
-                      {(activeOrder.refundStatus === 'REFUNDED' || activeOrder.refundStatus === 'PARTIAL_REFUNDED') ? '💸' : '✕'}
-                    </div>
+                    <img
+                      src={getOrderMascot(activeOrder.status)}
+                      alt={t('Ordine annullato', 'Order cancelled')}
+                      className="w-24 h-28 mx-auto object-contain drop-shadow-lg"
+                    />
                     <h4 className="font-display font-black text-base text-white">
                       {activeOrder.status === 'annullato'
                         ? t('Ordine Annullato', 'Order Cancelled')
@@ -10889,7 +10946,39 @@ function ManagementDashboardView({
                     )}
                   </div>
                 ) : (
-                  <div className="my-6">
+                  <div className="my-5">
+                    <div className="flex items-center justify-center gap-4 mb-5 bg-zinc-900/60 border border-zinc-800/80 rounded-2xl p-3 sm:p-4">
+                      <img
+                        src={getOrderMascot(activeOrder.status)}
+                        alt={activeOrder.status}
+                        className="w-20 h-24 sm:w-24 sm:h-28 object-contain shrink-0 drop-shadow-lg"
+                      />
+                      <div className="text-left">
+                        <span className="text-[10px] font-black uppercase tracking-widest text-[#ffee00] block">
+                          {t('AGGIORNAMENTO LIVE', 'LIVE STATUS')}
+                        </span>
+                        <p className="font-display font-black text-base sm:text-lg text-white leading-tight mt-0.5">
+                          {activeOrder.status === 'ricevuto'
+                            ? t('Comanda ricevuta!', 'Order received!')
+                            : activeOrder.status === 'in_preparazione'
+                              ? t('Smash sulla piastra!', 'On the grill!')
+                              : activeOrder.status === 'pronto'
+                                ? (activeOrder.orderType === 'domicilio'
+                                  ? t('Il rider sta arrivando!', 'Rider on the way!')
+                                  : t('Pronto per il ritiro!', 'Ready for pickup!'))
+                                : t('Ordine completato!', 'Order completed!')}
+                        </p>
+                        <p className="text-[11px] text-zinc-400 mt-1">
+                          {activeOrder.status === 'ricevuto'
+                            ? t('La cucina ha appena preso in carico il tuo ordine.', 'The kitchen just received your ticket.')
+                            : activeOrder.status === 'in_preparazione'
+                              ? t('I nostri chef stanno preparando il tuo smash fresco.', 'Our chefs are smashing your burger fresh.')
+                              : activeOrder.status === 'pronto'
+                                ? t('Caldo e croccante, tutto pronto!', 'Hot and crispy, all ready!')
+                                : t('Buon appetito da Nip Burger!', 'Enjoy your Nip Burger!')}
+                        </p>
+                      </div>
+                    </div>
                     <div className="grid grid-cols-4 gap-2 text-center relative">
                       {[
                         { id: 'ricevuto', label: t('Ricevuto', 'Received'), icon: '📝' },
@@ -11056,8 +11145,12 @@ function ManagementDashboardView({
               className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-40 bg-[#141721] mobile-liquid-glass border-2 border-[#ffee00] rounded-3xl sm:rounded-2xl p-3.5 shadow-2xl shadow-black/90 flex items-center justify-between cursor-pointer hover:bg-[#1A1E2B] transition-all transform hover:scale-[1.02] active:scale-95 group"
             >
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#ffee00] text-black font-black flex items-center justify-center text-lg animate-pulse shrink-0">
-                  {activeOrder.status === 'annullato' ? '💸' : activeOrder.status === 'ricevuto' ? '📋' : (activeOrder.status === 'in_preparazione' ? '🔥' : (activeOrder.status === 'pronto' ? '🍔' : '✓'))}
+                <div className="w-12 h-12 -my-1 flex items-center justify-center shrink-0">
+                  <img
+                    src={getOrderMascot(activeOrder.status)}
+                    alt={activeOrder.status}
+                    className="w-full h-full object-contain drop-shadow-md"
+                  />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
@@ -11139,7 +11232,14 @@ function ManagementDashboardView({
                 {paymentStep === 'input' && (
                   <form onSubmit={handleStartPayment} className="space-y-4">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-display font-black text-xl text-white">{t('Conferma & Paga', 'Confirm & Pay')}</h3>
+                      <div className="flex items-center gap-2.5">
+                        <img
+                          src="/images/mascot/mascot-checkout.png"
+                          alt="Checkout"
+                          className="w-11 h-12 sm:w-12 sm:h-14 object-contain shrink-0 drop-shadow"
+                        />
+                        <h3 className="font-display font-black text-xl text-white">{t('Conferma & Paga', 'Confirm & Pay')}</h3>
+                      </div>
                       <button
                         type="button"
                         onClick={() => setIsCheckoutOpen(false)}
@@ -12759,6 +12859,6 @@ function ManagementDashboardView({
     root.render(<App />);
   </script>
 
-  <script src="/app.compiled.js?v=1e0fc6c1" defer></script>
+  <script src="/app.compiled.js?v=29372762" defer></script>
 </body>
 </html>
