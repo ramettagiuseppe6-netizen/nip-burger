@@ -5243,8 +5243,20 @@ function App() {
     });
     const [orders, setOrders] = useState([]);
     const [activeOrder, setActiveOrder] = useState(() => {
-        const saved = localStorage.getItem('nip_active_order');
-        return saved ? JSON.parse(saved) : null;
+        try {
+            const saved = localStorage.getItem('nip_active_order');
+            if (!saved)
+                return null;
+            const parsed = JSON.parse(saved);
+            if (!parsed || parsed.paymentStatus === 'PENDING_STRIPE_VERIFICATION' || parsed.status === 'annullato') {
+                localStorage.removeItem('nip_active_order');
+                return null;
+            }
+            return parsed;
+        }
+        catch (e) {
+            return null;
+        }
     });
     // Feed Instagram live dal backend API
     const [instagramFeed, setInstagramFeed] = useState(null);
@@ -5488,14 +5500,50 @@ function App() {
     const openTodaySlots = todayReservationSlots.filter(s => !getSlotCapacity(s.value).full);
     const canBookToday = openTodaySlots.length > 0;
     const canProceedCheckout = Boolean((activeStoreSchedule && activeStoreSchedule.isOpen) || canBookToday);
-    // Ripristina tracker se ritorno da Stripe Checkout (?paid_order=...&token=...) o annullamento (?canceled_order=...)
+    // Ripristina tracker se ritorno da Stripe Checkout (?paid_order=...&token=...) o annullamento (?canceled_order=...) o tasto Indietro (bfcache)
     useEffect(() => {
+        const cancelPendingStripe = (orderId, trackingToken) => {
+            if (!orderId || !trackingToken)
+                return Promise.resolve();
+            return fetch(`/api/orders/${encodeURIComponent(orderId)}/cancel`, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ trackingToken, reason: 'Pagamento annullato o interrotto su Stripe dal cliente' })
+            }).catch(() => { });
+        };
+        const cleanupAbandonedStripe = () => {
+            try {
+                const sp = new URLSearchParams(window.location.search);
+                if (sp.get('paid_order'))
+                    return;
+                const rawPending = sessionStorage.getItem('nip_pending_stripe_order');
+                if (rawPending) {
+                    sessionStorage.removeItem('nip_pending_stripe_order');
+                    const pending = JSON.parse(rawPending);
+                    setPaymentStep('input');
+                    cancelPendingStripe(pending?.id, pending?.trackingToken);
+                }
+            }
+            catch (e) { }
+        };
+        const handlePageShow = (ev) => {
+            if (ev.persisted) {
+                setPaymentStep('input');
+            }
+            cleanupAbandonedStripe();
+        };
+        window.addEventListener('pageshow', handlePageShow);
         try {
             const sp = new URLSearchParams(window.location.search);
             const paidId = sp.get('paid_order');
             const tok = sp.get('token');
             const sessionId = sp.get('session_id');
             if (paidId && tok) {
+                try {
+                    sessionStorage.removeItem('nip_pending_stripe_order');
+                }
+                catch (e) { }
                 const sessionParam = sessionId ? `&session_id=${encodeURIComponent(sessionId)}` : '';
                 fetch(`/api/orders/${encodeURIComponent(paidId)}?token=${encodeURIComponent(tok)}${sessionParam}`, { credentials: 'same-origin' })
                     .then(r => (r.ok ? r.json() : null))
@@ -5508,27 +5556,29 @@ function App() {
                     }
                 })
                     .catch(() => { });
-                return;
+                return () => window.removeEventListener('pageshow', handlePageShow);
             }
             const canceledId = sp.get('canceled_order');
             if (canceledId && tok) {
-                fetch(`/api/orders/${encodeURIComponent(canceledId)}/cancel`, {
-                    method: 'POST',
-                    credentials: 'same-origin',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ trackingToken: tok, reason: 'Pagamento annullato su Stripe dal cliente' })
-                })
-                    .catch(() => { })
-                    .finally(() => {
+                try {
+                    sessionStorage.removeItem('nip_pending_stripe_order');
+                }
+                catch (e) { }
+                cancelPendingStripe(canceledId, tok).finally(() => {
                     history.replaceState(null, '', window.location.pathname);
+                    setPaymentStep('input');
                     setIsCheckoutOpen(true);
                     alert(language === 'en'
                         ? 'Payment was cancelled. No charge has been made and you can retry checkout.'
                         : 'Pagamento annullato su Stripe: nessun addebito effettuato. Puoi riprovare quando vuoi.');
                 });
             }
+            else {
+                cleanupAbandonedStripe();
+            }
         }
         catch (e) { }
+        return () => window.removeEventListener('pageshow', handlePageShow);
     }, []);
     // Se Stripe reale non è attivo e si aveva 'stripe', fallback a 'card' simulato
     useEffect(() => {
@@ -6197,9 +6247,13 @@ function App() {
             if (res.ok && data.order) {
                 if (data.checkoutUrl) {
                     try {
-                        localStorage.setItem('nip_active_order', JSON.stringify(data.order));
+                        sessionStorage.setItem('nip_pending_stripe_order', JSON.stringify({
+                            id: data.order.id,
+                            trackingToken: data.order.trackingToken
+                        }));
                     }
                     catch (e) { }
+                    setPaymentStep('input');
                     window.location.href = data.checkoutUrl;
                     return;
                 }
