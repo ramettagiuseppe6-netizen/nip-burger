@@ -5306,38 +5306,6 @@ function App() {
     const [remoteStreetSuggestions, setRemoteStreetSuggestions] = useState([]);
     const [isSearchingStreets, setIsSearchingStreets] = useState(false);
     const [deliveryAddress, setDeliveryAddress] = useState('');
-    useEffect(() => {
-        if (!isCheckoutOpen || orderType !== 'domicilio')
-            return;
-        const q = (deliveryStreet || '').trim();
-        if (q.length < 3) {
-            setRemoteStreetSuggestions([]);
-            setIsSearchingStreets(false);
-            return;
-        }
-        const controller = new AbortController();
-        setIsSearchingStreets(true);
-        const timer = setTimeout(() => {
-            fetch(`/api/streets?store_id=${encodeURIComponent(selectedStoreId)}&q=${encodeURIComponent(q)}`, {
-                signal: controller.signal
-            })
-                .then(r => (r.ok ? r.json() : null))
-                .then(data => {
-                if (data?.success && Array.isArray(data.suggestions)) {
-                    setRemoteStreetSuggestions(data.suggestions);
-                }
-                else {
-                    setRemoteStreetSuggestions([]);
-                }
-            })
-                .catch(() => { })
-                .finally(() => setIsSearchingStreets(false));
-        }, 280);
-        return () => {
-            clearTimeout(timer);
-            controller.abort();
-        };
-    }, [deliveryStreet, selectedStoreId, isCheckoutOpen, orderType]);
     const [customerName, setCustomerName] = useState('');
     const [customerEmail, setCustomerEmail] = useState('');
     const [customerPhone, setCustomerPhone] = useState('');
@@ -5625,6 +5593,38 @@ function App() {
             fetchSlotAvailability(selectedStoreId);
         }
     }, [selectedStoreId, isCheckoutOpen, orderTiming]);
+    useEffect(() => {
+        if (!isCheckoutOpen || orderType !== 'domicilio' || !selectedStoreId)
+            return;
+        const q = (deliveryStreet || '').trim();
+        if (q.length < 3) {
+            setRemoteStreetSuggestions([]);
+            setIsSearchingStreets(false);
+            return;
+        }
+        const controller = new AbortController();
+        setIsSearchingStreets(true);
+        const timer = setTimeout(() => {
+            fetch(`/api/streets?store_id=${encodeURIComponent(selectedStoreId)}&q=${encodeURIComponent(q)}`, {
+                signal: controller.signal
+            })
+                .then(r => (r.ok ? r.json() : null))
+                .then(data => {
+                if (data?.success && Array.isArray(data.suggestions)) {
+                    setRemoteStreetSuggestions(data.suggestions);
+                }
+                else {
+                    setRemoteStreetSuggestions([]);
+                }
+            })
+                .catch(() => { })
+                .finally(() => setIsSearchingStreets(false));
+        }, 280);
+        return () => {
+            clearTimeout(timer);
+            controller.abort();
+        };
+    }, [deliveryStreet, selectedStoreId, isCheckoutOpen, orderType]);
     const todayReservationSlots = selectedStoreId
         ? getTodayReservationSlots(selectedStoreId, orderType, new Date(nowTick))
         : [];
