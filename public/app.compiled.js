@@ -6723,8 +6723,8 @@ function App() {
             React.createElement("div", { className: "fixed top-0 left-0 right-0 z-50 h-1.5 bg-black/30 pointer-events-none" },
                 React.createElement("div", { className: "h-full bg-gradient-to-r from-[#ffee00] via-amber-300 to-[#ffee00] transition-all duration-100 shadow-[0_0_14px_rgba(255,238,0,0.9)]", style: { width: `${scrollProgress}%` } })),
             React.createElement("header", { className: `fixed top-1.5 left-0 right-0 z-40 transition-all duration-300 max-md:top-2.5 max-md:left-2.5 max-md:right-2.5 max-md:rounded-[28px] ${isScrolled
-                    ? `glass-scrolled py-3 max-md:py-2 ${mobileMenuOpen ? 'max-md:mobile-liquid-glass-light-open' : 'max-md:mobile-liquid-glass-light'}`
-                    : `bg-transparent py-5 max-md:py-2 ${mobileMenuOpen ? 'max-md:mobile-liquid-glass-open' : 'max-md:mobile-liquid-glass'}`}` },
+                    ? `glass-scrolled py-3 max-md:py-2 ${mobileMenuOpen ? 'mobile-liquid-glass-light-open' : 'mobile-liquid-glass-light'}`
+                    : `bg-transparent py-5 max-md:py-2 ${mobileMenuOpen ? 'mobile-liquid-glass-open' : 'mobile-liquid-glass'}`}` },
                 React.createElement("div", { className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4" },
                     React.createElement("div", { onClick: () => { setViewMode('client'); window.scrollTo({ top: 0, behavior: 'smooth' }); }, className: "flex items-center gap-2 cursor-pointer group py-1", title: "Nip Burger - Smash In Town" },
                         React.createElement("img", { src: siteConfig?.logoUrl || "/logo.png", alt: siteConfig?.brandName || "Nip Burger - Smash In Town", className: "h-11 sm:h-13 w-auto object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-md select-none" })),
@@ -6763,13 +6763,16 @@ function App() {
                             React.createElement("span", null, "\u26A1"),
                             React.createElement("span", null, viewMode === 'admin_dashboard' ? 'Sito Cliente' : (mgmtSession.role === 'superadmin' ? 'Superadmin OS' : `Staff ${mgmtSession.storeName}`)))),
                         React.createElement("div", { className: "relative", ref: cartDropdownRef },
-                            React.createElement("button", { onClick: () => setIsCartOpen(!isCartOpen), className: `relative p-2.5 rounded-full transition-all border flex items-center justify-center ${isScrolled
+                            React.createElement("button", { type: "button", onClick: () => {
+                                    setMobileMenuOpen(false);
+                                    setIsCartOpen(prev => !prev);
+                                }, className: `relative p-2.5 rounded-full transition-all border flex items-center justify-center cursor-pointer ${isScrolled
                                     ? 'bg-zinc-100 hover:bg-zinc-200 text-zinc-900 border-zinc-300'
                                     : 'bg-zinc-900/80 hover:bg-zinc-800 text-white border-zinc-800'}`, title: "Apri Carrello" },
                                 React.createElement("svg", { className: "w-5 h-5", fill: "none", stroke: "currentColor", viewBox: "0 0 24 24" },
                                     React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: "2", d: "M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" })),
                                 totalCartCount > 0 && (React.createElement("span", { className: "absolute -top-1.5 -right-1.5 bg-[#ffee00] text-black font-black text-[11px] w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow" }, totalCartCount))),
-                            isCartOpen && (React.createElement("div", { className: "absolute right-0 top-full mt-3 w-80 sm:w-96 bg-white/95 backdrop-blur-2xl border border-stone-200/90 rounded-3xl shadow-[0_24px_60px_rgba(0,0,0,0.22)] z-50 overflow-hidden text-zinc-900 flex flex-col max-h-[82vh] animate-in fade-in duration-200 ring-1 ring-black/5" },
+                            isCartOpen && (React.createElement("div", { className: "fixed inset-x-3 top-20 sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-3 sm:w-96 bg-white/95 backdrop-blur-2xl border border-stone-200/90 rounded-3xl shadow-[0_24px_60px_rgba(0,0,0,0.28)] z-50 overflow-hidden text-zinc-900 flex flex-col max-h-[78dvh] sm:max-h-[82vh] animate-in fade-in duration-200 ring-1 ring-black/5" },
                                 React.createElement("div", { className: "p-4 bg-[#f5f2e3]/90 border-b border-stone-200 flex items-center justify-between" },
                                     React.createElement("div", { className: "flex items-center gap-2" },
                                         React.createElement("span", { className: "text-lg" }, "\uD83D\uDED2"),
