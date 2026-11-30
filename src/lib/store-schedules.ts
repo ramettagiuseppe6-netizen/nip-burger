@@ -1,3 +1,5 @@
+import dns from 'dns/promises';
+
 export const MAX_ORDERS_PER_SLOT = 8;
 
 export interface StoreScheduleConfig {
@@ -190,6 +192,75 @@ export function validatePhoneNumber(
   }
 
   return { valid: true, normalized };
+}
+
+const COMMON_EMAIL_DOMAIN_TYPOS: Record<string, string> = {
+  'gmial.com': 'gmail.com',
+  'gmal.com': 'gmail.com',
+  'gamil.com': 'gmail.com',
+  'gnail.com': 'gmail.com',
+  'gmail.it': 'gmail.com',
+  'gmail.con': 'gmail.com',
+  'hotmal.com': 'hotmail.com',
+  'hotmial.com': 'hotmail.com',
+  'hotmail.con': 'hotmail.com',
+  'outlok.com': 'outlook.com',
+  'yaho.com': 'yahoo.com',
+  'yaho.it': 'yahoo.it',
+  'libero.con': 'libero.it',
+};
+
+export async function validateEmailAddress(
+  rawEmail: string | null | undefined,
+  options?: { checkMx?: boolean }
+): Promise<{ valid: true; normalized: string } | { valid: false; error: string }> {
+  const email = String(rawEmail || '').trim().toLowerCase();
+  if (!email) {
+    return { valid: false, error: 'Inserisci un indirizzo email per ricevere la conferma.' };
+  }
+  if (email.length > 150 || /\s/.test(email) || email.includes('..')) {
+    return { valid: false, error: 'Formato email non valido.' };
+  }
+  const match = email.match(/^([a-z0-9.!#$%&'*+/=?^_`{|}~-]+)@([a-z0-9-]+(?:\.[a-z0-9-]+)+)$/);
+  if (!match) {
+    return { valid: false, error: 'Inserisci un indirizzo email valido (es. mario@email.it).' };
+  }
+  const domain = match[2];
+  const tld = domain.split('.').pop() || '';
+  if (tld.length < 2 || /^\d+$/.test(tld)) {
+    return { valid: false, error: 'Dominio email non valido.' };
+  }
+  if (domain in COMMON_EMAIL_DOMAIN_TYPOS) {
+    return {
+      valid: false,
+      error: `Dominio email sospetto (@${domain}): forse intendevi @${COMMON_EMAIL_DOMAIN_TYPOS[domain]}?`,
+    };
+  }
+
+  if (options?.checkMx !== false) {
+    try {
+      const mxPromise = dns.resolveMx(domain);
+      const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 1500));
+      const mx = await Promise.race([mxPromise, timeoutPromise]);
+      if (mx && mx.length === 0) {
+        return {
+          valid: false,
+          error: `Il dominio email @${domain} non può ricevere posta. Verifica l'indirizzo.`,
+        };
+      }
+    } catch (err: any) {
+      const code = String(err?.code || '');
+      if (['ENOTFOUND', 'ENODATA', 'ESERVFAIL'].includes(code)) {
+        return {
+          valid: false,
+          error: `Il dominio email @${domain} non esiste o non può ricevere email.`,
+        };
+      }
+      // Transient DNS timeout / offline sandbox: fail open
+    }
+  }
+
+  return { valid: true, normalized: email };
 }
 
 export const MENU_FRIES_OPTIONS: Record<string, number> = {

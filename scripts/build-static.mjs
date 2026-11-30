@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import crypto from 'crypto';
 import { execFileSync } from 'child_process';
 import ts from 'typescript';
 
@@ -46,12 +47,26 @@ const outJsPath = path.join(root, 'public', 'app.compiled.js');
 fs.writeFileSync(outJsPath, transpiled.outputText, 'utf8');
 
 // 3. Build local Tailwind CSS into public/vendor/tailwind.css
+const cssPath = path.join(vendorDir, 'tailwind.css');
 const twBin = path.join(root, 'node_modules', '.bin', 'tailwindcss');
 execFileSync(twBin, [
   '-c', path.join(root, 'scripts', 'tailwind-static.config.js'),
   '-i', path.join(root, 'scripts', 'tailwind-input.css'),
-  '-o', path.join(vendorDir, 'tailwind.css'),
+  '-o', cssPath,
   '--minify'
 ], { stdio: 'inherit' });
 
-console.log(`Static bundle built: app.compiled.js (${Math.round(transpiled.outputText.length / 1024)} KB) + vendor scripts`);
+// 4. Cache-bust /app.compiled.js and /vendor/tailwind.css in public/index.html
+const jsHash = crypto.createHash('sha256').update(transpiled.outputText).digest('hex').slice(0, 8);
+const cssBytes = fs.readFileSync(cssPath);
+const cssHash = crypto.createHash('sha256').update(cssBytes).digest('hex').slice(0, 8);
+
+const updatedHtml = html
+  .replace(/\/app\.compiled\.js(?:\?v=[a-f0-9]+)?/g, `/app.compiled.js?v=${jsHash}`)
+  .replace(/\/vendor\/tailwind\.css(?:\?v=[a-f0-9]+)?/g, `/vendor/tailwind.css?v=${cssHash}`);
+
+if (updatedHtml !== html) {
+  fs.writeFileSync(htmlPath, updatedHtml, 'utf8');
+}
+
+console.log(`Static bundle built: app.compiled.js?v=${jsHash} (${Math.round(transpiled.outputText.length / 1024)} KB) + vendor scripts`);

@@ -2240,6 +2240,43 @@ function validateClientPhoneNumber(rawPhone) {
     }
     return { valid: true, normalized };
 }
+function validateClientEmail(rawEmail) {
+    const email = String(rawEmail || '').trim().toLowerCase();
+    if (!email) {
+        return { valid: false, error: 'Inserisci un indirizzo email per ricevere la conferma.' };
+    }
+    if (email.length > 150 || /\s/.test(email) || email.includes('..')) {
+        return { valid: false, error: 'Formato email non valido.' };
+    }
+    const match = email.match(/^([a-z0-9.!#$%&'*+/=?^_`{|}~-]+)@([a-z0-9-]+(?:\.[a-z0-9-]+)+)$/);
+    if (!match) {
+        return { valid: false, error: 'Inserisci un indirizzo email valido (es. mario@email.it).' };
+    }
+    const domain = match[2];
+    const tld = domain.split('.').pop() || '';
+    if (tld.length < 2 || /^\d+$/.test(tld)) {
+        return { valid: false, error: 'Dominio email non valido.' };
+    }
+    const typoMap = {
+        'gmial.com': 'gmail.com',
+        'gmal.com': 'gmail.com',
+        'gamil.com': 'gmail.com',
+        'gnail.com': 'gmail.com',
+        'gmail.it': 'gmail.com',
+        'gmail.con': 'gmail.com',
+        'hotmal.com': 'hotmail.com',
+        'hotmial.com': 'hotmail.com',
+        'hotmail.con': 'hotmail.com',
+        'outlok.com': 'outlook.com',
+        'yaho.com': 'yahoo.com',
+        'yaho.it': 'yahoo.it',
+        'libero.con': 'libero.it',
+    };
+    if (typoMap[domain]) {
+        return { valid: false, error: `Dominio sospetto (@${domain}): intendevi @${typoMap[domain]}?` };
+    }
+    return { valid: true, normalized: email };
+}
 // Calcola le fasce orarie da 15 minuti prenotabili SOLO PER OGGI (mai giorni futuri)
 function getTodayReservationSlots(storeId, orderType = 'asporto', now = new Date()) {
     const sched = STORE_SCHEDULES[storeId];
@@ -6190,16 +6227,17 @@ function App() {
         }
         // 1. Sanitizzazione & Validazione input
         const cleanName = customerName.replace(/[<>]/g, '').trim().slice(0, 60);
-        const cleanEmail = (customerEmail || '').trim().slice(0, 150);
+        const emailCheck = validateClientEmail(customerEmail);
         const phoneCheck = validateClientPhoneNumber(customerPhone);
         if (!cleanName) {
             alert('Inserisci il tuo Nome e Cognome per l\'ordine.');
             return;
         }
-        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail)) {
-            alert('Inserisci un indirizzo Email valido per ricevere la conferma d\'ordine.');
+        if (!emailCheck.valid) {
+            alert(emailCheck.error);
             return;
         }
+        const cleanEmail = emailCheck.normalized;
         if (!phoneCheck.valid) {
             alert(phoneCheck.error);
             return;
@@ -7596,14 +7634,18 @@ function App() {
                             React.createElement("label", { className: "block text-xs font-bold text-zinc-300 mb-1" }, "Email per conferma ordine *"),
                             (() => {
                                 const trimmedEmail = (customerEmail || '').trim();
-                                const emailValid = trimmedEmail.length > 0 ? /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(trimmedEmail) : null;
+                                const emailStatus = trimmedEmail.length > 0 ? validateClientEmail(trimmedEmail) : null;
                                 return (React.createElement(React.Fragment, null,
-                                    React.createElement("input", { type: "email", required: true, maxLength: 150, value: customerEmail, onChange: (e) => setCustomerEmail(e.target.value), placeholder: "mario.rossi@email.it", className: `w-full bg-[#1A1E29] border rounded-xl p-2.5 text-xs text-white outline-none transition-colors ${emailValid === null
+                                    React.createElement("input", { type: "email", required: true, maxLength: 150, value: customerEmail, onChange: (e) => setCustomerEmail(e.target.value), placeholder: "mario.rossi@email.it", className: `w-full bg-[#1A1E29] border rounded-xl p-2.5 text-xs text-white outline-none transition-colors ${!emailStatus
                                             ? 'border-zinc-700 focus:border-[#ffee00]'
-                                            : emailValid
+                                            : emailStatus.valid
                                                 ? 'border-emerald-500/70 focus:border-emerald-400'
                                                 : 'border-red-500/80 focus:border-red-400'}` }),
-                                    emailValid === false && (React.createElement("p", { className: "text-[11px] text-red-400 mt-1" }, "Inserisci un indirizzo email valido."))));
+                                    emailStatus && !emailStatus.valid && (React.createElement("p", { className: "text-[11px] text-red-400 mt-1" }, emailStatus.error)),
+                                    emailStatus && emailStatus.valid && (React.createElement("p", { className: "text-[11px] text-emerald-400 mt-1" },
+                                        "\u2713 Email valida (",
+                                        emailStatus.normalized,
+                                        ")"))));
                             })()),
                         React.createElement("div", null,
                             React.createElement("label", { className: "block text-xs font-bold text-zinc-300 mb-1" }, "Telefono per la comanda *"),

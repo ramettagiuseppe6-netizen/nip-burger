@@ -18,6 +18,7 @@ import {
   normalizeStoreId,
   STORE_MULTIPLIERS,
   validTodaySlot,
+  validateEmailAddress,
   validatePhoneNumber,
 } from './store-schedules';
 
@@ -183,12 +184,11 @@ export async function createOrder(params: Record<string, any>, originBaseUrl?: s
   }
 
   const custName = String(params.customerName || '').trim();
-  const custEmail = String(params.customerEmail || '').trim().slice(0, 150);
+  const emailCheck = await validateEmailAddress(params.customerEmail);
   const phoneCheck = validatePhoneNumber(params.customerPhone);
   if (!custName) return { error: 'Nome cliente obbligatorio' };
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(custEmail)) {
-    return { error: 'Inserisci un indirizzo email valido per ricevere la conferma d\'ordine.' };
-  }
+  if (!emailCheck.valid) return { error: emailCheck.error };
+  const custEmail = emailCheck.normalized;
   if (!phoneCheck.valid) return { error: phoneCheck.error };
   const custPhone = phoneCheck.normalized;
 
