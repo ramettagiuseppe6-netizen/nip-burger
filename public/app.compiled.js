@@ -6722,9 +6722,9 @@ function App() {
         React.createElement("div", { className: "min-h-screen flex flex-col bg-[#0C0E12] text-zinc-100 antialiased font-sans" },
             React.createElement("div", { className: "fixed top-0 left-0 right-0 z-50 h-1.5 bg-black/30 pointer-events-none" },
                 React.createElement("div", { className: "h-full bg-gradient-to-r from-[#ffee00] via-amber-300 to-[#ffee00] transition-all duration-100 shadow-[0_0_14px_rgba(255,238,0,0.9)]", style: { width: `${scrollProgress}%` } })),
-            React.createElement("header", { className: `fixed top-1.5 left-0 right-0 z-40 transition-all duration-300 max-md:top-2.5 max-md:left-2.5 max-md:right-2.5 max-md:rounded-[28px] max-md:overflow-hidden ${isScrolled
-                    ? 'glass-scrolled py-3 max-md:mobile-liquid-glass-light max-md:py-2'
-                    : 'bg-transparent py-5 max-md:mobile-liquid-glass max-md:py-2'}` },
+            React.createElement("header", { className: `fixed top-1.5 left-0 right-0 z-40 transition-all duration-300 max-md:top-2.5 max-md:left-2.5 max-md:right-2.5 max-md:rounded-[28px] ${isScrolled
+                    ? `glass-scrolled py-3 max-md:py-2 ${mobileMenuOpen ? 'max-md:mobile-liquid-glass-light-open' : 'max-md:mobile-liquid-glass-light'}`
+                    : `bg-transparent py-5 max-md:py-2 ${mobileMenuOpen ? 'max-md:mobile-liquid-glass-open' : 'max-md:mobile-liquid-glass'}`}` },
                 React.createElement("div", { className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4" },
                     React.createElement("div", { onClick: () => { setViewMode('client'); window.scrollTo({ top: 0, behavior: 'smooth' }); }, className: "flex items-center gap-2 cursor-pointer group py-1", title: "Nip Burger - Smash In Town" },
                         React.createElement("img", { src: siteConfig?.logoUrl || "/logo.png", alt: siteConfig?.brandName || "Nip Burger - Smash In Town", className: "h-11 sm:h-13 w-auto object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-md select-none" })),
