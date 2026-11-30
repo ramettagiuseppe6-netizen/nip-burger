@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import { PoolClient } from 'pg';
 import { AuthUser } from './auth';
 import { ensureDbReady, getMemoryState, getPool, MemoryOrderRow, secureCompare, withPgTransaction } from './db';
+import { sendOrderConfirmationEmail } from './email';
 import { getStripeClient } from './stripe';
 import {
   applyStoreMultiplier,
@@ -45,6 +46,7 @@ function formatPgOrderRow(r: Record<string, any>) {
     isScheduled: Number(r.is_scheduled) === 1,
     scheduledSlot: r.scheduled_slot ?? null,
     customerName: r.customer_name,
+    customerEmail: r.customer_email ?? null,
     customerPhone: r.customer_phone,
     address: r.address ?? null,
     deliveryCap: r.delivery_cap ?? null,
@@ -181,8 +183,12 @@ export async function createOrder(params: Record<string, any>, originBaseUrl?: s
   }
 
   const custName = String(params.customerName || '').trim();
+  const custEmail = String(params.customerEmail || '').trim().slice(0, 150);
   const phoneCheck = validatePhoneNumber(params.customerPhone);
   if (!custName) return { error: 'Nome cliente obbligatorio' };
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(custEmail)) {
+    return { error: 'Inserisci un indirizzo email valido per ricevere la conferma d\'ordine.' };
+  }
   if (!phoneCheck.valid) return { error: phoneCheck.error };
   const custPhone = phoneCheck.normalized;
 
@@ -405,15 +411,15 @@ export async function createOrder(params: Record<string, any>, originBaseUrl?: s
 
       await client.query(
         `INSERT INTO orders (
-          id, store_id, store_name, order_type, customer_name, customer_phone,
+          id, store_id, store_name, order_type, customer_name, customer_email, customer_phone,
           address, delivery_cap, delivery_extra, payment_method, payment_status,
           payment_method_label, status, subtotal, discount, delivery_fee, total,
           items_json, tracking_token, is_scheduled, scheduled_slot, created_at, updated_at
         ) VALUES (
-          $1, $2, $3, $4, $5, $6,
-          $7, $8, $9, $10, $11,
-          $12, $13, $14, $15, $16, $17,
-          $18, $19, $20, $21, $22, $22
+          $1, $2, $3, $4, $5, $6, $7,
+          $8, $9, $10, $11, $12,
+          $13, $14, $15, $16, $17, $18,
+          $19, $20, $21, $22, $23, $23
         )`,
         [
           orderId,
@@ -421,6 +427,7 @@ export async function createOrder(params: Record<string, any>, originBaseUrl?: s
           storeName,
           orderType,
           custName,
+          custEmail,
           custPhone,
           address,
           cap,
@@ -464,7 +471,9 @@ export async function createOrder(params: Record<string, any>, originBaseUrl?: s
       isScheduled,
       scheduledSlot: normalizedSlot,
       customerName: custName,
+      customerEmail: custEmail,
       customerPhone: custPhone,
+      confirmationEmailSent: false,
       address,
       deliveryCap: cap,
       deliveryExtra: extra,
@@ -505,6 +514,7 @@ export async function createOrder(params: Record<string, any>, originBaseUrl?: s
 
       const session = await stripe.checkout.sessions.create({
         mode: 'payment',
+        customer_email: custEmail,
         client_reference_id: orderId,
         metadata: { order_id: orderId },
         line_items: [
@@ -546,6 +556,7 @@ export async function createOrder(params: Record<string, any>, originBaseUrl?: s
     isScheduled,
     scheduledSlot: normalizedSlot,
     customerName: custName,
+    customerEmail: custEmail,
     customerPhone: custPhone,
     address,
     deliveryCap: cap,
@@ -562,11 +573,84 @@ export async function createOrder(params: Record<string, any>, originBaseUrl?: s
     createdAt: createdAtIso,
   };
 
+  if (!useStripeCheckout) {
+    await dispatchOrderEmailOnce(orderId, mode, originBaseUrl);
+  }
+
   return {
     success: true,
     order: createdOrder,
     ...(checkoutUrl ? { checkoutUrl } : {}),
   };
+}
+
+async function dispatchOrderEmailOnce(
+  orderId: string,
+  mode: 'postgres' | 'memory',
+  originBaseUrl?: string
+): Promise<void> {
+  if (mode === 'postgres') {
+    const pool = getPool()!;
+    const claimed = await pool.query<Record<string, any>>(
+      `UPDATE orders
+       SET confirmation_email_sent = 1
+       WHERE id = $1 AND COALESCE(confirmation_email_sent, 0) = 0
+       RETURNING *`,
+      [orderId]
+    );
+    const r = claimed.rows[0];
+    if (!r || !r.customer_email) return;
+
+    await sendOrderConfirmationEmail(
+      {
+        orderId: r.id,
+        trackingToken: String(r.tracking_token || ''),
+        storeName: r.store_name,
+        orderType: r.order_type === 'domicilio' ? 'domicilio' : 'asporto',
+        isScheduled: Number(r.is_scheduled) === 1,
+        scheduledSlot: r.scheduled_slot ?? null,
+        customerName: r.customer_name,
+        customerEmail: r.customer_email,
+        customerPhone: r.customer_phone,
+        address: r.address ?? null,
+        deliveryCap: r.delivery_cap ?? null,
+        deliveryExtra: r.delivery_extra ?? null,
+        paymentMethodLabel: r.payment_method_label,
+        subtotal: Number(r.subtotal || 0),
+        deliveryFee: Number(r.delivery_fee || 0),
+        total: Number(r.total || 0),
+        items: parseJsonSafe(r.items_json, []),
+      },
+      originBaseUrl
+    );
+    return;
+  }
+
+  const o = getMemoryState().orders.find((x) => x.id === orderId);
+  if (!o || o.confirmationEmailSent || !o.customerEmail) return;
+  o.confirmationEmailSent = true;
+  await sendOrderConfirmationEmail(
+    {
+      orderId: o.id,
+      trackingToken: o.trackingToken,
+      storeName: o.storeName,
+      orderType: o.orderType,
+      isScheduled: o.isScheduled,
+      scheduledSlot: o.scheduledSlot,
+      customerName: o.customerName,
+      customerEmail: o.customerEmail,
+      customerPhone: o.customerPhone,
+      address: o.address,
+      deliveryCap: o.deliveryCap,
+      deliveryExtra: o.deliveryExtra,
+      paymentMethodLabel: o.paymentMethodLabel,
+      subtotal: o.subtotal,
+      deliveryFee: o.deliveryFee,
+      total: o.total,
+      items: o.items as any[],
+    },
+    originBaseUrl
+  );
 }
 
 async function markStripeOrderPaid(
@@ -591,6 +675,7 @@ async function markStripeOrderPaid(
          WHERE id = $2`,
         [paymentIntentId, orderId]
       );
+      await dispatchOrderEmailOnce(orderId, 'postgres');
       return true;
     }
     return false;
@@ -602,6 +687,7 @@ async function markStripeOrderPaid(
     o.paymentMethodLabel = 'Pagamento Online (Stripe • Verificato ✓)';
     if (paymentIntentId) o.stripePaymentIntentId = paymentIntentId;
     o.updatedAt = new Date().toISOString();
+    await dispatchOrderEmailOnce(orderId, 'memory');
     return true;
   }
   return false;

@@ -95,7 +95,9 @@ export interface MemoryOrderRow {
   isScheduled: boolean;
   scheduledSlot: string | null;
   customerName: string;
+  customerEmail: string | null;
   customerPhone: string;
+  confirmationEmailSent: boolean;
   address: string | null;
   deliveryCap: string | null;
   deliveryExtra: string | null;
@@ -325,7 +327,9 @@ async function seedPostgresSchemaAndData(client: PoolClient): Promise<void> {
       store_name TEXT NOT NULL,
       order_type TEXT NOT NULL,
       customer_name TEXT NOT NULL,
+      customer_email TEXT,
       customer_phone TEXT NOT NULL,
+      confirmation_email_sent INTEGER NOT NULL DEFAULT 0,
       address TEXT,
       delivery_cap TEXT,
       delivery_extra TEXT,
@@ -354,6 +358,8 @@ async function seedPostgresSchemaAndData(client: PoolClient): Promise<void> {
 
     CREATE INDEX IF NOT EXISTS idx_orders_store_created ON orders (store_id, created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_orders_slot_lookup ON orders (store_id, is_scheduled, scheduled_slot);
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_email TEXT;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS confirmation_email_sent INTEGER NOT NULL DEFAULT 0;
 
     CREATE TABLE IF NOT EXISTS site_config (
       config_key TEXT PRIMARY KEY,

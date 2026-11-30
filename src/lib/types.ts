@@ -65,6 +65,7 @@ export interface Order {
   tableNumber?: string | null;
   address?: string | null;
   customerName: string;
+  customerEmail?: string;
   customerPhone?: string;
   paymentMethod: PaymentMethod;
   paymentStatus: 'PAID' | 'PAY_ON_DELIVERY' | 'PENDING' | 'PENDING_STRIPE_VERIFICATION' | 'REFUNDED' | 'PARTIAL_REFUNDED';
