@@ -56,7 +56,7 @@
   </script>
 
   <!-- Local Compiled Tailwind CSS & React Vendor Scripts (Zero CDN dependency) -->
-  <link rel="stylesheet" href="/vendor/tailwind.css?v=bfd56b45">
+  <link rel="stylesheet" href="/vendor/tailwind.css?v=77fece73">
   <script src="/vendor/react.production.min.js"></script>
   <script src="/vendor/react-dom.production.min.js"></script>
   <script src="/vendor/confetti.browser.js"></script>
@@ -191,7 +191,6 @@
       { id: 'drinks', name: 'Bibite' },
       { id: 'sauces', name: 'Salse' },
       { id: 'desserts', name: 'Dolci' },
-      { id: 'all', name: 'Tutto il Menù' },
     ];
 
     const MASCOT_BY_CATEGORY = {
@@ -202,7 +201,6 @@
       drinks: '/images/mascot/mascot-drink.png',
       sauces: '/images/mascot/mascot-sauces.png',
       desserts: '/images/mascot/mascot-desserts.png',
-      all: '/images/mascot/mascot-combo.png',
     };
 
     const getOrderMascot = (status) => {
@@ -9879,11 +9877,13 @@ function ManagementDashboardView({
                     {/* SELEZIONE DELLA CATEGORIA (BEN VISIBILE E MAI TAGLIATA SU DESKTOP E MOBILE) */}
                     <div className="bg-white/85 backdrop-blur-sm p-2.5 sm:p-3 rounded-3xl border border-zinc-200/90 shadow-sm mb-8 sm:mb-10">
                       <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5">
-                        {INITIAL_CATEGORIES.map(cat => (
+                        {INITIAL_CATEGORIES.map((cat, idx) => (
                           <button
                             key={cat.id}
                             onClick={() => setSelectedCategory(cat.id)}
                             className={`px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-2xl text-[11px] sm:text-sm font-bold leading-snug text-center transition-all cursor-pointer border-2 flex items-center justify-center gap-1.5 sm:gap-2 ${
+                              idx === INITIAL_CATEGORIES.length - 1 && INITIAL_CATEGORIES.length % 2 === 1 ? 'col-span-2 sm:col-span-1' : ''
+                            } ${
                               selectedCategory === cat.id
                                 ? 'bg-[#ffee00] text-zinc-950 font-black border-zinc-950 shadow-md'
                                 : 'bg-white text-zinc-800 hover:bg-amber-50 hover:text-zinc-950 border-zinc-200/90 hover:border-zinc-400 shadow-sm'
@@ -12859,6 +12859,6 @@ function ManagementDashboardView({
     root.render(<App />);
   </script>
 
-  <script src="/app.compiled.js?v=29372762" defer></script>
+  <script src="/app.compiled.js?v=ae3de3f8" defer></script>
 </body>
 </html>

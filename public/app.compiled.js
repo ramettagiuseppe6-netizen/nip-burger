@@ -8,7 +8,6 @@ const INITIAL_CATEGORIES = [
     { id: 'drinks', name: 'Bibite' },
     { id: 'sauces', name: 'Salse' },
     { id: 'desserts', name: 'Dolci' },
-    { id: 'all', name: 'Tutto il Menù' },
 ];
 const MASCOT_BY_CATEGORY = {
     combo: '/images/mascot/mascot-combo.png',
@@ -18,7 +17,6 @@ const MASCOT_BY_CATEGORY = {
     drinks: '/images/mascot/mascot-drink.png',
     sauces: '/images/mascot/mascot-sauces.png',
     desserts: '/images/mascot/mascot-desserts.png',
-    all: '/images/mascot/mascot-combo.png',
 };
 const getOrderMascot = (status) => {
     if (status === 'annullato')
@@ -7101,7 +7099,7 @@ function App() {
                                 React.createElement("svg", { className: "w-4 h-4 text-zinc-400 absolute left-3.5 top-3.5", fill: "none", stroke: "currentColor", viewBox: "0 0 24 24" },
                                     React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: "2", d: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" })))),
                         React.createElement("div", { className: "bg-white/85 backdrop-blur-sm p-2.5 sm:p-3 rounded-3xl border border-zinc-200/90 shadow-sm mb-8 sm:mb-10" },
-                            React.createElement("div", { className: "grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5" }, INITIAL_CATEGORIES.map(cat => (React.createElement("button", { key: cat.id, onClick: () => setSelectedCategory(cat.id), className: `px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-2xl text-[11px] sm:text-sm font-bold leading-snug text-center transition-all cursor-pointer border-2 flex items-center justify-center gap-1.5 sm:gap-2 ${selectedCategory === cat.id
+                            React.createElement("div", { className: "grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5" }, INITIAL_CATEGORIES.map((cat, idx) => (React.createElement("button", { key: cat.id, onClick: () => setSelectedCategory(cat.id), className: `px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-2xl text-[11px] sm:text-sm font-bold leading-snug text-center transition-all cursor-pointer border-2 flex items-center justify-center gap-1.5 sm:gap-2 ${idx === INITIAL_CATEGORIES.length - 1 && INITIAL_CATEGORIES.length % 2 === 1 ? 'col-span-2 sm:col-span-1' : ''} ${selectedCategory === cat.id
                                     ? 'bg-[#ffee00] text-zinc-950 font-black border-zinc-950 shadow-md'
                                     : 'bg-white text-zinc-800 hover:bg-amber-50 hover:text-zinc-950 border-zinc-200/90 hover:border-zinc-400 shadow-sm'}` },
                                 React.createElement("img", { src: MASCOT_BY_CATEGORY[cat.id] || MASCOT_BY_CATEGORY.combo, alt: "", className: "w-6 h-7 sm:w-7 sm:h-8 object-contain shrink-0 pointer-events-none" }),
