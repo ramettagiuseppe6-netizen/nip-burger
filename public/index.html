@@ -56,7 +56,7 @@
   </script>
 
   <!-- Local Compiled Tailwind CSS & React Vendor Scripts (Zero CDN dependency) -->
-  <link rel="stylesheet" href="/vendor/tailwind.css?v=8bf86ef9">
+  <link rel="stylesheet" href="/vendor/tailwind.css?v=4f3bbacb">
   <script src="/vendor/react.production.min.js"></script>
   <script src="/vendor/react-dom.production.min.js"></script>
   <script src="/vendor/confetti.browser.js"></script>
@@ -69,25 +69,32 @@
     /* Apple Liquid Glass aesthetic (attivo su smartphone < 768px) */
     @media (max-width: 767px) {
       .mobile-liquid-glass {
-        background: linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(18, 21, 30, 0.62) 100%) !important;
-        backdrop-filter: blur(28px) saturate(190%) !important;
-        -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
-        border: 1px solid rgba(255, 255, 255, 0.22) !important;
-        box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.30), inset 0 -1px 0 0 rgba(255, 255, 255, 0.06), 0 18px 42px rgba(0, 0, 0, 0.50) !important;
+        background: linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(18, 21, 30, 0.28) 55%, rgba(12, 14, 18, 0.36) 100%) !important;
+        backdrop-filter: blur(32px) saturate(210%) !important;
+        -webkit-backdrop-filter: blur(32px) saturate(210%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.24) !important;
+        box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.38), inset 0 -1px 0 0 rgba(255, 255, 255, 0.08), 0 14px 34px rgba(0, 0, 0, 0.32) !important;
       }
       .mobile-liquid-glass-light {
-        background: linear-gradient(145deg, rgba(255, 255, 255, 0.82) 0%, rgba(248, 246, 238, 0.66) 100%) !important;
-        backdrop-filter: blur(28px) saturate(190%) !important;
-        -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
-        border: 1px solid rgba(255, 255, 255, 0.72) !important;
-        box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.92), 0 12px 32px rgba(0, 0, 0, 0.14) !important;
+        background: linear-gradient(155deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.24) 100%) !important;
+        backdrop-filter: blur(32px) saturate(210%) !important;
+        -webkit-backdrop-filter: blur(32px) saturate(210%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.58) !important;
+        box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.78), inset 0 -1px 0 0 rgba(0, 0, 0, 0.04), 0 12px 30px rgba(0, 0, 0, 0.14) !important;
+      }
+      .mobile-liquid-glass-modal {
+        background: linear-gradient(160deg, rgba(30, 35, 50, 0.76) 0%, rgba(15, 18, 26, 0.86) 100%) !important;
+        backdrop-filter: blur(32px) saturate(190%) !important;
+        -webkit-backdrop-filter: blur(32px) saturate(190%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.20) !important;
+        box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.28), 0 24px 50px rgba(0, 0, 0, 0.65) !important;
       }
       .mobile-liquid-pill {
-        background: linear-gradient(145deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 100%) !important;
-        backdrop-filter: blur(18px) saturate(175%) !important;
-        -webkit-backdrop-filter: blur(18px) saturate(175%) !important;
+        background: linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%) !important;
+        backdrop-filter: blur(18px) saturate(180%) !important;
+        -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
         border: 1px solid rgba(255, 255, 255, 0.20) !important;
-        box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.24) !important;
+        box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.22) !important;
       }
     }
     .custom-scrollbar::-webkit-scrollbar {
@@ -7642,6 +7649,28 @@ function ManagementDashboardView({
       const [isAllergenModalOpen, setIsAllergenModalOpen] = useState(false);
       const [pendingProduct, setPendingProduct] = useState(null);
 
+      // Blocca lo scroll della pagina sottostante quando una modale è aperta (evita scroll background su mobile)
+      useEffect(() => {
+        const anyModalOpen = Boolean(
+          selectedProduct ||
+          isCheckoutOpen ||
+          (activeOrder && isTrackerOpen) ||
+          isLocationModalOpen ||
+          isAllergenModalOpen ||
+          isPrivacyModalOpen
+        );
+        if (anyModalOpen) {
+          const prevHtmlOverflow = document.documentElement.style.overflow;
+          const prevBodyOverflow = document.body.style.overflow;
+          document.documentElement.style.overflow = 'hidden';
+          document.body.style.overflow = 'hidden';
+          return () => {
+            document.documentElement.style.overflow = prevHtmlOverflow;
+            document.body.style.overflow = prevBodyOverflow;
+          };
+        }
+      }, [selectedProduct, isCheckoutOpen, activeOrder, isTrackerOpen, isLocationModalOpen, isAllergenModalOpen, isPrivacyModalOpen]);
+
       // Modulo interattivo "Contattaci" nella sezione Contatti
       const [isContactFormOpen, setIsContactFormOpen] = useState(false);
       const [contactForm, setContactForm] = useState({ firstName: '', lastName: '', email: '', message: '' });
@@ -8936,10 +8965,10 @@ function ManagementDashboardView({
           {/* 2. HEADER CON EFFETTO TRASPARENTE -> VETRO BIANCO         */}
           {/* ========================================================= */}
           <header 
-            className={`fixed top-1.5 left-0 right-0 z-40 transition-all duration-300 max-md:mx-2.5 max-md:mt-1 max-md:rounded-3xl ${
+            className={`fixed top-1.5 left-0 right-0 z-40 transition-all duration-300 max-md:top-2.5 max-md:left-2.5 max-md:right-2.5 max-md:rounded-[28px] max-md:overflow-hidden ${
               isScrolled 
-                ? 'glass-scrolled py-3 max-md:mobile-liquid-glass-light max-md:py-2.5' 
-                : 'bg-transparent py-5 max-md:mobile-liquid-glass max-md:py-2.5'
+                ? 'glass-scrolled py-3 max-md:mobile-liquid-glass-light max-md:py-2' 
+                : 'bg-transparent py-5 max-md:mobile-liquid-glass max-md:py-2'
             }`}
           >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
@@ -9269,8 +9298,8 @@ function ManagementDashboardView({
                 {/* Hamburger per mobile */}
                 <button
                   onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                  className={`md:hidden p-2.5 rounded-xl border transition-colors ${
-                    isScrolled ? 'text-black border-zinc-300 bg-zinc-100' : 'text-white border-zinc-800 bg-zinc-900/80'
+                  className={`md:hidden p-2 rounded-full border transition-all active:scale-95 ${
+                    isScrolled ? 'text-zinc-900 border-black/15 bg-white/35' : 'text-white border-white/20 bg-white/10'
                   }`}
                   aria-label="Apri menu"
                 >
@@ -9282,12 +9311,14 @@ function ManagementDashboardView({
               </div>
             </div>
 
-            {/* Menu Dropdown Mobile */}
+            {/* Menu Dropdown Mobile (integrato senza stacco dentro la stessa capsula Liquid Glass) */}
             {mobileMenuOpen && (
-              <div className="md:hidden mt-2.5 mx-1 pb-4 mobile-liquid-glass text-zinc-100 shadow-2xl rounded-3xl overflow-hidden">
+              <div className={`md:hidden mt-1.5 pt-1 pb-3 border-t transition-all ${
+                isScrolled ? 'border-black/10 text-zinc-900' : 'border-white/15 text-zinc-100'
+              }`}>
 
                 {/* CTA: ORDINA ORA — in evidenza gialla come prima voce */}
-                <div className="p-3 border-b border-zinc-700/40">
+                <div className="px-3.5 py-2.5">
                   <button
                     onClick={() => {
                       setMobileMenuOpen(false);
@@ -9297,7 +9328,7 @@ function ManagementDashboardView({
                         scrollToSection('menu');
                       }
                     }}
-                    className="w-full bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-sm py-3 px-4 rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 shadow"
+                    className="w-full bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-sm py-2.5 px-4 rounded-2xl flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 shadow-lg shadow-black/15"
                   >
                     <span>{t('Ordina Ora', 'Order Now')}</span>
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -9307,13 +9338,15 @@ function ManagementDashboardView({
                 </div>
 
                 {/* Info sede attiva */}
-                <div className="px-3 pt-3">
+                <div className="px-3.5 pb-1">
                   <button
                     onClick={() => { setMobileMenuOpen(false); setIsLocationModalOpen(true); }}
-                    className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
+                    className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer border ${
                       selectedStoreId
-                        ? 'bg-zinc-800/70 border border-zinc-700 text-amber-300 hover:bg-zinc-700'
-                        : 'bg-[#ffee00]/10 border border-[#ffee00]/40 text-[#ffee00] animate-pulse'
+                        ? (isScrolled
+                            ? 'bg-white/40 border-black/10 text-zinc-900 hover:bg-white/60'
+                            : 'bg-white/10 border-white/15 text-amber-300 hover:bg-white/15')
+                        : 'bg-[#ffee00]/20 border-[#ffee00]/45 text-[#ffee00] animate-pulse'
                     }`}
                   >
                     <span>📍</span>
@@ -9329,16 +9362,20 @@ function ManagementDashboardView({
                 </div>
 
                 {/* Link di navigazione */}
-                <div className="flex flex-col gap-0.5 p-3">
+                <div className="flex flex-col gap-0.5 px-3 py-1.5">
                   <button
                     onClick={() => { scrollToSection('menu'); setMobileMenuOpen(false); }}
-                    className="text-left font-bold py-2.5 px-3.5 rounded-xl hover:bg-zinc-800 text-zinc-200 flex items-center gap-3 transition-colors"
+                    className={`text-left font-bold py-2 px-3.5 rounded-2xl flex items-center gap-3 transition-colors text-sm ${
+                      isScrolled ? 'hover:bg-black/5 text-zinc-900' : 'hover:bg-white/10 text-white'
+                    }`}
                   >
                     <span>🍔</span> {t('Menù', 'Menu')}
                   </button>
                   <button
                     onClick={() => { setSelectedCategory('novita'); scrollToSection('novita'); setMobileMenuOpen(false); }}
-                    className="text-left font-bold py-2.5 px-3.5 rounded-xl bg-[#e36468]/10 text-[#e36468] flex items-center justify-between transition-colors"
+                    className={`text-left font-bold py-2 px-3.5 rounded-2xl flex items-center justify-between transition-colors text-sm ${
+                      isScrolled ? 'bg-[#e36468]/15 text-[#b93842]' : 'bg-[#e36468]/15 text-[#ff8d91]'
+                    }`}
                   >
                     <span className="flex items-center gap-3">
                       <span>🌴</span>
@@ -9350,29 +9387,39 @@ function ManagementDashboardView({
                   </button>
                   <button
                     onClick={() => { scrollToSection('storia'); setMobileMenuOpen(false); }}
-                    className="text-left font-bold py-2.5 px-3.5 rounded-xl hover:bg-zinc-800 text-zinc-200 flex items-center gap-3 transition-colors"
+                    className={`text-left font-bold py-2 px-3.5 rounded-2xl flex items-center gap-3 transition-colors text-sm ${
+                      isScrolled ? 'hover:bg-black/5 text-zinc-900' : 'hover:bg-white/10 text-white'
+                    }`}
                   >
                     <span>📖</span> {t('Storia', 'Our Story')}
                   </button>
                   <button
                     onClick={() => { scrollToSection('dove-trovarci'); setMobileMenuOpen(false); }}
-                    className="text-left font-bold py-2.5 px-3.5 rounded-xl hover:bg-zinc-800 text-zinc-200 flex items-center gap-3 transition-colors"
+                    className={`text-left font-bold py-2 px-3.5 rounded-2xl flex items-center gap-3 transition-colors text-sm ${
+                      isScrolled ? 'hover:bg-black/5 text-zinc-900' : 'hover:bg-white/10 text-white'
+                    }`}
                   >
                     <span>📍</span> {t('Dove Trovarci', 'Locations')}
                   </button>
                   <button
                     onClick={() => { scrollToSection('contatti'); setMobileMenuOpen(false); }}
-                    className="text-left font-bold py-2.5 px-3.5 rounded-xl hover:bg-zinc-800 text-zinc-200 flex items-center gap-3 transition-colors"
+                    className={`text-left font-bold py-2 px-3.5 rounded-2xl flex items-center gap-3 transition-colors text-sm ${
+                      isScrolled ? 'hover:bg-black/5 text-zinc-900' : 'hover:bg-white/10 text-white'
+                    }`}
                   >
                     <span>💬</span> {t('Contatti', 'Contact')}
                   </button>
                 </div>
 
                 {/* Barra in fondo: Lingua + Admin */}
-                <div className="flex items-center justify-between gap-2 px-3 pb-3 pt-1 border-t border-zinc-700/40 mt-1">
+                <div className={`flex items-center justify-between gap-2 px-3.5 pt-2.5 mt-1 border-t ${
+                  isScrolled ? 'border-black/10' : 'border-white/15'
+                }`}>
                   {/* Toggle lingua */}
                   <div
-                    className="flex items-center p-0.5 bg-zinc-800 border border-zinc-700 rounded-full text-[11px] font-black text-zinc-300"
+                    className={`flex items-center p-0.5 border rounded-full text-[11px] font-black ${
+                      isScrolled ? 'bg-black/5 border-black/10 text-zinc-700' : 'bg-white/10 border-white/15 text-zinc-200'
+                    }`}
                     role="group"
                     aria-label="Language selector"
                   >
@@ -10755,7 +10802,7 @@ function ManagementDashboardView({
                 className="fixed inset-0 bg-black/80 backdrop-blur-md animate-backdrop-fade"
                 onClick={() => setIsTrackerOpen(false)}
               />
-              <div className="relative bg-[#151822] mobile-liquid-glass border border-zinc-700/80 rounded-3xl max-w-xl w-full max-h-[88vh] overflow-y-auto custom-scrollbar p-6 sm:p-8 shadow-2xl shadow-black z-10 animate-slide-up-modal">
+              <div className="relative bg-[#151822] mobile-liquid-glass-modal border border-zinc-700/80 rounded-3xl max-w-xl w-full max-h-[82dvh] sm:max-h-[86vh] overflow-y-auto overscroll-contain custom-scrollbar p-5 sm:p-8 shadow-2xl shadow-black z-10 animate-slide-up-modal" style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}>
                 <button
                   type="button"
                   onClick={() => setIsTrackerOpen(false)}
@@ -11065,9 +11112,12 @@ function ManagementDashboardView({
 
           {/* CHECKOUT MODAL */}
           {isCheckoutOpen && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 overflow-hidden">
               <div className="fixed inset-0 bg-black/80 backdrop-blur-md" onClick={() => setIsCheckoutOpen(false)}></div>
-              <div className="relative bg-[#141720] mobile-liquid-glass border border-zinc-700 rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto custom-scrollbar p-5 sm:p-6 z-10 shadow-2xl">
+              <div
+                className="relative bg-[#141720] mobile-liquid-glass-modal border border-zinc-700 rounded-3xl max-w-lg w-full max-h-[82dvh] sm:max-h-[86vh] overflow-y-auto overscroll-contain custom-scrollbar p-4 sm:p-6 z-10 shadow-2xl"
+                style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}
+              >
                 {paymentStep === 'input' && (
                   <form onSubmit={handleStartPayment} className="space-y-4">
                     <div className="flex items-center justify-between gap-2">
@@ -11573,20 +11623,20 @@ function ManagementDashboardView({
                                 className="mt-1 text-[#ffee00] focus:ring-0 cursor-pointer"
                               />
                               <div className="flex-1 min-w-0">
-                                <div className="flex items-center justify-between gap-2">
-                                  <span className="font-bold text-xs text-white flex items-center gap-2">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <span className="font-bold text-xs text-white flex items-center gap-2.5 min-w-0">
                                     {pm.iconImg ? (
                                       <img
                                         src={pm.iconImg}
                                         alt={t(pm.labelIt, pm.labelEn)}
-                                        className="h-7 w-auto max-w-[96px] object-contain rounded-md bg-white px-2 py-0.5 shrink-0 shadow-sm"
+                                        className="h-5 sm:h-6 w-auto max-w-[84px] object-contain shrink-0"
                                       />
                                     ) : (
-                                      <span>{pm.icon}</span>
+                                      <span className="shrink-0">{pm.icon}</span>
                                     )}
-                                    <span>{t(pm.labelIt, pm.labelEn)}</span>
+                                    <span className="truncate">{t(pm.labelIt, pm.labelEn)}</span>
                                   </span>
-                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border text-emerald-400 bg-emerald-950/60 border-emerald-500/30 shrink-0">
+                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border text-emerald-400 bg-emerald-950/60 border-emerald-500/30 whitespace-nowrap shrink-0">
                                     {siteConfig?.onlinePaymentsEnabled ? t('Stripe Checkout ✓', 'Stripe Checkout ✓') : t(pm.badgeIt, pm.badgeEn)}
                                   </span>
                                 </div>
@@ -11802,7 +11852,7 @@ function ManagementDashboardView({
                 className="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity" 
                 onClick={() => setMapsModalLocation(null)}
               ></div>
-              <div className="relative bg-[#151822] mobile-liquid-glass border border-zinc-700 rounded-3xl max-w-sm sm:max-w-md w-full p-6 sm:p-7 shadow-2xl z-10 text-center animate-in fade-in zoom-in-95 duration-200">
+              <div className="relative bg-[#151822] mobile-liquid-glass-modal border border-zinc-700 rounded-3xl max-w-sm sm:max-w-md w-full p-6 sm:p-7 shadow-2xl z-10 text-center animate-in fade-in zoom-in-95 duration-200">
                 <button 
                   onClick={() => setMapsModalLocation(null)} 
                   className="absolute top-4 right-4 text-zinc-400 hover:text-white bg-zinc-800/80 hover:bg-zinc-800 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-colors"
@@ -12192,31 +12242,34 @@ function ManagementDashboardView({
       };
 
       return (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2.5 sm:p-4 md:p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 overflow-hidden">
           <div className="fixed inset-0 bg-black/80 backdrop-blur-md" onClick={onClose}></div>
-          <div className="relative bg-[#151822] mobile-liquid-glass border border-zinc-700/90 rounded-3xl max-w-lg md:max-w-2xl lg:max-w-3xl w-full overflow-hidden shadow-2xl z-10 flex flex-col max-h-[92vh] animate-in fade-in zoom-in-95 duration-200">
+          <div className="relative bg-[#151822] mobile-liquid-glass-modal border border-zinc-700/90 rounded-3xl max-w-md sm:max-w-lg md:max-w-xl w-full overflow-hidden shadow-2xl z-10 flex flex-col max-h-[82dvh] sm:max-h-[86vh] animate-in fade-in zoom-in-95 duration-200">
             {/* Header Immagine */}
-            <div className="relative h-40 md:h-52 lg:h-56 bg-zinc-900 shrink-0">
+            <div className="relative h-28 sm:h-36 md:h-44 bg-zinc-900 shrink-0">
               <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#151822] via-black/45 to-black/20"></div>
-              <button onClick={onClose} className="absolute top-3.5 right-3.5 bg-black/75 hover:bg-black text-white w-9 h-9 md:w-10 md:h-10 rounded-full flex items-center justify-center cursor-pointer transition-transform hover:scale-105">✕</button>
-              <div className="absolute bottom-3.5 left-4 right-4 md:left-6 md:right-6 flex items-end justify-between gap-3">
+              <button onClick={onClose} className="absolute top-3 right-3 bg-black/75 hover:bg-black text-white w-8 h-8 md:w-9 md:h-9 rounded-full flex items-center justify-center cursor-pointer transition-transform hover:scale-105">✕</button>
+              <div className="absolute bottom-3 left-4 right-4 md:left-6 md:right-6 flex items-end justify-between gap-3">
                 <div className="min-w-0">
                   <span className="text-[10px] md:text-xs font-bold text-[#ffee00] uppercase tracking-wider block mb-0.5">
                     📍 {t(`Bottega di ${store?.name || 'Sede Nip'}`, `${store?.name || 'Nip'} Kitchen`)}
                   </span>
-                  <h3 className="font-display font-black text-xl sm:text-2xl md:text-3xl text-white leading-tight truncate">{product.name}</h3>
+                  <h3 className="font-display font-black text-lg sm:text-xl md:text-2xl text-white leading-tight truncate">{product.name}</h3>
                   <p className="text-[11px] md:text-xs text-amber-300 font-medium line-clamp-1">{product.tagline}</p>
                 </div>
-                <div className="bg-black/80 border border-[#ffee00]/40 px-3 py-1.5 md:px-3.5 md:py-2 rounded-2xl shrink-0 text-right">
+                <div className="bg-black/80 border border-[#ffee00]/40 px-2.5 py-1 md:px-3 md:py-1.5 rounded-2xl shrink-0 text-right">
                   <span className="text-[9px] md:text-[10px] text-zinc-400 block leading-none">{t('Totale ora', 'Current total')}</span>
-                  <span className="font-mono font-black text-sm md:text-lg text-[#ffee00]">€{unitPrice.toFixed(2)}</span>
+                  <span className="font-mono font-black text-sm md:text-base text-[#ffee00] whitespace-nowrap">€{unitPrice.toFixed(2)}</span>
                 </div>
               </div>
             </div>
 
             {/* Corpo Singolo Step */}
-            <div className="p-5 md:p-7 overflow-y-auto space-y-4 md:space-y-5 custom-scrollbar flex-1 text-xs md:text-sm">
+            <div
+              className="p-4 sm:p-5 md:p-6 overflow-y-auto overscroll-contain space-y-4 custom-scrollbar flex-1 min-h-0 text-xs md:text-sm"
+              style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}
+            >
               <div className="space-y-0.5">
                 {wizardSteps.length > 1 && (
                   <span className="text-[10px] md:text-xs font-display font-black text-[#ffee00] uppercase tracking-wider block">
@@ -12260,7 +12313,7 @@ function ManagementDashboardView({
                             </span>
                           </div>
                         </div>
-                        <span className={`font-mono font-black text-xs px-2.5 py-1 rounded-xl ${delta > 0 ? 'bg-[#ffee00]/15 text-[#ffee00]' : 'bg-emerald-500/15 text-emerald-400'}`}>
+                        <span className={`font-mono font-black text-xs px-2.5 py-1 rounded-xl whitespace-nowrap shrink-0 ml-2 ${delta > 0 ? 'bg-[#ffee00]/15 text-[#ffee00]' : 'bg-emerald-500/15 text-emerald-400'}`}>
                           {delta > 0 ? `+€${delta.toFixed(2)}` : t('Incluso', 'Included')}
                         </span>
                       </button>
@@ -12294,7 +12347,7 @@ function ManagementDashboardView({
                           />
                           <span className="text-xs font-bold truncate">{trLabel(opt.label)}</span>
                         </div>
-                        <span className={`font-mono font-bold text-[11px] shrink-0 ml-2 ${delta > 0 ? 'text-[#ffee00]' : 'text-emerald-400'}`}>
+                        <span className={`font-mono font-bold text-[11px] whitespace-nowrap shrink-0 ml-2 ${delta > 0 ? 'text-[#ffee00]' : 'text-emerald-400'}`}>
                           {delta > 0 ? `+€${delta.toFixed(2)}` : t('Inclusa', 'Included')}
                         </span>
                       </button>
@@ -12330,7 +12383,7 @@ function ManagementDashboardView({
                           />
                           <span className="text-sm font-display font-bold">{trLabel(opt.label)}</span>
                         </div>
-                        <span className={`font-mono font-black text-xs px-2.5 py-1 rounded-xl ${delta > 0 ? 'bg-[#ffee00]/15 text-[#ffee00]' : 'bg-emerald-500/15 text-emerald-400'}`}>
+                        <span className={`font-mono font-black text-xs px-2.5 py-1 rounded-xl whitespace-nowrap shrink-0 ml-2 ${delta > 0 ? 'bg-[#ffee00]/15 text-[#ffee00]' : 'bg-emerald-500/15 text-emerald-400'}`}>
                           {delta > 0 ? `+€${delta.toFixed(2)}` : t('Incluso', 'Included')}
                         </span>
                       </button>
@@ -12418,17 +12471,17 @@ function ManagementDashboardView({
                             key={extra.name}
                             type="button"
                             onClick={() => toggleExtra(extra)}
-                            className={`flex items-center justify-between p-3 rounded-2xl border cursor-pointer transition-all text-left ${
+                            className={`flex items-center justify-between gap-2.5 p-3 rounded-2xl border cursor-pointer transition-all text-left ${
                               isChecked
                                 ? `${vis.badge} font-bold shadow-md scale-[1.01]`
                                 : 'bg-[#181C26] border-zinc-800 text-zinc-300 hover:border-zinc-600'
                             }`}
                           >
-                            <div className="flex items-center gap-2 min-w-0">
-                              <span className="text-lg">{vis.icon}</span>
+                            <div className="flex items-center gap-2 flex-1 min-w-0">
+                              <span className="text-lg shrink-0">{vis.icon}</span>
                               <span className="truncate">{extra.name}</span>
                             </div>
-                            <span className={`font-mono font-bold text-[11px] shrink-0 ml-1 ${isChecked ? 'text-white' : 'text-emerald-400'}`}>
+                            <span className={`font-mono font-bold text-[11px] whitespace-nowrap shrink-0 ml-2 ${isChecked ? 'text-white' : 'text-emerald-400'}`}>
                               {isChecked ? '✓ ' : '+'}€{extraAdjustedPrice.toFixed(2)}
                             </span>
                           </button>
@@ -12443,20 +12496,20 @@ function ManagementDashboardView({
                       <button
                         type="button"
                         onClick={() => toggleExtra(ufoExtra)}
-                        className={`w-full flex items-center justify-between p-3.5 rounded-2xl border cursor-pointer transition-all text-left ${
+                        className={`w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl border cursor-pointer transition-all text-left ${
                           isChecked
                             ? 'bg-gradient-to-r from-[#ffee00]/20 to-amber-500/15 border-[#ffee00] text-white font-bold shadow-lg shadow-[#ffee00]/10 scale-[1.01]'
                             : 'bg-[#181C28] border-amber-500/30 text-zinc-200 hover:border-amber-400/60'
                         }`}
                       >
-                        <div className="flex items-center gap-3">
-                          <span className={`text-2xl transition-transform duration-300 ${isChecked ? 'scale-125 rotate-12' : ''}`}>🛸</span>
-                          <div>
-                            <span className="font-display font-black text-sm block">Ufo Burger (Pressa Calda)</span>
-                            <span className="text-[10px] text-zinc-400 font-normal">Bun sigillato caldo a pressa stile UFO</span>
+                        <div className="flex items-center gap-3 flex-1 min-w-0">
+                          <span className={`text-2xl shrink-0 transition-transform duration-300 ${isChecked ? 'scale-125 rotate-12' : ''}`}>🛸</span>
+                          <div className="min-w-0">
+                            <span className="font-display font-black text-sm block truncate">Ufo Burger (Pressa Calda)</span>
+                            <span className="text-[10px] text-zinc-400 font-normal block truncate">Bun sigillato caldo a pressa stile UFO</span>
                           </div>
                         </div>
-                        <span className="font-mono text-[#ffee00] font-black text-xs shrink-0 ml-2">
+                        <span className="font-mono text-[#ffee00] font-black text-xs whitespace-nowrap shrink-0 ml-2">
                           {isChecked ? '✓ Attivo • ' : '+'}€{ufoPrice.toFixed(2)}
                         </span>
                       </button>
@@ -12617,22 +12670,39 @@ function ManagementDashboardView({
                       </button>
                     </div>
                   ) : (
-                    <div className="flex items-center justify-between gap-3">
-                      {wizardSteps.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={goPrev}
-                          className="px-3.5 py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-display font-bold text-xs border border-zinc-700 cursor-pointer shrink-0"
-                        >
-                          {t('← Indietro', '← Back')}
-                        </button>
-                      )}
-                      <div className="flex items-center gap-2 bg-black rounded-xl p-1">
-                        <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="px-2 font-bold">-</button>
-                        <span className="font-mono px-2 font-bold">{quantity}</span>
-                        <button onClick={() => setQuantity(quantity + 1)} className="px-2 font-bold">+</button>
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-3">
+                        {wizardSteps.length > 1 ? (
+                          <button
+                            type="button"
+                            onClick={goPrev}
+                            className="px-4 py-2.5 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-display font-bold text-xs border border-zinc-700 cursor-pointer shrink-0 whitespace-nowrap"
+                          >
+                            {t('← Indietro', '← Back')}
+                          </button>
+                        ) : (
+                          <span className="text-xs font-bold text-zinc-400">{t('Quantità:', 'Quantity:')}</span>
+                        )}
+                        <div className="flex items-center gap-2 bg-black/80 border border-zinc-800 rounded-2xl px-2 py-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                            className="w-7 h-7 rounded-xl hover:bg-zinc-800 font-bold text-sm flex items-center justify-center cursor-pointer"
+                          >
+                            -
+                          </button>
+                          <span className="font-mono px-2 font-bold text-sm min-w-[24px] text-center">{quantity}</span>
+                          <button
+                            type="button"
+                            onClick={() => setQuantity(quantity + 1)}
+                            className="w-7 h-7 rounded-xl hover:bg-zinc-800 font-bold text-sm flex items-center justify-center cursor-pointer"
+                          >
+                            +
+                          </button>
+                        </div>
                       </div>
                       <button
+                        type="button"
                         disabled={blockedByHours}
                         onClick={() => !blockedByHours && onAdd({
                           productId: product.id,
@@ -12648,14 +12718,14 @@ function ManagementDashboardView({
                           extras: selectedExtras.map(e => e.name),
                           notes,
                         })}
-                        className={`flex-1 font-display font-black text-xs sm:text-sm py-3 px-4 rounded-2xl border flex items-center justify-between shadow ${
+                        className={`w-full font-display font-black text-sm sm:text-base py-3.5 px-5 rounded-2xl border flex items-center justify-between shadow-lg ${
                           blockedByHours
                             ? 'bg-zinc-800 text-zinc-500 border-zinc-700 cursor-not-allowed'
-                            : 'bg-[#ffee00] hover:bg-[#ffe600] text-black border-[#ffee00] cursor-pointer'
+                            : 'bg-[#ffee00] hover:bg-[#ffe600] text-black border-[#ffee00] cursor-pointer active:scale-[0.99] transition-all'
                         }`}
                       >
                         <span>{blockedByHours ? modalStoreSched.badgeText : t('Aggiungi al Carrello', 'Add to Cart')}</span>
-                        <span className={`font-mono font-black ${blockedByHours ? 'text-zinc-500' : 'text-black'}`}>€{totalPrice.toFixed(2)}</span>
+                        <span className={`font-mono font-black whitespace-nowrap shrink-0 ml-3 ${blockedByHours ? 'text-zinc-500' : 'text-black'}`}>€{totalPrice.toFixed(2)}</span>
                       </button>
                     </div>
                   )}
@@ -12671,6 +12741,6 @@ function ManagementDashboardView({
     root.render(<App />);
   </script>
 
-  <script src="/app.compiled.js?v=abe0eff0" defer></script>
+  <script src="/app.compiled.js?v=6a7ca95b" defer></script>
 </body>
 </html>
