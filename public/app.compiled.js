@@ -12,7 +12,7 @@ const INITIAL_CATEGORIES = [
 const MASCOT_BY_CATEGORY = {
     combo: '/images/mascot/mascot-combo.png',
     burgers: '/images/mascot/mascot-burger.png',
-    novita: '/images/mascot/mascot-checkout.png',
+    novita: '/images/mascot/mascot-gta.png',
     sides: '/images/mascot/mascot-fries.png',
     drinks: '/images/mascot/mascot-drink.png',
     sauces: '/images/mascot/mascot-sauces.png',
@@ -7243,7 +7243,7 @@ function App() {
                                         React.createElement("span", null, t('Sicilia - Bologna - Milano', 'Sicily - Bologna - Milan'))))),
                             React.createElement("div", { className: "flex justify-center lg:justify-end" },
                                 React.createElement("div", { className: "relative w-full max-w-md" },
-                                    React.createElement("img", { src: "/images/mascot/mascot-grill.png", alt: "Nip Grill Chef", className: "w-20 h-24 sm:w-28 sm:h-32 object-contain absolute -bottom-5 -left-3 sm:-bottom-6 sm:-left-6 z-20 pointer-events-none drop-shadow-xl" }),
+                                    React.createElement("img", { src: "/images/mascot/mascot-story.png", alt: "Nip Burger - Nati per il quartiere", className: "w-20 h-24 sm:w-28 sm:h-32 object-contain absolute -bottom-5 -left-3 sm:-bottom-6 sm:-left-6 z-20 pointer-events-none drop-shadow-xl" }),
                                     React.createElement("div", { className: "w-full aspect-square rounded-3xl overflow-hidden shadow-2xl border-4 border-[#f5f2e3] relative group" },
                                         isVideoMedia(siteConfig?.blackBox?.storyPhoto) ? (React.createElement("video", { key: siteConfig.blackBox.storyPhoto, src: siteConfig.blackBox.storyPhoto, autoPlay: true, loop: true, muted: true, playsInline: true, className: "w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" })) : (React.createElement("img", { src: siteConfig?.blackBox?.storyPhoto || "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=1000&q=80", alt: "Bottega e piastra sempre accesa", className: "w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" })),
                                         React.createElement("div", { className: "absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-50 pointer-events-none" }))))),
