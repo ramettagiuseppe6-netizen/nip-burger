@@ -7162,17 +7162,7 @@ function App() {
                                     }, className: "w-full bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#f59062] hover:from-[#9e4c83] hover:to-[#f9af6e] text-white font-display font-black text-xs py-3.5 px-4 rounded-2xl shadow-lg shadow-[#e36468]/30 hover:shadow-[#e36468]/50 flex items-center justify-between transition-all transform active:scale-95 border border-[#fce29a]/30 mt-auto cursor-pointer" },
                                     React.createElement("span", null, selectedStoreId ? 'ORDINA NOVITÀ' : 'SCEGLI SEDE PER ORDINARE'),
                                     React.createElement("span", { className: "bg-black/25 px-2 py-0.5 rounded-lg text-white font-mono text-xs" }, selectedStoreId ? '+' : '📍')))));
-                        })),
-                        React.createElement("div", { className: "mt-14 rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-[#21122a]/95 via-[#351938]/90 to-[#22122b]/95 border border-[#e36468]/35 flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl relative overflow-hidden backdrop-blur-xl" },
-                            React.createElement("div", { className: "flex items-center gap-4" },
-                                React.createElement("div", { className: "w-14 h-14 rounded-2xl bg-gradient-to-br from-[#8d4475] via-[#e36468] to-[#f9af6e] text-white flex items-center justify-center text-2xl shadow-lg shadow-[#e36468]/30 shrink-0" }, "\uD83C\uDF34"),
-                                React.createElement("div", null,
-                                    React.createElement("h4", { className: "font-display font-black text-lg sm:text-xl text-white" }, t('Sei Pronto per le Strade di Vice City?', 'Ready for the Streets of Vice City?')),
-                                    React.createElement("p", { className: "text-xs sm:text-sm text-pink-200/90" }, t('Ogni ordine del Menù GTA VI include sticker olografici esclusivi da collezione (fino a esaurimento scorte).', 'Every GTA VI Combo includes exclusive collectible holographic stickers (while supplies last).')))),
-                            React.createElement("button", { onClick: () => {
-                                    setSelectedCategory('novita');
-                                    scrollToSection('menu');
-                                }, className: "whitespace-nowrap bg-black/60 hover:bg-black/80 backdrop-blur-md border border-[#e36468]/50 hover:border-[#f59062] text-[#fce29a] font-display font-bold text-xs sm:text-sm py-3 px-6 rounded-2xl transition-all shadow-lg hover:scale-105" }, t('Visualizza nel Menù Completo →', 'View in Full Menu →'))))),
+                        })))),
                 React.createElement("div", { className: "w-full bg-white py-3 border-y border-zinc-200/90 overflow-hidden select-none" },
                     React.createElement("div", { className: "w-full h-5 relative flex items-center overflow-hidden" },
                         React.createElement("svg", { className: "w-full h-5 block", xmlns: "http://www.w3.org/2000/svg" },
