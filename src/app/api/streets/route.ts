@@ -72,7 +72,7 @@ export async function GET(req: NextRequest) {
     const queryStr = `${q}, ${geo.city}, Italia`;
     const url =
       `https://photon.komoot.io/api/?q=${encodeURIComponent(queryStr)}` +
-      `&lat=${geo.lat}&lon=${geo.lon}&limit=12&lang=it`;
+      `&lat=${geo.lat}&lon=${geo.lon}&limit=12`;
 
     const res = await fetch(url, {
       headers: { 'User-Agent': 'NipBurgerApp/2.0' },
