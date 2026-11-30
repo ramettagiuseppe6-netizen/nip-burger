@@ -372,12 +372,14 @@ async function seedPostgresSchemaAndData(client: PoolClient): Promise<void> {
     );
   `);
 
-  // Seed stores idempotently
+  // Seed / sync stores idempotently (keeps price_label & price_tier aligned across deploys)
   for (const s of DEFAULT_STORES) {
     await client.query(
       `INSERT INTO stores (id, name, city, address, phone, price_label, price_tier, status)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-       ON CONFLICT (id) DO NOTHING`,
+       ON CONFLICT (id) DO UPDATE SET
+         price_label = EXCLUDED.price_label,
+         price_tier = EXCLUDED.price_tier`,
       [s.id, s.name, s.city, s.address, s.phone, s.priceLabel, s.priceTier, s.status]
     );
   }

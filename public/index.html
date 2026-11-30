@@ -2134,8 +2134,8 @@ const INITIAL_PRODUCTS = [
         name: 'Ortigia, Siracusa',
         address: 'Via Savoia, 12',
         query: 'Via Savoia 12, Ortigia, Siracusa',
-        priceMultiplier: 1.05,
-        priceLabel: 'Listino Ortigia (+5%)',
+        priceMultiplier: 1.0,
+        priceLabel: 'Listino Ortigia',
         manager: 'Lucia Siracusa',
         phone: '+39 0931 445566',
         isWip: true,
@@ -2156,8 +2156,8 @@ const INITIAL_PRODUCTS = [
         name: 'Bologna',
         address: 'Via Don Giovanni Minzoni, 11/A',
         query: 'Via Don Giovanni Minzoni 11/A, Bologna',
-        priceMultiplier: 1.10,
-        priceLabel: 'Listino Bologna (+10%)',
+        priceMultiplier: 1.0,
+        priceLabel: 'Listino Bologna',
         manager: 'Andrea Bologna',
         phone: '+39 051 667788',
       },
@@ -2166,8 +2166,8 @@ const INITIAL_PRODUCTS = [
         name: 'Milano',
         address: 'Via Cesare Correnti, 23',
         query: 'Via Cesare Correnti 23, Milano',
-        priceMultiplier: 1.20,
-        priceLabel: 'Listino Milano (+20%)',
+        priceMultiplier: 1.0,
+        priceLabel: 'Listino Milano',
         manager: 'Matteo Milano',
         phone: '+39 02 889900',
       },
@@ -2428,6 +2428,65 @@ const INITIAL_PRODUCTS = [
       { id: 'paypal', icon: '🅿️', labelIt: 'PayPal', labelEn: 'PayPal', badgeIt: 'Express ✓', badgeEn: 'Express ✓', descIt: 'Paga rapidamente con il tuo account PayPal.', descEn: 'Pay quickly with your PayPal account.' },
     ];
     const isOnlinePaymentMethod = (m) => ['card', 'apple_pay', 'paypal', 'stripe'].includes(m);
+
+    function validateClientPhoneNumber(rawPhone) {
+      const input = String(rawPhone || '').trim();
+      if (!input) {
+        return { valid: false, error: 'Inserisci il numero di telefono per la comanda.' };
+      }
+      if (/[a-zA-Z]/.test(input) || /[^0-9+\s\-().]/.test(input)) {
+        return { valid: false, error: 'Sono ammessi solo cifre, spazi, trattini e il prefisso +.' };
+      }
+      let compact = input.replace(/[\s\-().]/g, '');
+      if (compact.startsWith('00')) compact = '+' + compact.slice(2);
+      if ((compact.match(/\+/g) || []).length > 1 || (compact.includes('+') && !compact.startsWith('+'))) {
+        return { valid: false, error: 'Formato prefisso internazionale non valido.' };
+      }
+
+      let localDigits = '';
+      let normalized = '';
+      if (compact.startsWith('+')) {
+        const allDigits = compact.slice(1);
+        if (!/^[1-9]\d{7,14}$/.test(allDigits)) {
+          return { valid: false, error: 'Numero internazionale non valido (es. +39 347 1234567).' };
+        }
+        if (allDigits.startsWith('39')) {
+          localDigits = allDigits.slice(2);
+          if (!/^3[1-9]\d{7,8}$/.test(localDigits) && !/^0\d{5,10}$/.test(localDigits)) {
+            return { valid: false, error: 'Inserisci un cellulare o fisso italiano valido.' };
+          }
+          normalized = '+39 ' + localDigits;
+        } else {
+          localDigits = allDigits;
+          normalized = '+' + allDigits;
+        }
+      } else {
+        localDigits = compact;
+        if (!/^3[1-9]\d{7,8}$/.test(localDigits) && !/^0\d{5,10}$/.test(localDigits)) {
+          return { valid: false, error: 'Inserisci un numero italiano valido (es. 347 1234567 o +39 ...).' };
+        }
+        normalized = '+39 ' + localDigits;
+      }
+
+      const hasSeqRun = (d, minRun = 7) => {
+        if (d.length < minRun) return false;
+        let asc = 1, desc = 1;
+        for (let i = 1; i < d.length; i++) {
+          const prev = d.charCodeAt(i - 1);
+          const curr = d.charCodeAt(i);
+          asc = curr === prev + 1 ? asc + 1 : 1;
+          desc = curr === prev - 1 ? desc + 1 : 1;
+          if (asc >= minRun || desc >= minRun) return true;
+        }
+        return false;
+      };
+
+      if (new Set(localDigits).size <= 1 || /(.)\1{6,}/.test(localDigits) || hasSeqRun(localDigits, 7)) {
+        return { valid: false, error: 'Inserisci un numero reale (no cifre ripetute o sequenze fittizie).' };
+      }
+
+      return { valid: true, normalized };
+    }
 
     // Calcola le fasce orarie da 15 minuti prenotabili SOLO PER OGGI (mai giorni futuri)
     function getTodayReservationSlots(storeId, orderType = 'asporto', now = new Date()) {
@@ -8235,16 +8294,17 @@ function ManagementDashboardView({
         }
         // 1. Sanitizzazione & Validazione input
         const cleanName = customerName.replace(/[<>]/g, '').trim().slice(0, 60);
-        const cleanPhone = (customerPhone || '').replace(/[^\d+ -]/g, '').trim().slice(0, 20);
+        const phoneCheck = validateClientPhoneNumber(customerPhone);
 
         if (!cleanName) {
           alert('Inserisci il tuo Nome e Cognome per l\'ordine.');
           return;
         }
-        if (!cleanPhone || cleanPhone.length < 6) {
-          alert('Inserisci un numero di Telefono valido per la comanda.');
+        if (!phoneCheck.valid) {
+          alert(phoneCheck.error);
           return;
         }
+        const cleanPhone = phoneCheck.normalized;
 
         let cleanAddress = null;
         if (orderType === 'domicilio') {
@@ -11129,15 +11189,35 @@ function ManagementDashboardView({
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-zinc-300 mb-1">Telefono per la comanda *</label>
-                      <input 
-                        type="tel" 
-                        required 
-                        maxLength={20}
-                        value={customerPhone} 
-                        onChange={(e) => setCustomerPhone(e.target.value)}
-                        placeholder="+39 347 1234567" 
-                        className="w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-xs text-white" 
-                      />
+                      {(() => {
+                        const trimmed = (customerPhone || '').trim();
+                        const phoneStatus = trimmed.length > 0 ? validateClientPhoneNumber(trimmed) : null;
+                        return (
+                          <>
+                            <input
+                              type="tel"
+                              required
+                              maxLength={20}
+                              value={customerPhone}
+                              onChange={(e) => setCustomerPhone(e.target.value)}
+                              placeholder="es. +39 348 8391042"
+                              className={`w-full bg-[#1A1E29] border rounded-xl p-2.5 text-xs text-white outline-none transition-colors ${
+                                !phoneStatus
+                                  ? 'border-zinc-700 focus:border-[#ffee00]'
+                                  : phoneStatus.valid
+                                    ? 'border-emerald-500/70 focus:border-emerald-400'
+                                    : 'border-red-500/80 focus:border-red-400'
+                              }`}
+                            />
+                            {phoneStatus && !phoneStatus.valid && (
+                              <p className="text-[11px] text-red-400 mt-1">{phoneStatus.error}</p>
+                            )}
+                            {phoneStatus && phoneStatus.valid && (
+                              <p className="text-[11px] text-emerald-400 mt-1">✓ Numero valido ({phoneStatus.normalized})</p>
+                            )}
+                          </>
+                        );
+                      })()}
                     </div>
                     {/* INDIRIZZO DI CONSEGNA STRUTTURATO (SOLO SE DOMICILIO) */}
                     {orderType === 'domicilio' && (

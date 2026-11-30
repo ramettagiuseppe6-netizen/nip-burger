@@ -17,6 +17,7 @@ import {
   normalizeStoreId,
   STORE_MULTIPLIERS,
   validTodaySlot,
+  validatePhoneNumber,
 } from './store-schedules';
 
 function parseJsonSafe<T>(val: string | null | undefined, fallback: T): T {
@@ -180,9 +181,10 @@ export async function createOrder(params: Record<string, any>, originBaseUrl?: s
   }
 
   const custName = String(params.customerName || '').trim();
-  const custPhone = String(params.customerPhone || '').trim();
+  const phoneCheck = validatePhoneNumber(params.customerPhone);
   if (!custName) return { error: 'Nome cliente obbligatorio' };
-  if (!custPhone) return { error: 'Telefono cliente obbligatorio' };
+  if (!phoneCheck.valid) return { error: phoneCheck.error };
+  const custPhone = phoneCheck.normalized;
 
   const address = orderType === 'domicilio' ? String(params.address || '').trim() : null;
   const cap = orderType === 'domicilio' ? String(params.deliveryCap || '').trim() : null;

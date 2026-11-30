@@ -100,11 +100,97 @@ export const DELIVERY_ZONES: Record<string, { maxKm: number; validCaps: string[]
 export const STORE_MULTIPLIERS: Record<string, number> = {
   catania: 1.0,
   'sant-agata': 1.0,
-  ortigia: 1.05,
+  ortigia: 1.0,
   messina: 1.0,
-  bologna: 1.1,
-  milano: 1.2,
+  bologna: 1.0,
+  milano: 1.0,
 };
+
+function hasSequentialRun(digits: string, minRun = 7): boolean {
+  if (digits.length < minRun) return false;
+  let asc = 1;
+  let desc = 1;
+  for (let i = 1; i < digits.length; i++) {
+    const prev = digits.charCodeAt(i - 1);
+    const curr = digits.charCodeAt(i);
+    asc = curr === prev + 1 ? asc + 1 : 1;
+    desc = curr === prev - 1 ? desc + 1 : 1;
+    if (asc >= minRun || desc >= minRun) return true;
+  }
+  return false;
+}
+
+export function validatePhoneNumber(
+  rawPhone: string | null | undefined
+): { valid: true; normalized: string } | { valid: false; error: string } {
+  const input = String(rawPhone || '').trim();
+  if (!input) {
+    return { valid: false, error: 'Telefono cliente obbligatorio' };
+  }
+  if (/[a-zA-Z]/.test(input) || /[^0-9+\s\-().]/.test(input)) {
+    return {
+      valid: false,
+      error: 'Il numero di telefono può contenere solo cifre, spazi, trattini e il prefisso +.',
+    };
+  }
+
+  let compact = input.replace(/[\s\-().]/g, '');
+  if (compact.startsWith('00')) {
+    compact = '+' + compact.slice(2);
+  }
+  if ((compact.match(/\+/g) || []).length > 1 || (compact.includes('+') && !compact.startsWith('+'))) {
+    return { valid: false, error: 'Formato prefisso internazionale non valido.' };
+  }
+
+  let localDigits = '';
+  let normalized = '';
+
+  if (compact.startsWith('+')) {
+    const allDigits = compact.slice(1);
+    if (!/^[1-9]\d{7,14}$/.test(allDigits)) {
+      return {
+        valid: false,
+        error: 'Numero internazionale non valido (usa es. +39 347 1234567).',
+      };
+    }
+    if (allDigits.startsWith('39')) {
+      localDigits = allDigits.slice(2);
+      const isItMobile = /^3[1-9]\d{7,8}$/.test(localDigits);
+      const isItLandline = /^0\d{5,10}$/.test(localDigits);
+      if (!isItMobile && !isItLandline) {
+        return {
+          valid: false,
+          error: 'Numero italiano non valido: inserisci un cellulare (es. +39 347...) o fisso valido.',
+        };
+      }
+      normalized = `+39 ${localDigits}`;
+    } else {
+      localDigits = allDigits;
+      normalized = `+${allDigits}`;
+    }
+  } else {
+    localDigits = compact;
+    const isItMobile = /^3[1-9]\d{7,8}$/.test(localDigits);
+    const isItLandline = /^0\d{5,10}$/.test(localDigits);
+    if (!isItMobile && !isItLandline) {
+      return {
+        valid: false,
+        error: 'Inserisci un numero di telefono italiano valido (es. 347 1234567 oppure +39 347...).',
+      };
+    }
+    normalized = `+39 ${localDigits}`;
+  }
+
+  // Anti-fake / anti-garbage checks
+  if (new Set(localDigits).size <= 1 || /(.)\1{6,}/.test(localDigits) || hasSequentialRun(localDigits, 7)) {
+    return {
+      valid: false,
+      error: 'Inserisci un numero di telefono reale (no cifre tutte uguali o sequenze fittizie).',
+    };
+  }
+
+  return { valid: true, normalized };
+}
 
 export const MENU_FRIES_OPTIONS: Record<string, number> = {
   Classiche: 0.0,

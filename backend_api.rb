@@ -946,10 +946,10 @@ class BackendAPI
   STORE_MULTIPLIERS_BACKEND = {
     'catania' => 1.0,
     'sant-agata' => 1.0,
-    'ortigia' => 1.05,
+    'ortigia' => 1.0,
     'messina' => 1.0,
-    'bologna' => 1.10,
-    'milano' => 1.20
+    'bologna' => 1.0,
+    'milano' => 1.0
   }.freeze
 
   MENU_FRIES_OPTIONS_BACKEND = {
