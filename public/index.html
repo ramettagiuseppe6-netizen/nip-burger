@@ -3509,7 +3509,7 @@ const INITIAL_PRODUCTS = [
 
             {/* Intestazione */}
             <div className="mb-5 text-center sm:text-left">
-              <div className="flex items-center justify-between gap-3 mb-3">
+              <div className={`flex items-center justify-between gap-2 sm:gap-3 mb-3 ${selectedStoreId ? 'pr-10' : ''}`}>
                 <div className="flex items-center gap-3">
                   <img 
                     src="/logo.png" 
@@ -12867,6 +12867,6 @@ function ManagementDashboardView({
     root.render(<App />);
   </script>
 
-  <script src="/app.compiled.js?v=e6a9c731" defer></script>
+  <script src="/app.compiled.js?v=fbfe741b" defer></script>
 </body>
 </html>

@@ -3173,7 +3173,7 @@ function LocationOrderModal({ isOpen, onClose, selectedStoreId, currentOrderType
         React.createElement("div", { className: "relative bg-[#12151e] text-white border border-zinc-700/80 rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl z-10 flex flex-col max-h-[92vh] overflow-hidden animate-in zoom-in-95 duration-200" },
             selectedStoreId && (React.createElement("button", { onClick: onClose, className: "absolute top-4 right-4 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white w-9 h-9 rounded-full flex items-center justify-center transition-colors text-sm font-bold" }, "\u2715")),
             React.createElement("div", { className: "mb-5 text-center sm:text-left" },
-                React.createElement("div", { className: "flex items-center justify-between gap-3 mb-3" },
+                React.createElement("div", { className: `flex items-center justify-between gap-2 sm:gap-3 mb-3 ${selectedStoreId ? 'pr-10' : ''}` },
                     React.createElement("div", { className: "flex items-center gap-3" },
                         React.createElement("img", { src: "/logo.png", alt: "Nip Burger - Smash In Town", className: "h-12 w-auto object-contain drop-shadow" }),
                         React.createElement("img", { src: "/images/mascot/mascot-phone.png", alt: "Ordina online", className: "h-12 sm:h-14 w-auto object-contain drop-shadow" })),
