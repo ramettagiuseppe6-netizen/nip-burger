@@ -56,7 +56,7 @@
   </script>
 
   <!-- Local Compiled Tailwind CSS & React Vendor Scripts (Zero CDN dependency) -->
-  <link rel="stylesheet" href="/vendor/tailwind.css?v=0d660b0b">
+  <link rel="stylesheet" href="/vendor/tailwind.css?v=ce0b1f8f">
   <script src="/vendor/react.production.min.js"></script>
   <script src="/vendor/react-dom.production.min.js"></script>
   <script src="/vendor/confetti.browser.js"></script>
@@ -7796,6 +7796,7 @@ function ManagementDashboardView({
       const [paymentStep, setPaymentStep] = useState('input');
       const [checkoutStepIdx, setCheckoutStepIdx] = useState(0);
       const [checkoutStepError, setCheckoutStepError] = useState('');
+      const [isSlotDropdownOpen, setIsSlotDropdownOpen] = useState(false);
       const checkoutBodyRef = useRef(null);
       const [paymentMethod, setPaymentMethod] = useState('cash');
       const [orderTiming, setOrderTiming] = useState('now'); // 'now' | 'scheduled'
@@ -7982,6 +7983,7 @@ function ManagementDashboardView({
         if (isCheckoutOpen) {
           setCheckoutStepIdx(0);
           setCheckoutStepError('');
+          setIsSlotDropdownOpen(false);
         }
       }, [isCheckoutOpen]);
 
@@ -11375,6 +11377,7 @@ function ManagementDashboardView({
                       }
                     }
                     setCheckoutStepError('');
+                    setIsSlotDropdownOpen(false);
                     setCheckoutStepIdx(prev => Math.min(checkoutSteps.length - 1, prev + 1));
                     setTimeout(() => checkoutBodyRef.current?.scrollTo({ top: 0, behavior: 'smooth' }), 10);
                   };
@@ -11615,47 +11618,115 @@ function ManagementDashboardView({
                           </div>
 
                           {todayReservationSlots.length > 0 ? (
-                            <div>
+                            <div className="relative">
                               <div className="flex items-center justify-between gap-2 mb-1.5">
                                 <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
-                                  {t(`Scegli la fascia oraria di oggi (${openTodaySlots.length} disponibili):`, `Choose today's 15-min slot (${openTodaySlots.length} available):`)}
+                                  {t(`Fascia oraria di oggi (${openTodaySlots.length} disponibili):`, `Today's time slot (${openTodaySlots.length} available):`)}
                                 </span>
                                 <span className="text-[10px] font-mono text-zinc-400">
                                   {t(`Max ${slotMaxCapacity} ordini/fascia`, `Max ${slotMaxCapacity} orders/slot`)}
                                 </span>
                               </div>
-                              <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5 max-h-40 overflow-y-auto custom-scrollbar pr-1">
-                                {todayReservationSlots.map(slot => {
-                                  const cap = getSlotCapacity(slot.value);
-                                  const isSel = scheduledSlot === slot.value && !cap.full;
-                                  return (
-                                    <button
-                                      key={slot.value}
-                                      type="button"
-                                      disabled={cap.full}
-                                      onClick={() => !cap.full && setScheduledSlot(slot.value)}
-                                      className={`py-2 px-1.5 rounded-xl font-mono text-[11px] font-bold border transition-all flex flex-col items-center leading-tight ${
-                                        cap.full
-                                          ? 'bg-zinc-900/70 text-zinc-600 border-zinc-800 cursor-not-allowed line-through opacity-60'
-                                          : isSel
-                                            ? 'bg-[#ffee00] text-black border-[#ffee00] shadow ring-1 ring-[#ffee00] font-black cursor-pointer'
-                                            : 'bg-[#12151E] text-zinc-200 border-zinc-700 hover:border-amber-400 hover:text-white cursor-pointer'
-                                      }`}
-                                    >
-                                      <span>{slot.value}</span>
-                                      {cap.full ? (
-                                        <span className="text-[9px] font-sans font-bold text-red-400 no-underline mt-0.5">
-                                          {t('Completo', 'Full')}
+
+                              {/* Bottone elenco a comparsa */}
+                              <button
+                                type="button"
+                                aria-expanded={isSlotDropdownOpen}
+                                onClick={() => setIsSlotDropdownOpen(prev => !prev)}
+                                className={`w-full flex items-center justify-between gap-2 px-3.5 py-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                                  isSlotDropdownOpen
+                                    ? 'bg-[#12151E] border-[#ffee00] ring-1 ring-[#ffee00]/50 shadow-lg'
+                                    : scheduledSlot
+                                      ? 'bg-[#12151E] border-[#ffee00]/60 hover:border-[#ffee00]'
+                                      : 'bg-[#12151E] border-zinc-700 hover:border-zinc-500'
+                                }`}
+                              >
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                  <span className="text-base shrink-0">🕒</span>
+                                  <div className="min-w-0">
+                                    <span className="font-mono font-black text-sm text-white block truncate">
+                                      {scheduledSlot || t('Seleziona una fascia oraria...', 'Select a time slot...')}
+                                    </span>
+                                    {scheduledSlot && (() => {
+                                      const selCap = getSlotCapacity(scheduledSlot);
+                                      return (
+                                        <span className={`text-[10px] font-medium block ${selCap.remaining <= 3 ? 'text-amber-400' : 'text-emerald-400'}`}>
+                                          {selCap.remaining <= 3
+                                            ? t(`Rimasti solo ${selCap.remaining} posti`, `Only ${selCap.remaining} left`)
+                                            : t('Disponibile per oggi', 'Available today')}
                                         </span>
-                                      ) : cap.remaining <= 3 ? (
-                                        <span className={`text-[9px] font-sans font-bold mt-0.5 ${isSel ? 'text-zinc-900' : 'text-amber-400'}`}>
-                                          {t(`Rimasti ${cap.remaining}`, `${cap.remaining} left`)}
+                                      );
+                                    })()}
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-2 shrink-0">
+                                  <span className="text-[10px] font-bold text-[#ffee00] uppercase">
+                                    {isSlotDropdownOpen ? t('Chiudi', 'Close') : t('Cambia', 'Choose')}
+                                  </span>
+                                  <svg
+                                    className={`w-4 h-4 text-zinc-300 transition-transform duration-200 ${isSlotDropdownOpen ? 'rotate-180 text-[#ffee00]' : ''}`}
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                  >
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 9l-7 7-7-7" />
+                                  </svg>
+                                </div>
+                              </button>
+
+                              {/* Elenco apribile delle fasce orarie */}
+                              {isSlotDropdownOpen && (
+                                <div
+                                  className="mt-2 bg-[#12151E] border border-zinc-700/90 rounded-2xl shadow-2xl max-h-56 overflow-y-auto overscroll-contain custom-scrollbar p-1.5 space-y-1 animate-in fade-in duration-150"
+                                  style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}
+                                >
+                                  {todayReservationSlots.map(slot => {
+                                    const cap = getSlotCapacity(slot.value);
+                                    const isSel = scheduledSlot === slot.value && !cap.full;
+                                    return (
+                                      <button
+                                        key={slot.value}
+                                        type="button"
+                                        disabled={cap.full}
+                                        onClick={() => {
+                                          if (cap.full) return;
+                                          setScheduledSlot(slot.value);
+                                          setIsSlotDropdownOpen(false);
+                                          setCheckoutStepError('');
+                                        }}
+                                        className={`w-full px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 text-left transition-all ${
+                                          cap.full
+                                            ? 'bg-zinc-900/50 text-zinc-600 cursor-not-allowed opacity-55'
+                                            : isSel
+                                              ? 'bg-[#ffee00] text-black font-black shadow-sm cursor-pointer'
+                                              : 'hover:bg-[#1E2332] text-zinc-200 cursor-pointer'
+                                        }`}
+                                      >
+                                        <span className={`font-mono text-xs sm:text-sm font-bold ${cap.full ? 'line-through' : ''}`}>
+                                          🕒 {slot.value}
                                         </span>
-                                      ) : null}
-                                    </button>
-                                  );
-                                })}
-                              </div>
+                                        {cap.full ? (
+                                          <span className="text-[10px] font-bold text-red-400 bg-red-950/50 border border-red-500/30 px-2 py-0.5 rounded-full">
+                                            {t('Completo', 'Full')}
+                                          </span>
+                                        ) : isSel ? (
+                                          <span className="text-[10px] font-black uppercase bg-black text-[#ffee00] px-2 py-0.5 rounded-full">
+                                            ✓ {t('Selezionata', 'Selected')}
+                                          </span>
+                                        ) : cap.remaining <= 3 ? (
+                                          <span className="text-[10px] font-bold text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded-full">
+                                            {t(`Rimasti ${cap.remaining}`, `${cap.remaining} left`)}
+                                          </span>
+                                        ) : (
+                                          <span className="text-[10px] font-semibold text-emerald-400">
+                                            {t('Disponibile', 'Available')}
+                                          </span>
+                                        )}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              )}
                             </div>
                           ) : (
                             <p className="text-[11px] text-red-400 font-medium">
@@ -13221,6 +13292,6 @@ function ManagementDashboardView({
     root.render(<App />);
   </script>
 
-  <script src="/app.compiled.js?v=22370265" defer></script>
+  <script src="/app.compiled.js?v=fa885c95" defer></script>
 </body>
 </html>

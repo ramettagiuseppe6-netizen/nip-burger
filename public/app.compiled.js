@@ -5606,6 +5606,7 @@ function App() {
     const [paymentStep, setPaymentStep] = useState('input');
     const [checkoutStepIdx, setCheckoutStepIdx] = useState(0);
     const [checkoutStepError, setCheckoutStepError] = useState('');
+    const [isSlotDropdownOpen, setIsSlotDropdownOpen] = useState(false);
     const checkoutBodyRef = useRef(null);
     const [paymentMethod, setPaymentMethod] = useState('cash');
     const [orderTiming, setOrderTiming] = useState('now'); // 'now' | 'scheduled'
@@ -5792,6 +5793,7 @@ function App() {
         if (isCheckoutOpen) {
             setCheckoutStepIdx(0);
             setCheckoutStepError('');
+            setIsSlotDropdownOpen(false);
         }
     }, [isCheckoutOpen]);
     const [soundEnabled, setSoundEnabled] = useState(true);
@@ -7754,6 +7756,7 @@ function App() {
                                 }
                             }
                             setCheckoutStepError('');
+                            setIsSlotDropdownOpen(false);
                             setCheckoutStepIdx(prev => Math.min(checkoutSteps.length - 1, prev + 1));
                             setTimeout(() => checkoutBodyRef.current?.scrollTo({ top: 0, behavior: 'smooth' }), 10);
                         };
@@ -7877,21 +7880,50 @@ function App() {
                                             React.createElement("div", { className: "bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2 text-[11px] text-amber-200 flex items-start gap-2" },
                                                 React.createElement("span", { className: "shrink-0" }, "\uD83D\uDD12"),
                                                 React.createElement("span", null, t('Prenotazione valida solo per oggi e solo con pagamento online immediato (Carta, Apple Pay / Google Pay o PayPal) per evitare overbooking.', 'Reservations are valid for today only and require instant online payment to prevent overbooking.'))),
-                                            todayReservationSlots.length > 0 ? (React.createElement("div", null,
+                                            todayReservationSlots.length > 0 ? (React.createElement("div", { className: "relative" },
                                                 React.createElement("div", { className: "flex items-center justify-between gap-2 mb-1.5" },
-                                                    React.createElement("span", { className: "text-[10px] font-bold text-zinc-400 uppercase tracking-wider" }, t(`Scegli la fascia oraria di oggi (${openTodaySlots.length} disponibili):`, `Choose today's 15-min slot (${openTodaySlots.length} available):`)),
+                                                    React.createElement("span", { className: "text-[10px] font-bold text-zinc-400 uppercase tracking-wider" }, t(`Fascia oraria di oggi (${openTodaySlots.length} disponibili):`, `Today's time slot (${openTodaySlots.length} available):`)),
                                                     React.createElement("span", { className: "text-[10px] font-mono text-zinc-400" }, t(`Max ${slotMaxCapacity} ordini/fascia`, `Max ${slotMaxCapacity} orders/slot`))),
-                                                React.createElement("div", { className: "grid grid-cols-3 sm:grid-cols-4 gap-1.5 max-h-40 overflow-y-auto custom-scrollbar pr-1" }, todayReservationSlots.map(slot => {
+                                                React.createElement("button", { type: "button", "aria-expanded": isSlotDropdownOpen, onClick: () => setIsSlotDropdownOpen(prev => !prev), className: `w-full flex items-center justify-between gap-2 px-3.5 py-3 rounded-2xl border text-left transition-all cursor-pointer ${isSlotDropdownOpen
+                                                        ? 'bg-[#12151E] border-[#ffee00] ring-1 ring-[#ffee00]/50 shadow-lg'
+                                                        : scheduledSlot
+                                                            ? 'bg-[#12151E] border-[#ffee00]/60 hover:border-[#ffee00]'
+                                                            : 'bg-[#12151E] border-zinc-700 hover:border-zinc-500'}` },
+                                                    React.createElement("div", { className: "flex items-center gap-2.5 min-w-0" },
+                                                        React.createElement("span", { className: "text-base shrink-0" }, "\uD83D\uDD52"),
+                                                        React.createElement("div", { className: "min-w-0" },
+                                                            React.createElement("span", { className: "font-mono font-black text-sm text-white block truncate" }, scheduledSlot || t('Seleziona una fascia oraria...', 'Select a time slot...')),
+                                                            scheduledSlot && (() => {
+                                                                const selCap = getSlotCapacity(scheduledSlot);
+                                                                return (React.createElement("span", { className: `text-[10px] font-medium block ${selCap.remaining <= 3 ? 'text-amber-400' : 'text-emerald-400'}` }, selCap.remaining <= 3
+                                                                    ? t(`Rimasti solo ${selCap.remaining} posti`, `Only ${selCap.remaining} left`)
+                                                                    : t('Disponibile per oggi', 'Available today')));
+                                                            })())),
+                                                    React.createElement("div", { className: "flex items-center gap-2 shrink-0" },
+                                                        React.createElement("span", { className: "text-[10px] font-bold text-[#ffee00] uppercase" }, isSlotDropdownOpen ? t('Chiudi', 'Close') : t('Cambia', 'Choose')),
+                                                        React.createElement("svg", { className: `w-4 h-4 text-zinc-300 transition-transform duration-200 ${isSlotDropdownOpen ? 'rotate-180 text-[#ffee00]' : ''}`, fill: "none", stroke: "currentColor", viewBox: "0 0 24 24" },
+                                                            React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: "2.5", d: "M19 9l-7 7-7-7" })))),
+                                                isSlotDropdownOpen && (React.createElement("div", { className: "mt-2 bg-[#12151E] border border-zinc-700/90 rounded-2xl shadow-2xl max-h-56 overflow-y-auto overscroll-contain custom-scrollbar p-1.5 space-y-1 animate-in fade-in duration-150", style: { WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' } }, todayReservationSlots.map(slot => {
                                                     const cap = getSlotCapacity(slot.value);
                                                     const isSel = scheduledSlot === slot.value && !cap.full;
-                                                    return (React.createElement("button", { key: slot.value, type: "button", disabled: cap.full, onClick: () => !cap.full && setScheduledSlot(slot.value), className: `py-2 px-1.5 rounded-xl font-mono text-[11px] font-bold border transition-all flex flex-col items-center leading-tight ${cap.full
-                                                            ? 'bg-zinc-900/70 text-zinc-600 border-zinc-800 cursor-not-allowed line-through opacity-60'
+                                                    return (React.createElement("button", { key: slot.value, type: "button", disabled: cap.full, onClick: () => {
+                                                            if (cap.full)
+                                                                return;
+                                                            setScheduledSlot(slot.value);
+                                                            setIsSlotDropdownOpen(false);
+                                                            setCheckoutStepError('');
+                                                        }, className: `w-full px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 text-left transition-all ${cap.full
+                                                            ? 'bg-zinc-900/50 text-zinc-600 cursor-not-allowed opacity-55'
                                                             : isSel
-                                                                ? 'bg-[#ffee00] text-black border-[#ffee00] shadow ring-1 ring-[#ffee00] font-black cursor-pointer'
-                                                                : 'bg-[#12151E] text-zinc-200 border-zinc-700 hover:border-amber-400 hover:text-white cursor-pointer'}` },
-                                                        React.createElement("span", null, slot.value),
-                                                        cap.full ? (React.createElement("span", { className: "text-[9px] font-sans font-bold text-red-400 no-underline mt-0.5" }, t('Completo', 'Full'))) : cap.remaining <= 3 ? (React.createElement("span", { className: `text-[9px] font-sans font-bold mt-0.5 ${isSel ? 'text-zinc-900' : 'text-amber-400'}` }, t(`Rimasti ${cap.remaining}`, `${cap.remaining} left`))) : null));
-                                                })))) : (React.createElement("p", { className: "text-[11px] text-red-400 font-medium" }, t('Non ci sono più fasce orarie disponibili per oggi.', 'No time slots remaining for today.')))))))),
+                                                                ? 'bg-[#ffee00] text-black font-black shadow-sm cursor-pointer'
+                                                                : 'hover:bg-[#1E2332] text-zinc-200 cursor-pointer'}` },
+                                                        React.createElement("span", { className: `font-mono text-xs sm:text-sm font-bold ${cap.full ? 'line-through' : ''}` },
+                                                            "\uD83D\uDD52 ",
+                                                            slot.value),
+                                                        cap.full ? (React.createElement("span", { className: "text-[10px] font-bold text-red-400 bg-red-950/50 border border-red-500/30 px-2 py-0.5 rounded-full" }, t('Completo', 'Full'))) : isSel ? (React.createElement("span", { className: "text-[10px] font-black uppercase bg-black text-[#ffee00] px-2 py-0.5 rounded-full" },
+                                                            "\u2713 ",
+                                                            t('Selezionata', 'Selected'))) : cap.remaining <= 3 ? (React.createElement("span", { className: "text-[10px] font-bold text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded-full" }, t(`Rimasti ${cap.remaining}`, `${cap.remaining} left`))) : (React.createElement("span", { className: "text-[10px] font-semibold text-emerald-400" }, t('Disponibile', 'Available')))));
+                                                }))))) : (React.createElement("p", { className: "text-[11px] text-red-400 font-medium" }, t('Non ci sono più fasce orarie disponibili per oggi.', 'No time slots remaining for today.')))))))),
                                 currentCheckoutStep.id === 'customer' && (React.createElement("div", { className: "space-y-3.5 animate-in fade-in duration-150" },
                                     React.createElement("div", null,
                                         React.createElement("label", { className: "block text-xs font-bold text-zinc-300 mb-1" }, "Nome e Cognome *"),
