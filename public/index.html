@@ -56,7 +56,7 @@
   </script>
 
   <!-- Local Compiled Tailwind CSS & React Vendor Scripts (Zero CDN dependency) -->
-  <link rel="stylesheet" href="/vendor/tailwind.css?v=0644b96e">
+  <link rel="stylesheet" href="/vendor/tailwind.css?v=2841902c">
   <script src="/vendor/react.production.min.js"></script>
   <script src="/vendor/react-dom.production.min.js"></script>
   <script src="/vendor/confetti.browser.js"></script>
@@ -121,6 +121,13 @@
     .custom-scrollbar::-webkit-scrollbar-thumb {
       background: #374151;
       border-radius: 9999px;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
     .glass-scrolled {
       background: rgba(255, 255, 255, 0.88);
@@ -9789,16 +9796,52 @@ function ManagementDashboardView({
                       </div>
                     </div>
 
-                    {/* SELEZIONE DELLA CATEGORIA (BEN VISIBILE E MAI TAGLIATA SU DESKTOP E MOBILE) */}
-                    <div className="bg-white/85 backdrop-blur-sm p-2.5 sm:p-3 rounded-3xl border border-zinc-200/90 shadow-sm mb-8 sm:mb-10">
-                      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5">
-                        {INITIAL_CATEGORIES.map((cat, idx) => (
+                    {/* SELEZIONE CATEGORIA MOBILE: RAIL ORIZZONTALE COMPATTO CON MASCOTTE */}
+                    <div className="sm:hidden -mx-4 px-4 mb-6">
+                      <div className="flex items-stretch gap-2 overflow-x-auto no-scrollbar snap-x py-1">
+                        {INITIAL_CATEGORIES.map(cat => {
+                          const isSel = selectedCategory === cat.id;
+                          const mobileShortLabel =
+                            cat.id === 'combo' ? t('Combo', 'Combo')
+                            : cat.id === 'burgers' ? 'Smash'
+                            : cat.id === 'novita' ? 'GTA VI'
+                            : cat.id === 'sides' ? t('Sfizi', 'Sides')
+                            : cat.id === 'drinks' ? t('Bibite', 'Drinks')
+                            : cat.id === 'sauces' ? t('Salse', 'Sauces')
+                            : t('Dolci', 'Desserts');
+                          return (
+                            <button
+                              key={cat.id}
+                              type="button"
+                              onClick={() => setSelectedCategory(cat.id)}
+                              className={`shrink-0 snap-start w-[76px] py-2 px-1.5 rounded-2xl flex flex-col items-center justify-between gap-1 transition-all active:scale-95 cursor-pointer border ${
+                                isSel
+                                  ? 'bg-[#ffee00] text-zinc-950 font-black border-zinc-950 shadow-md scale-[1.02]'
+                                  : 'bg-white/85 backdrop-blur-md text-zinc-700 font-bold border-zinc-200/90 shadow-sm hover:border-zinc-400'
+                              }`}
+                            >
+                              <img
+                                src={MASCOT_BY_CATEGORY[cat.id] || MASCOT_BY_CATEGORY.combo}
+                                alt=""
+                                className="w-10 h-11 object-contain pointer-events-none drop-shadow-sm"
+                              />
+                              <span className="text-[11px] leading-none tracking-tight truncate w-full text-center">
+                                {mobileShortLabel}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* SELEZIONE DELLA CATEGORIA DESKTOP (INVARIATA SU DESKTOP) */}
+                    <div className="hidden sm:block bg-white/85 backdrop-blur-sm p-3 rounded-3xl border border-zinc-200/90 shadow-sm mb-10">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        {INITIAL_CATEGORIES.map(cat => (
                           <button
                             key={cat.id}
                             onClick={() => setSelectedCategory(cat.id)}
-                            className={`px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-2xl text-[11px] sm:text-sm font-bold leading-snug text-center transition-all cursor-pointer border-2 flex items-center justify-center gap-1.5 sm:gap-2 ${
-                              idx === INITIAL_CATEGORIES.length - 1 && INITIAL_CATEGORIES.length % 2 === 1 ? 'col-span-2 sm:col-span-1' : ''
-                            } ${
+                            className={`px-4 py-2.5 rounded-2xl text-sm font-bold leading-snug text-center transition-all cursor-pointer border-2 flex items-center justify-center gap-2 ${
                               selectedCategory === cat.id
                                 ? 'bg-[#ffee00] text-zinc-950 font-black border-zinc-950 shadow-md'
                                 : 'bg-white text-zinc-800 hover:bg-amber-50 hover:text-zinc-950 border-zinc-200/90 hover:border-zinc-400 shadow-sm'
@@ -9807,7 +9850,7 @@ function ManagementDashboardView({
                             <img
                               src={MASCOT_BY_CATEGORY[cat.id] || MASCOT_BY_CATEGORY.combo}
                               alt=""
-                              className="w-6 h-7 sm:w-7 sm:h-8 object-contain shrink-0 pointer-events-none"
+                              className="w-7 h-8 object-contain shrink-0 pointer-events-none"
                             />
                             <span className="text-left leading-tight">{cat.id === 'desserts' ? t('Dolci', 'Desserts & Shakes') : trLabel(cat.name)}</span>
                           </button>
@@ -12867,6 +12910,6 @@ function ManagementDashboardView({
     root.render(<App />);
   </script>
 
-  <script src="/app.compiled.js?v=fbfe741b" defer></script>
+  <script src="/app.compiled.js?v=a77e8b40" defer></script>
 </body>
 </html>
