@@ -56,7 +56,7 @@
   </script>
 
   <!-- Local Compiled Tailwind CSS & React Vendor Scripts (Zero CDN dependency) -->
-  <link rel="stylesheet" href="/vendor/tailwind.css?v=2841902c">
+  <link rel="stylesheet" href="/vendor/tailwind.css?v=5a031bd6">
   <script src="/vendor/react.production.min.js"></script>
   <script src="/vendor/react-dom.production.min.js"></script>
   <script src="/vendor/confetti.browser.js"></script>
@@ -7794,6 +7794,9 @@ function ManagementDashboardView({
 
       // Payment & Same-day Reservation States
       const [paymentStep, setPaymentStep] = useState('input');
+      const [checkoutStepIdx, setCheckoutStepIdx] = useState(0);
+      const [checkoutStepError, setCheckoutStepError] = useState('');
+      const checkoutBodyRef = useRef(null);
       const [paymentMethod, setPaymentMethod] = useState('cash');
       const [orderTiming, setOrderTiming] = useState('now'); // 'now' | 'scheduled'
       const [scheduledSlot, setScheduledSlot] = useState('');
@@ -7974,6 +7977,13 @@ function ManagementDashboardView({
           setOrderTiming('now');
         }
       }, [isCheckoutOpen, activeStoreSchedule, canBookToday, orderTiming]);
+
+      useEffect(() => {
+        if (isCheckoutOpen) {
+          setCheckoutStepIdx(0);
+          setCheckoutStepError('');
+        }
+      }, [isCheckoutOpen]);
 
       const [soundEnabled, setSoundEnabled] = useState(true);
 
@@ -11272,42 +11282,219 @@ function ManagementDashboardView({
             </aside>
           )}
 
-          {/* CHECKOUT MODAL */}
+          {/* CHECKOUT MODAL (STEP-BY-STEP WIZARD COME PRODUCT MODAL) */}
           {isCheckoutOpen && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 overflow-hidden">
               <div className="fixed inset-0 bg-black/80 backdrop-blur-md" onClick={() => setIsCheckoutOpen(false)}></div>
-              <div
-                className="relative bg-[#141720] mobile-liquid-glass-modal border border-zinc-700 rounded-3xl max-w-lg w-full max-h-[82dvh] sm:max-h-[86vh] overflow-y-auto overscroll-contain custom-scrollbar p-4 sm:p-6 z-10 shadow-2xl"
-                style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}
-              >
-                {paymentStep === 'input' && (
-                  <form onSubmit={handleStartPayment} className="space-y-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5">
-                        <img
-                          src="/images/mascot/mascot-checkout.png"
-                          alt="Checkout"
-                          className="w-11 h-12 sm:w-12 sm:h-14 object-contain shrink-0 drop-shadow"
-                        />
-                        <h3 className="font-display font-black text-xl text-white">{t('Conferma & Paga', 'Confirm & Pay')}</h3>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setIsCheckoutOpen(false)}
-                        className="w-8 h-8 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 flex items-center justify-center text-xs cursor-pointer"
-                      >
-                        ✕
-                      </button>
-                    </div>
+              <div className="relative bg-[#141720] mobile-liquid-glass-modal border border-zinc-700/90 rounded-3xl max-w-md sm:max-w-lg md:max-w-xl w-full overflow-hidden shadow-2xl z-10 flex flex-col max-h-[82dvh] sm:max-h-[86vh] animate-in fade-in zoom-in-95 duration-200">
+                {paymentStep === 'input' && (() => {
+                  const checkoutSteps = [
+                    {
+                      id: 'timing',
+                      short: t('Sede & Orario', 'Store & Time'),
+                      title: t('Sede & Orario', 'Store & Timing'),
+                      subtitle: t('Conferma bottega, modalità di ritiro e fascia oraria', 'Confirm store, fulfillment mode and time slot'),
+                      icon: '📍',
+                    },
+                    {
+                      id: 'customer',
+                      short: t('Dati', 'Details'),
+                      title: t('I tuoi Dati', 'Your Contact Details'),
+                      subtitle: t('Necessari per ricevuta email e stato live della comanda', 'Needed for your email receipt and live order tracker'),
+                      icon: '👤',
+                    },
+                    ...(orderType === 'domicilio'
+                      ? [{
+                          id: 'address',
+                          short: t('Indirizzo', 'Address'),
+                          title: t('Indirizzo di Consegna', 'Delivery Address'),
+                          subtitle: t('Controlla la copertura entro 5 km dalla bottega', 'Verify delivery coverage within 5 km of the store'),
+                          icon: '🛵',
+                        }]
+                      : []),
+                    {
+                      id: 'payment',
+                      short: t('Pagamento', 'Payment'),
+                      title: t('Riepilogo & Pagamento', 'Summary & Payment'),
+                      subtitle: t('Controlla il totale e scegli come pagare', 'Review your order and choose payment method'),
+                      icon: '💳',
+                    },
+                  ];
 
-                    {/* BOTTEGA DI PREPARAZIONE */}
-                    <div className="bg-[#1A1E29] p-3 rounded-2xl border border-zinc-700/80 flex items-center justify-between text-xs">
-                      <div>
-                        <span className="text-zinc-400 block text-[10px] uppercase font-bold tracking-wider">Bottega di preparazione</span>
-                        <span className="font-bold text-white text-sm">
-                          📍 {STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name || 'Catania'}
-                        </span>
-                        <span className="text-[11px] text-zinc-400 block">
+                  const safeCheckoutIdx = Math.min(Math.max(0, checkoutStepIdx), checkoutSteps.length - 1);
+                  const currentCheckoutStep = checkoutSteps[safeCheckoutIdx];
+                  const isLastCheckoutStep = safeCheckoutIdx === checkoutSteps.length - 1;
+                  const checkoutProgressPct = Math.round(((safeCheckoutIdx + 1) / checkoutSteps.length) * 100);
+
+                  const validateAndAdvanceCheckout = () => {
+                    if (currentCheckoutStep.id === 'timing') {
+                      if (orderTiming === 'now' && activeStoreSchedule && !activeStoreSchedule.isOpen) {
+                        setCheckoutStepError(activeStoreSchedule.errorMessage);
+                        return;
+                      }
+                      if (orderTiming === 'scheduled' && (!scheduledSlot || getSlotCapacity(scheduledSlot).full)) {
+                        setCheckoutStepError(t('Seleziona una fascia oraria valida per oggi.', 'Please select a valid time slot for today.'));
+                        return;
+                      }
+                    } else if (currentCheckoutStep.id === 'customer') {
+                      const cleanN = (customerName || '').replace(/[<>]/g, '').trim();
+                      if (!cleanN) {
+                        setCheckoutStepError(t('Inserisci il tuo Nome e Cognome per proseguire.', 'Please enter your full name to continue.'));
+                        return;
+                      }
+                      const emailCheck = validateClientEmail(customerEmail);
+                      if (!emailCheck.valid) {
+                        setCheckoutStepError(emailCheck.error);
+                        return;
+                      }
+                      const phoneCheck = validateClientPhoneNumber(customerPhone);
+                      if (!phoneCheck.valid) {
+                        setCheckoutStepError(phoneCheck.error);
+                        return;
+                      }
+                    } else if (currentCheckoutStep.id === 'address') {
+                      const cleanStreet = (deliveryStreet || '').replace(/[<>]/g, '').trim();
+                      const cleanCivico = (deliveryCivico || '').replace(/[<>]/g, '').trim();
+                      const cleanCap = (deliveryCap || '').replace(/[^\d]/g, '').trim();
+                      if (!cleanStreet) {
+                        setCheckoutStepError(t('Inserisci la Via / Piazza di consegna.', 'Please enter your delivery street.'));
+                        return;
+                      }
+                      if (!cleanCivico) {
+                        setCheckoutStepError(t('Il Numero Civico è obbligatorio.', 'Street number is required.'));
+                        return;
+                      }
+                      if (cleanCap.length !== 5) {
+                        setCheckoutStepError(t('Inserisci un CAP valido di 5 cifre.', 'Please enter a valid 5-digit postal code.'));
+                        return;
+                      }
+                      const coverage = checkDeliveryCoverage(selectedStoreId, deliveryCap, deliveryStreet);
+                      if (!coverage.isDeliverable) {
+                        setCheckoutStepError(coverage.message || t('Indirizzo fuori dal raggio di 5 km.', 'Address outside 5 km delivery radius.'));
+                        return;
+                      }
+                    }
+                    setCheckoutStepError('');
+                    setCheckoutStepIdx(prev => Math.min(checkoutSteps.length - 1, prev + 1));
+                    setTimeout(() => checkoutBodyRef.current?.scrollTo({ top: 0, behavior: 'smooth' }), 10);
+                  };
+
+                  const goPrevCheckout = () => {
+                    setCheckoutStepError('');
+                    setCheckoutStepIdx(prev => Math.max(0, prev - 1));
+                    setTimeout(() => checkoutBodyRef.current?.scrollTo({ top: 0, behavior: 'smooth' }), 10);
+                  };
+
+                  return (
+                    <form
+                      noValidate
+                      onSubmit={(e) => {
+                        if (!isLastCheckoutStep) {
+                          e.preventDefault();
+                          validateAndAdvanceCheckout();
+                          return;
+                        }
+                        handleStartPayment(e);
+                      }}
+                      className="flex flex-col flex-1 min-h-0"
+                    >
+                      {/* Header Fisso con Totale & Barra Progresso */}
+                      <div className="p-4 sm:p-5 pb-3 border-b border-zinc-800/80 bg-[#171A24]/90 shrink-0">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <img
+                              src="/images/mascot/mascot-checkout.png"
+                              alt="Checkout"
+                              className="w-10 h-11 sm:w-12 sm:h-13 object-contain shrink-0 drop-shadow"
+                            />
+                            <div className="min-w-0">
+                              <span className="text-[10px] font-display font-black text-[#ffee00] uppercase tracking-wider block">
+                                {t(`Passaggio ${safeCheckoutIdx + 1} di ${checkoutSteps.length}`, `Step ${safeCheckoutIdx + 1} of ${checkoutSteps.length}`)}
+                              </span>
+                              <h3 className="font-display font-black text-lg sm:text-xl text-white leading-tight truncate">
+                                {t('Conferma & Paga', 'Confirm & Pay')}
+                              </h3>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <div className="bg-black/75 border border-[#ffee00]/40 px-2.5 py-1 rounded-2xl text-right">
+                              <span className="text-[9px] text-zinc-400 block leading-none">{t('Totale ora', 'Total')}</span>
+                              <span className="font-mono font-black text-xs sm:text-sm text-[#ffee00] whitespace-nowrap">€{totalAmount.toFixed(2)}</span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setIsCheckoutOpen(false)}
+                              className="w-8 h-8 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 flex items-center justify-center text-xs cursor-pointer"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Barra progresso + Indicatori Passaggi */}
+                        <div className="mt-3 space-y-2">
+                          <div className="h-1.5 w-full bg-zinc-800 rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-[#ffee00] rounded-full transition-all duration-300"
+                              style={{ width: `${checkoutProgressPct}%` }}
+                            />
+                          </div>
+                          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                            {checkoutSteps.map((st, idx) => {
+                              const isCur = idx === safeCheckoutIdx;
+                              const isDone = idx < safeCheckoutIdx;
+                              return (
+                                <button
+                                  key={st.id}
+                                  type="button"
+                                  disabled={idx > safeCheckoutIdx}
+                                  onClick={() => {
+                                    if (idx < safeCheckoutIdx) {
+                                      setCheckoutStepError('');
+                                      setCheckoutStepIdx(idx);
+                                    }
+                                  }}
+                                  className={`px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center gap-1 shrink-0 transition-all ${
+                                    isCur
+                                      ? 'bg-[#ffee00] text-black font-black shadow-sm'
+                                      : isDone
+                                        ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 cursor-pointer hover:bg-emerald-500/25'
+                                        : 'bg-zinc-900/70 text-zinc-500 border border-zinc-800 cursor-default'
+                                  }`}
+                                >
+                                  <span>{isDone ? '✓' : st.icon}</span>
+                                  <span>{st.short}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Corpo Scorrevole Singolo Passaggio */}
+                      <div
+                        ref={checkoutBodyRef}
+                        className="p-4 sm:p-5 md:p-6 overflow-y-auto overscroll-contain space-y-4 custom-scrollbar flex-1 min-h-0 text-xs md:text-sm"
+                        style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}
+                      >
+                        <div className="space-y-0.5">
+                          <h4 className="font-display font-black text-base sm:text-lg md:text-xl text-white flex items-center gap-2">
+                            <span>{currentCheckoutStep.icon}</span>
+                            <span>{currentCheckoutStep.title}</span>
+                          </h4>
+                          <p className="text-[11px] md:text-xs text-zinc-400">{currentCheckoutStep.subtitle}</p>
+                        </div>
+
+                        {currentCheckoutStep.id === 'timing' && (
+                          <div className="space-y-4 animate-in fade-in duration-150">
+                            {/* BOTTEGA DI PREPARAZIONE */}
+                            <div className="bg-[#1A1E29] p-3 rounded-2xl border border-zinc-700/80 flex items-center justify-between text-xs">
+                              <div>
+                                <span className="text-zinc-400 block text-[10px] uppercase font-bold tracking-wider">Bottega di preparazione</span>
+                                <span className="font-bold text-white text-sm">
+                                  📍 {STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name || 'Catania'}
+                                </span>
+                                <span className="text-[11px] text-zinc-400 block">
                           {STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.address}
                         </span>
                       </div>
@@ -11472,7 +11659,11 @@ function ManagementDashboardView({
                         </div>
                       )}
                     </div>
+                          </div>
+                        )}
 
+                        {currentCheckoutStep.id === 'customer' && (
+                          <div className="space-y-3.5 animate-in fade-in duration-150">
                     <div>
                       <label className="block text-xs font-bold text-zinc-300 mb-1">Nome e Cognome *</label>
                       <input 
@@ -11549,8 +11740,12 @@ function ManagementDashboardView({
                         );
                       })()}
                     </div>
-                    {/* INDIRIZZO DI CONSEGNA STRUTTURATO (SOLO SE DOMICILIO) */}
-                    {orderType === 'domicilio' && (
+                          </div>
+                        )}
+
+                        {/* INDIRIZZO DI CONSEGNA STRUTTURATO (SOLO SE DOMICILIO) */}
+                        {currentCheckoutStep.id === 'address' && orderType === 'domicilio' && (
+                          <div className="animate-in fade-in duration-150">
                       <div className="space-y-3 bg-[#171A24] p-3.5 rounded-2xl border border-zinc-700/80">
                         <div className="flex items-center justify-between border-b border-zinc-700/80 pb-2">
                           <span className="font-display font-bold text-xs text-white flex items-center gap-1.5">
@@ -11755,10 +11950,51 @@ function ManagementDashboardView({
                           />
                         </div>
                       </div>
+                          </div>
                     )}
 
                     {/* SELETTORE MODALITÀ DI PAGAMENTO: ONLINE (CARTA, APPLE PAY, PAYPAL) O CONTANTI/POS */}
-                    <div className="pt-1">
+                    {currentCheckoutStep.id === 'payment' && (
+                      <div className="space-y-4 animate-in fade-in duration-150">
+                        {/* Riepilogo Compatto Prima del Pagamento */}
+                        <div className="bg-[#181C26] border border-zinc-700/80 rounded-2xl p-3.5 space-y-2 text-xs">
+                          <div className="flex items-center justify-between text-zinc-300">
+                            <span className="font-bold text-white">
+                              📍 {STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name} • {orderType === 'asporto' ? t('🛍️ Ritiro', '🛍️ Pickup') : t('🛵 Domicilio', '🛵 Delivery')}
+                            </span>
+                            <span className="text-[11px] font-mono text-amber-300 font-bold">
+                              {orderTiming === 'scheduled' ? `📅 ${scheduledSlot}` : `⚡ ${t('Subito', 'ASAP')}`}
+                            </span>
+                          </div>
+                          <div className="text-[11px] text-zinc-400 truncate">
+                            👤 {customerName} • {customerPhone}
+                            {orderType === 'domicilio' && deliveryStreet ? ` • ${deliveryStreet}, ${deliveryCivico} (${deliveryCap})` : ''}
+                          </div>
+                          <div className="pt-2 border-t border-zinc-700/70 space-y-1">
+                            <div className="flex justify-between text-[11px] text-zinc-400">
+                              <span>{t('Subtotale', 'Subtotal')} ({totalCartCount} {totalCartCount === 1 ? t('articolo', 'item') : t('articoli', 'items')})</span>
+                              <span className="font-mono text-zinc-200">€{subtotal.toFixed(2)}</span>
+                            </div>
+                            {discountAmount > 0 && (
+                              <div className="flex justify-between text-[11px] text-emerald-400">
+                                <span>{t('Sconto promo', 'Promo discount')}</span>
+                                <span className="font-mono">-€{discountAmount.toFixed(2)}</span>
+                              </div>
+                            )}
+                            {orderType === 'domicilio' && (
+                              <div className="flex justify-between text-[11px] text-zinc-400">
+                                <span>{t('Consegna', 'Delivery fee')}</span>
+                                <span className="font-mono text-zinc-200">{deliveryFee === 0 ? t('Gratis', 'Free') : `€${deliveryFee.toFixed(2)}`}</span>
+                              </div>
+                            )}
+                            <div className="flex justify-between font-black text-sm text-white pt-1">
+                              <span>{t('Totale da pagare', 'Total due')}</span>
+                              <span className="font-mono text-[#ffee00]">€{totalAmount.toFixed(2)}</span>
+                            </div>
+                          </div>
+                        </div>
+
+                    <div className="pt-0.5">
                       <div className="flex items-center justify-between gap-2 mb-2">
                         <label className="text-xs font-bold text-zinc-300">
                           {t('Metodo di Pagamento:', 'Payment Method:')}
@@ -11934,33 +12170,89 @@ function ManagementDashboardView({
                         )}
                       </div>
                     )}
+                      </div>
+                    )}
 
-                    <button
-                      type="submit"
-                      disabled={(orderTiming === 'now' && activeStoreSchedule && !activeStoreSchedule.isOpen) || (orderTiming === 'scheduled' && (!scheduledSlot || getSlotCapacity(scheduledSlot).full || !isOnlinePaymentMethod(paymentMethod))) || (orderType === 'domicilio' && checkDeliveryCoverage(selectedStoreId, deliveryCap, deliveryStreet).status === 'OUT_OF_RANGE')}
-                      className={`w-full font-display font-black text-xs sm:text-sm py-4 rounded-2xl shadow-xl transition-all flex items-center justify-between px-5 cursor-pointer mt-2 ${(orderTiming === 'now' && activeStoreSchedule && !activeStoreSchedule.isOpen) || (orderTiming === 'scheduled' && (!scheduledSlot || getSlotCapacity(scheduledSlot).full || !isOnlinePaymentMethod(paymentMethod))) || (orderType === 'domicilio' && checkDeliveryCoverage(selectedStoreId, deliveryCap, deliveryStreet).status === 'OUT_OF_RANGE') ? 'bg-zinc-800 text-zinc-500 border border-zinc-700 cursor-not-allowed' : 'bg-[#ffee00] hover:bg-[#ffe600] text-black hover:scale-[1.01] active:scale-95'}`}
-                    >
-                      <span>
-                        {orderTiming === 'now' && activeStoreSchedule && !activeStoreSchedule.isOpen
-                          ? activeStoreSchedule.badgeText
-                          : (orderTiming === 'scheduled'
-                              ? t(`Paga Ora e Prenota (${scheduledSlot})`, `Pay Now & Book (${scheduledSlot})`)
-                              : (isOnlinePaymentMethod(paymentMethod)
-                                  ? t('Paga Ora Online', 'Pay Now Online')
-                                  : (orderType === 'asporto'
-                                      ? t('Conferma Ordine (Paga alla Cassa)', 'Confirm Order (Pay at Counter)')
-                                      : (paymentMethod === 'cash'
-                                          ? t('Conferma Ordine (Contanti al Rider)', 'Confirm Order (Cash on Delivery)')
-                                          : t('Conferma Ordine (POS al Rider)', 'Confirm Order (Rider POS)')))))}
-                      </span>
-                      <span className="font-mono bg-black text-[#ffee00] px-3 py-1 rounded-xl text-xs">
-                        €{totalAmount.toFixed(2)} →
-                      </span>
-                    </button>
-                  </form>
-                )}
+                      </div>
+
+                      {/* Footer Fisso Navigazione Passaggi */}
+                      <div className="p-4 border-t border-zinc-800 bg-[#171A24] shrink-0 space-y-2.5">
+                        {checkoutStepError && (
+                          <div className="bg-red-950/60 border border-red-500/50 text-red-200 text-[11px] font-medium px-3 py-2 rounded-xl flex items-start gap-2">
+                            <span className="shrink-0">⚠️</span>
+                            <span>{checkoutStepError}</span>
+                          </div>
+                        )}
+
+                        {!isLastCheckoutStep ? (
+                          <div className="flex items-center justify-between gap-3">
+                            <button
+                              type="button"
+                              disabled={safeCheckoutIdx === 0}
+                              onClick={goPrevCheckout}
+                              className={`px-4 py-3 rounded-2xl font-display font-bold text-xs border transition-all ${
+                                safeCheckoutIdx === 0
+                                  ? 'bg-zinc-900 text-zinc-600 border-zinc-800 cursor-not-allowed'
+                                  : 'bg-zinc-800 hover:bg-zinc-700 text-white border-zinc-700 cursor-pointer'
+                              }`}
+                            >
+                              {t('← Indietro', '← Back')}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={validateAndAdvanceCheckout}
+                              className="flex-1 bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-xs sm:text-sm py-3 px-4 rounded-2xl shadow-lg shadow-[#ffee00]/15 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
+                            >
+                              <span>{t('Avanti', 'Next')}</span>
+                              <span>→</span>
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="space-y-2.5">
+                            <div className="flex items-center justify-between gap-3">
+                              <button
+                                type="button"
+                                onClick={goPrevCheckout}
+                                className="px-4 py-2.5 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-display font-bold text-xs border border-zinc-700 cursor-pointer shrink-0 whitespace-nowrap"
+                              >
+                                {t('← Indietro', '← Back')}
+                              </button>
+                              <span className="text-[11px] text-zinc-400 font-medium truncate">
+                                {isOnlinePaymentMethod(paymentMethod)
+                                  ? t('Pagamento crittografato SSL', 'SSL Encrypted Payment')
+                                  : t('Pagamento alla consegna / ritiro', 'Pay on delivery / pickup')}
+                              </span>
+                            </div>
+                            <button
+                              type="submit"
+                              disabled={(orderTiming === 'now' && activeStoreSchedule && !activeStoreSchedule.isOpen) || (orderTiming === 'scheduled' && (!scheduledSlot || getSlotCapacity(scheduledSlot).full || !isOnlinePaymentMethod(paymentMethod))) || (orderType === 'domicilio' && checkDeliveryCoverage(selectedStoreId, deliveryCap, deliveryStreet).status === 'OUT_OF_RANGE')}
+                              className={`w-full font-display font-black text-xs sm:text-sm py-3.5 px-5 rounded-2xl shadow-xl transition-all flex items-center justify-between cursor-pointer ${(orderTiming === 'now' && activeStoreSchedule && !activeStoreSchedule.isOpen) || (orderTiming === 'scheduled' && (!scheduledSlot || getSlotCapacity(scheduledSlot).full || !isOnlinePaymentMethod(paymentMethod))) || (orderType === 'domicilio' && checkDeliveryCoverage(selectedStoreId, deliveryCap, deliveryStreet).status === 'OUT_OF_RANGE') ? 'bg-zinc-800 text-zinc-500 border border-zinc-700 cursor-not-allowed' : 'bg-[#ffee00] hover:bg-[#ffe600] text-black hover:scale-[1.01] active:scale-95'}`}
+                            >
+                              <span>
+                                {orderTiming === 'now' && activeStoreSchedule && !activeStoreSchedule.isOpen
+                                  ? activeStoreSchedule.badgeText
+                                  : (orderTiming === 'scheduled'
+                                      ? t(`Paga Ora e Prenota (${scheduledSlot})`, `Pay Now & Book (${scheduledSlot})`)
+                                      : (isOnlinePaymentMethod(paymentMethod)
+                                          ? t('Paga Ora Online', 'Pay Now Online')
+                                          : (orderType === 'asporto'
+                                              ? t('Conferma Ordine (Paga alla Cassa)', 'Confirm Order (Pay at Counter)')
+                                              : (paymentMethod === 'cash'
+                                                  ? t('Conferma Ordine (Contanti al Rider)', 'Confirm Order (Cash on Delivery)')
+                                                  : t('Conferma Ordine (POS al Rider)', 'Confirm Order (Rider POS)')))))}
+                              </span>
+                              <span className="font-mono bg-black text-[#ffee00] px-3 py-1 rounded-xl text-xs whitespace-nowrap shrink-0 ml-2">
+                                €{totalAmount.toFixed(2)} →
+                              </span>
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </form>
+                  );
+                })()}
                 {paymentStep === 'processing' && (
-                  <div className="text-center py-10 space-y-3">
+                  <div className="p-6 text-center py-12 space-y-3">
                     <div className="w-12 h-12 border-4 border-amber-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
                     <p className="text-xs text-zinc-300">
                       {isOnlinePaymentMethod(paymentMethod)
@@ -11972,7 +12264,7 @@ function ManagementDashboardView({
                   </div>
                 )}
                 {paymentStep === 'success' && (
-                  <div className="text-center py-6 space-y-3">
+                  <div className="p-5 sm:p-6 text-center py-8 space-y-3">
                     <div className="w-14 h-14 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 rounded-full flex items-center justify-center text-3xl mx-auto">
                       ✓
                     </div>
@@ -12910,6 +13202,6 @@ function ManagementDashboardView({
     root.render(<App />);
   </script>
 
-  <script src="/app.compiled.js?v=a77e8b40" defer></script>
+  <script src="/app.compiled.js?v=6eec461b" defer></script>
 </body>
 </html>
