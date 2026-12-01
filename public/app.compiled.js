@@ -7763,12 +7763,10 @@ function App() {
                             setTimeout(() => checkoutBodyRef.current?.scrollTo({ top: 0, behavior: 'smooth' }), 10);
                         };
                         return (React.createElement("form", { noValidate: true, onSubmit: (e) => {
+                                e.preventDefault();
                                 if (!isLastCheckoutStep) {
-                                    e.preventDefault();
                                     validateAndAdvanceCheckout();
-                                    return;
                                 }
-                                handleStartPayment(e);
                             }, className: "flex flex-col flex-1 min-h-0" },
                             React.createElement("div", { className: "p-4 sm:p-5 pb-3 border-b border-zinc-800/80 bg-[#171A24]/90 shrink-0" },
                                 React.createElement("div", { className: "flex items-center justify-between gap-2" },
@@ -7787,7 +7785,7 @@ function App() {
                                 React.createElement("div", { className: "mt-3 space-y-2" },
                                     React.createElement("div", { className: "h-1.5 w-full bg-zinc-800 rounded-full overflow-hidden" },
                                         React.createElement("div", { className: "h-full bg-[#ffee00] rounded-full transition-all duration-300", style: { width: `${checkoutProgressPct}%` } })),
-                                    React.createElement("div", { className: "flex items-center gap-1.5 overflow-x-auto no-scrollbar" }, checkoutSteps.map((st, idx) => {
+                                    React.createElement("div", { className: `grid gap-1.5 ${checkoutSteps.length === 4 ? 'grid-cols-4' : 'grid-cols-3'}` }, checkoutSteps.map((st, idx) => {
                                         const isCur = idx === safeCheckoutIdx;
                                         const isDone = idx < safeCheckoutIdx;
                                         return (React.createElement("button", { key: st.id, type: "button", disabled: idx > safeCheckoutIdx, onClick: () => {
@@ -7795,13 +7793,13 @@ function App() {
                                                     setCheckoutStepError('');
                                                     setCheckoutStepIdx(idx);
                                                 }
-                                            }, className: `px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center gap-1 shrink-0 transition-all ${isCur
+                                            }, className: `px-1.5 sm:px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center justify-center gap-1 min-w-0 transition-all ${isCur
                                                 ? 'bg-[#ffee00] text-black font-black shadow-sm'
                                                 : isDone
                                                     ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 cursor-pointer hover:bg-emerald-500/25'
                                                     : 'bg-zinc-900/70 text-zinc-500 border border-zinc-800 cursor-default'}` },
-                                            React.createElement("span", null, isDone ? '✓' : st.icon),
-                                            React.createElement("span", null, st.short)));
+                                            React.createElement("span", { className: "shrink-0" }, isDone ? '✓' : st.icon),
+                                            React.createElement("span", { className: "truncate" }, st.short)));
                                     })))),
                             React.createElement("div", { ref: checkoutBodyRef, className: "p-4 sm:p-5 md:p-6 overflow-y-auto overscroll-contain space-y-4 custom-scrollbar flex-1 min-h-0 text-xs md:text-sm", style: { WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' } },
                                 React.createElement("div", { className: "space-y-0.5" },
@@ -7824,11 +7822,19 @@ function App() {
                                     React.createElement("div", null,
                                         React.createElement("label", { className: "block text-xs font-bold text-zinc-300 mb-1.5" }, "Modalit\u00E0 di Ricezione Ordine"),
                                         React.createElement("div", { className: "grid grid-cols-2 gap-2" },
-                                            React.createElement("button", { type: "button", onClick: () => setOrderType('asporto'), className: `py-2 px-3 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 ${orderType === 'asporto'
+                                            React.createElement("button", { type: "button", onClick: () => {
+                                                    setOrderType('asporto');
+                                                    localStorage.setItem('nip_order_type', 'asporto');
+                                                    setCheckoutStepError('');
+                                                }, className: `py-2.5 px-3 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${orderType === 'asporto'
                                                     ? 'bg-[#ffee00] text-black border-[#ffee00] shadow-md font-black'
                                                     : 'bg-[#1A1E29] text-zinc-400 border-zinc-700 hover:text-white'}` },
                                                 React.createElement("span", null, "\uD83D\uDECD\uFE0F Ritiro in Sede")),
-                                            React.createElement("button", { type: "button", onClick: () => setOrderType('domicilio'), className: `py-2 px-3 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 ${orderType === 'domicilio'
+                                            React.createElement("button", { type: "button", onClick: () => {
+                                                    setOrderType('domicilio');
+                                                    localStorage.setItem('nip_order_type', 'domicilio');
+                                                    setCheckoutStepError('');
+                                                }, className: `py-2.5 px-3 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${orderType === 'domicilio'
                                                     ? 'bg-[#ffee00] text-black border-[#ffee00] shadow-md font-black'
                                                     : 'bg-[#1A1E29] text-zinc-400 border-zinc-700 hover:text-white'}` },
                                                 React.createElement("span", null,
@@ -8132,19 +8138,27 @@ function App() {
                                 checkoutStepError && (React.createElement("div", { className: "bg-red-950/60 border border-red-500/50 text-red-200 text-[11px] font-medium px-3 py-2 rounded-xl flex items-start gap-2" },
                                     React.createElement("span", { className: "shrink-0" }, "\u26A0\uFE0F"),
                                     React.createElement("span", null, checkoutStepError))),
-                                !isLastCheckoutStep ? (React.createElement("div", { className: "flex items-center justify-between gap-3" },
-                                    React.createElement("button", { type: "button", disabled: safeCheckoutIdx === 0, onClick: goPrevCheckout, className: `px-4 py-3 rounded-2xl font-display font-bold text-xs border transition-all ${safeCheckoutIdx === 0
+                                !isLastCheckoutStep ? (React.createElement("div", { key: "checkout-footer-nav", className: "flex items-center justify-between gap-3" },
+                                    React.createElement("button", { key: "checkout-prev-btn", type: "button", disabled: safeCheckoutIdx === 0, onClick: goPrevCheckout, className: `px-4 py-3 rounded-2xl font-display font-bold text-xs border transition-all ${safeCheckoutIdx === 0
                                             ? 'bg-zinc-900 text-zinc-600 border-zinc-800 cursor-not-allowed'
                                             : 'bg-zinc-800 hover:bg-zinc-700 text-white border-zinc-700 cursor-pointer'}` }, t('← Indietro', '← Back')),
-                                    React.createElement("button", { type: "button", onClick: validateAndAdvanceCheckout, className: "flex-1 bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-xs sm:text-sm py-3 px-4 rounded-2xl shadow-lg shadow-[#ffee00]/15 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95" },
+                                    React.createElement("button", { key: "checkout-next-btn", type: "button", onClick: (e) => {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            validateAndAdvanceCheckout();
+                                        }, className: "flex-1 bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-xs sm:text-sm py-3 px-4 rounded-2xl shadow-lg shadow-[#ffee00]/15 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95" },
                                         React.createElement("span", null, t('Avanti', 'Next')),
-                                        React.createElement("span", null, "\u2192")))) : (React.createElement("div", { className: "space-y-2.5" },
+                                        React.createElement("span", null, "\u2192")))) : (React.createElement("div", { key: "checkout-footer-final", className: "space-y-2.5" },
                                     React.createElement("div", { className: "flex items-center justify-between gap-3" },
-                                        React.createElement("button", { type: "button", onClick: goPrevCheckout, className: "px-4 py-2.5 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-display font-bold text-xs border border-zinc-700 cursor-pointer shrink-0 whitespace-nowrap" }, t('← Indietro', '← Back')),
+                                        React.createElement("button", { key: "checkout-final-prev-btn", type: "button", onClick: goPrevCheckout, className: "px-4 py-2.5 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-display font-bold text-xs border border-zinc-700 cursor-pointer shrink-0 whitespace-nowrap" }, t('← Indietro', '← Back')),
                                         React.createElement("span", { className: "text-[11px] text-zinc-400 font-medium truncate" }, isOnlinePaymentMethod(paymentMethod)
                                             ? t('Pagamento crittografato SSL', 'SSL Encrypted Payment')
                                             : t('Pagamento alla consegna / ritiro', 'Pay on delivery / pickup'))),
-                                    React.createElement("button", { type: "submit", disabled: (orderTiming === 'now' && activeStoreSchedule && !activeStoreSchedule.isOpen) || (orderTiming === 'scheduled' && (!scheduledSlot || getSlotCapacity(scheduledSlot).full || !isOnlinePaymentMethod(paymentMethod))) || (orderType === 'domicilio' && checkDeliveryCoverage(selectedStoreId, deliveryCap, deliveryStreet).status === 'OUT_OF_RANGE'), className: `w-full font-display font-black text-xs sm:text-sm py-3.5 px-5 rounded-2xl shadow-xl transition-all flex items-center justify-between cursor-pointer ${(orderTiming === 'now' && activeStoreSchedule && !activeStoreSchedule.isOpen) || (orderTiming === 'scheduled' && (!scheduledSlot || getSlotCapacity(scheduledSlot).full || !isOnlinePaymentMethod(paymentMethod))) || (orderType === 'domicilio' && checkDeliveryCoverage(selectedStoreId, deliveryCap, deliveryStreet).status === 'OUT_OF_RANGE') ? 'bg-zinc-800 text-zinc-500 border border-zinc-700 cursor-not-allowed' : 'bg-[#ffee00] hover:bg-[#ffe600] text-black hover:scale-[1.01] active:scale-95'}` },
+                                    React.createElement("button", { key: "checkout-confirm-pay-btn", type: "button", onClick: (e) => {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            handleStartPayment(e);
+                                        }, disabled: (orderTiming === 'now' && activeStoreSchedule && !activeStoreSchedule.isOpen) || (orderTiming === 'scheduled' && (!scheduledSlot || getSlotCapacity(scheduledSlot).full || !isOnlinePaymentMethod(paymentMethod))) || (orderType === 'domicilio' && checkDeliveryCoverage(selectedStoreId, deliveryCap, deliveryStreet).status === 'OUT_OF_RANGE'), className: `w-full font-display font-black text-xs sm:text-sm py-3.5 px-5 rounded-2xl shadow-xl transition-all flex items-center justify-between cursor-pointer ${(orderTiming === 'now' && activeStoreSchedule && !activeStoreSchedule.isOpen) || (orderTiming === 'scheduled' && (!scheduledSlot || getSlotCapacity(scheduledSlot).full || !isOnlinePaymentMethod(paymentMethod))) || (orderType === 'domicilio' && checkDeliveryCoverage(selectedStoreId, deliveryCap, deliveryStreet).status === 'OUT_OF_RANGE') ? 'bg-zinc-800 text-zinc-500 border border-zinc-700 cursor-not-allowed' : 'bg-[#ffee00] hover:bg-[#ffe600] text-black hover:scale-[1.01] active:scale-95'}` },
                                         React.createElement("span", null, orderTiming === 'now' && activeStoreSchedule && !activeStoreSchedule.isOpen
                                             ? activeStoreSchedule.badgeText
                                             : (orderTiming === 'scheduled'

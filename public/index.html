@@ -56,7 +56,7 @@
   </script>
 
   <!-- Local Compiled Tailwind CSS & React Vendor Scripts (Zero CDN dependency) -->
-  <link rel="stylesheet" href="/vendor/tailwind.css?v=5a031bd6">
+  <link rel="stylesheet" href="/vendor/tailwind.css?v=0d660b0b">
   <script src="/vendor/react.production.min.js"></script>
   <script src="/vendor/react-dom.production.min.js"></script>
   <script src="/vendor/confetti.browser.js"></script>
@@ -11389,12 +11389,10 @@ function ManagementDashboardView({
                     <form
                       noValidate
                       onSubmit={(e) => {
+                        e.preventDefault();
                         if (!isLastCheckoutStep) {
-                          e.preventDefault();
                           validateAndAdvanceCheckout();
-                          return;
                         }
-                        handleStartPayment(e);
                       }}
                       className="flex flex-col flex-1 min-h-0"
                     >
@@ -11439,7 +11437,7 @@ function ManagementDashboardView({
                               style={{ width: `${checkoutProgressPct}%` }}
                             />
                           </div>
-                          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                          <div className={`grid gap-1.5 ${checkoutSteps.length === 4 ? 'grid-cols-4' : 'grid-cols-3'}`}>
                             {checkoutSteps.map((st, idx) => {
                               const isCur = idx === safeCheckoutIdx;
                               const isDone = idx < safeCheckoutIdx;
@@ -11454,7 +11452,7 @@ function ManagementDashboardView({
                                       setCheckoutStepIdx(idx);
                                     }
                                   }}
-                                  className={`px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center gap-1 shrink-0 transition-all ${
+                                  className={`px-1.5 sm:px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center justify-center gap-1 min-w-0 transition-all ${
                                     isCur
                                       ? 'bg-[#ffee00] text-black font-black shadow-sm'
                                       : isDone
@@ -11462,8 +11460,8 @@ function ManagementDashboardView({
                                         : 'bg-zinc-900/70 text-zinc-500 border border-zinc-800 cursor-default'
                                   }`}
                                 >
-                                  <span>{isDone ? '✓' : st.icon}</span>
-                                  <span>{st.short}</span>
+                                  <span className="shrink-0">{isDone ? '✓' : st.icon}</span>
+                                  <span className="truncate">{st.short}</span>
                                 </button>
                               );
                             })}
@@ -11516,8 +11514,12 @@ function ManagementDashboardView({
                       <div className="grid grid-cols-2 gap-2">
                         <button
                           type="button"
-                          onClick={() => setOrderType('asporto')}
-                          className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 ${
+                          onClick={() => {
+                            setOrderType('asporto');
+                            localStorage.setItem('nip_order_type', 'asporto');
+                            setCheckoutStepError('');
+                          }}
+                          className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                             orderType === 'asporto' 
                               ? 'bg-[#ffee00] text-black border-[#ffee00] shadow-md font-black' 
                               : 'bg-[#1A1E29] text-zinc-400 border-zinc-700 hover:text-white'
@@ -11527,8 +11529,12 @@ function ManagementDashboardView({
                         </button>
                         <button
                           type="button"
-                          onClick={() => setOrderType('domicilio')}
-                          className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 ${
+                          onClick={() => {
+                            setOrderType('domicilio');
+                            localStorage.setItem('nip_order_type', 'domicilio');
+                            setCheckoutStepError('');
+                          }}
+                          className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                             orderType === 'domicilio' 
                               ? 'bg-[#ffee00] text-black border-[#ffee00] shadow-md font-black' 
                               : 'bg-[#1A1E29] text-zinc-400 border-zinc-700 hover:text-white'
@@ -12185,8 +12191,9 @@ function ManagementDashboardView({
                         )}
 
                         {!isLastCheckoutStep ? (
-                          <div className="flex items-center justify-between gap-3">
+                          <div key="checkout-footer-nav" className="flex items-center justify-between gap-3">
                             <button
+                              key="checkout-prev-btn"
                               type="button"
                               disabled={safeCheckoutIdx === 0}
                               onClick={goPrevCheckout}
@@ -12199,8 +12206,13 @@ function ManagementDashboardView({
                               {t('← Indietro', '← Back')}
                             </button>
                             <button
+                              key="checkout-next-btn"
                               type="button"
-                              onClick={validateAndAdvanceCheckout}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                validateAndAdvanceCheckout();
+                              }}
                               className="flex-1 bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-xs sm:text-sm py-3 px-4 rounded-2xl shadow-lg shadow-[#ffee00]/15 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
                             >
                               <span>{t('Avanti', 'Next')}</span>
@@ -12208,9 +12220,10 @@ function ManagementDashboardView({
                             </button>
                           </div>
                         ) : (
-                          <div className="space-y-2.5">
+                          <div key="checkout-footer-final" className="space-y-2.5">
                             <div className="flex items-center justify-between gap-3">
                               <button
+                                key="checkout-final-prev-btn"
                                 type="button"
                                 onClick={goPrevCheckout}
                                 className="px-4 py-2.5 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-display font-bold text-xs border border-zinc-700 cursor-pointer shrink-0 whitespace-nowrap"
@@ -12224,7 +12237,13 @@ function ManagementDashboardView({
                               </span>
                             </div>
                             <button
-                              type="submit"
+                              key="checkout-confirm-pay-btn"
+                              type="button"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                handleStartPayment(e);
+                              }}
                               disabled={(orderTiming === 'now' && activeStoreSchedule && !activeStoreSchedule.isOpen) || (orderTiming === 'scheduled' && (!scheduledSlot || getSlotCapacity(scheduledSlot).full || !isOnlinePaymentMethod(paymentMethod))) || (orderType === 'domicilio' && checkDeliveryCoverage(selectedStoreId, deliveryCap, deliveryStreet).status === 'OUT_OF_RANGE')}
                               className={`w-full font-display font-black text-xs sm:text-sm py-3.5 px-5 rounded-2xl shadow-xl transition-all flex items-center justify-between cursor-pointer ${(orderTiming === 'now' && activeStoreSchedule && !activeStoreSchedule.isOpen) || (orderTiming === 'scheduled' && (!scheduledSlot || getSlotCapacity(scheduledSlot).full || !isOnlinePaymentMethod(paymentMethod))) || (orderType === 'domicilio' && checkDeliveryCoverage(selectedStoreId, deliveryCap, deliveryStreet).status === 'OUT_OF_RANGE') ? 'bg-zinc-800 text-zinc-500 border border-zinc-700 cursor-not-allowed' : 'bg-[#ffee00] hover:bg-[#ffe600] text-black hover:scale-[1.01] active:scale-95'}`}
                             >
@@ -13202,6 +13221,6 @@ function ManagementDashboardView({
     root.render(<App />);
   </script>
 
-  <script src="/app.compiled.js?v=6eec461b" defer></script>
+  <script src="/app.compiled.js?v=22370265" defer></script>
 </body>
 </html>
