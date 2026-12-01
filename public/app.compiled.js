@@ -5332,7 +5332,8 @@ function App() {
     const [customerPhone, setCustomerPhone] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('combo');
     const [searchQuery, setSearchQuery] = useState('');
-    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [activeSection, setActiveSection] = useState('menu');
+    const [isBottomLight, setIsBottomLight] = useState(false);
     const [products, setProducts] = useState(() => {
         const saved = localStorage.getItem('nip_products_v6');
         return saved ? JSON.parse(saved) : INITIAL_PRODUCTS;
@@ -5795,6 +5796,35 @@ function App() {
                 setScrollProgress(Math.min(100, Math.max(0, progress)));
             }
             setIsScrolled(currentScroll > 25);
+            // Detect active section & whether bottom mobile navbar sits over a light or dark background
+            const probeY = window.innerHeight - 44;
+            const activeProbeY = window.innerHeight * 0.42;
+            const sections = ['menu', 'novita', 'storia', 'dove-trovarci', 'contatti'];
+            let nextActive = '';
+            let bottomIsLight = false;
+            for (const sid of sections) {
+                const el = document.getElementById(sid);
+                if (!el)
+                    continue;
+                const rect = el.getBoundingClientRect();
+                if (rect.top <= activeProbeY) {
+                    nextActive = sid;
+                }
+                if (rect.top <= probeY && rect.bottom >= probeY) {
+                    if (sid === 'novita') {
+                        bottomIsLight = false;
+                    }
+                    else if (sid === 'storia') {
+                        // Top half of #storia is white, lower half contains dark blackBox card
+                        bottomIsLight = probeY < rect.top + rect.height * 0.62;
+                    }
+                    else {
+                        bottomIsLight = true;
+                    }
+                }
+            }
+            setActiveSection(nextActive || (currentScroll < 260 ? 'home' : 'menu'));
+            setIsBottomLight(bottomIsLight);
         };
         window.addEventListener('scroll', handleScroll, { passive: true });
         handleScroll();
@@ -6723,7 +6753,7 @@ function App() {
     };
     const scrollToSection = (id) => {
         setViewMode('client');
-        setMobileMenuOpen(false);
+        setActiveSection(id);
         const element = document.getElementById(id);
         if (element) {
             element.scrollIntoView({ behavior: 'smooth' });
@@ -6743,12 +6773,12 @@ function App() {
         React.createElement("div", { className: "min-h-screen flex flex-col bg-[#0C0E12] text-zinc-100 antialiased font-sans" },
             React.createElement("div", { className: "fixed top-0 left-0 right-0 z-50 h-1.5 bg-black/30 pointer-events-none" },
                 React.createElement("div", { className: "h-full bg-gradient-to-r from-[#ffee00] via-amber-300 to-[#ffee00] transition-all duration-100 shadow-[0_0_14px_rgba(255,238,0,0.9)]", style: { width: `${scrollProgress}%` } })),
-            React.createElement("header", { className: `fixed top-1.5 left-0 right-0 z-40 transition-all duration-300 max-md:top-2.5 max-md:left-2.5 max-md:right-2.5 max-md:rounded-[28px] ${isScrolled
-                    ? `glass-scrolled py-3 max-md:py-2 ${mobileMenuOpen ? 'mobile-liquid-glass-light-open' : 'mobile-liquid-glass-light'}`
-                    : `bg-transparent py-5 max-md:py-2 ${mobileMenuOpen ? 'mobile-liquid-glass-open' : 'mobile-liquid-glass'}`}` },
-                React.createElement("div", { className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4" },
-                    React.createElement("div", { onClick: () => { setViewMode('client'); window.scrollTo({ top: 0, behavior: 'smooth' }); }, className: "flex items-center gap-2 cursor-pointer group py-1", title: "Nip Burger - Smash In Town" },
-                        React.createElement("img", { src: siteConfig?.logoUrl || "/logo.png", alt: siteConfig?.brandName || "Nip Burger - Smash In Town", className: "h-11 sm:h-13 w-auto object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-md select-none" })),
+            React.createElement("header", { className: `fixed top-1.5 left-0 right-0 z-40 transition-all duration-300 max-md:top-2.5 max-md:left-2.5 max-md:right-2.5 max-md:rounded-[26px] ${isScrolled
+                    ? `glass-scrolled py-3 max-md:py-1.5 mobile-liquid-glass-light`
+                    : `bg-transparent py-5 max-md:py-1.5 mobile-liquid-glass`}` },
+                React.createElement("div", { className: "max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4" },
+                    React.createElement("div", { onClick: () => { setViewMode('client'); window.scrollTo({ top: 0, behavior: 'smooth' }); }, className: "flex items-center gap-2 cursor-pointer group py-0.5 shrink-0", title: "Nip Burger - Smash In Town" },
+                        React.createElement("img", { src: siteConfig?.logoUrl || "/logo.png", alt: siteConfig?.brandName || "Nip Burger - Smash In Town", className: "h-9 sm:h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-md select-none" })),
                     React.createElement("nav", { className: "hidden md:flex items-center gap-4 lg:gap-8" }, [
                         { name: t('Menu', 'Menu'), id: 'menu', icon: '🍔' },
                         { name: t('Novità GTA VI', 'GTA VI Specials'), id: 'novita', icon: '🌴', isGta: true },
@@ -6767,7 +6797,18 @@ function App() {
                             link.isGta && (React.createElement("span", { className: "bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#f9af6e] text-white text-[9px] font-black px-1.5 py-0.5 rounded shadow-sm" }, "VI")),
                             React.createElement("span", null, link.name)),
                         React.createElement("span", { className: `absolute bottom-0 left-0 w-0 h-0.5 transition-all duration-300 group-hover:w-full ${link.isGta ? 'bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#f9af6e]' : 'bg-[#ffee00]'}` }))))),
-                    React.createElement("div", { className: "flex items-center gap-2 sm:gap-3" },
+                    React.createElement("div", { className: "flex items-center gap-1.5 sm:gap-3" },
+                        React.createElement("button", { type: "button", onClick: () => setIsLocationModalOpen(true), className: `sm:hidden flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold transition-all border max-w-[140px] cursor-pointer active:scale-95 ${selectedStoreId
+                                ? (isScrolled ? 'bg-amber-50/90 border-amber-300 text-amber-900' : 'bg-white/10 border-white/20 text-amber-300')
+                                : 'bg-[#ffee00] text-black font-black border-black/10 animate-pulse'}` },
+                            React.createElement("span", { className: "shrink-0" }, "\uD83D\uDCCD"),
+                            React.createElement("span", { className: "truncate" }, selectedStoreId
+                                ? (STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name || t('Sede', 'Store'))
+                                : t('Scegli Sede', 'Store'))),
+                        React.createElement("button", { type: "button", onClick: () => toggleLang(lang === 'it' ? 'en' : 'it'), className: `sm:hidden px-2.5 py-1.5 rounded-full text-[10px] font-black border transition-all active:scale-95 cursor-pointer ${isScrolled
+                                ? 'bg-zinc-100/90 border-zinc-300 text-zinc-900'
+                                : 'bg-white/10 border-white/20 text-white'}`, "aria-label": "Cambia lingua" }, lang.toUpperCase()),
+                        mgmtSession && (React.createElement("button", { type: "button", onClick: () => setViewMode(viewMode === 'admin_dashboard' ? 'client' : 'admin_dashboard'), className: "sm:hidden p-1.5 rounded-full text-xs font-black bg-[#ffee00] text-black border border-black/10 shadow-sm cursor-pointer active:scale-95", title: "Pannello Staff" }, "\u26A1")),
                         React.createElement("button", { onClick: () => setIsLocationModalOpen(true), className: `hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-full text-xs transition-all border ${selectedStoreId
                                 ? (isScrolled ? 'bg-amber-50 border-amber-300 text-amber-900 font-bold hover:bg-amber-100' : 'bg-zinc-800/80 border-amber-500/40 text-amber-300 font-bold hover:bg-zinc-700')
                                 : 'bg-[#ffee00] hover:bg-[#ffe600] text-black font-black shadow-md border-black/10 animate-pulse'}`, title: "Seleziona la tua sede e la modalit\u00E0 d'ordine per vedere i prezzi" },
@@ -6785,7 +6826,6 @@ function App() {
                             React.createElement("span", null, viewMode === 'admin_dashboard' ? 'Sito Cliente' : (mgmtSession.role === 'superadmin' ? 'Superadmin OS' : `Staff ${mgmtSession.storeName}`)))),
                         React.createElement("div", { className: "relative", ref: cartDropdownRef },
                             React.createElement("button", { type: "button", onClick: () => {
-                                    setMobileMenuOpen(false);
                                     setIsCartOpen(prev => !prev);
                                 }, className: `relative p-2.5 rounded-full transition-all border flex items-center justify-center cursor-pointer ${isScrolled
                                     ? 'bg-zinc-100 hover:bg-zinc-200 text-zinc-900 border-zinc-300'
@@ -6887,65 +6927,7 @@ function App() {
                             }, className: "hidden sm:flex bg-black hover:bg-zinc-900 text-white font-display font-black text-xs sm:text-sm px-5 py-2.5 rounded-full shadow-xl hover:shadow-2xl transition-all transform active:scale-95 border border-zinc-800 hover:border-black items-center gap-2 group ring-2 ring-black/10" },
                             React.createElement("span", null, t('Ordina Ora', 'Order Now')),
                             React.createElement("svg", { className: "w-4 h-4 text-amber-400 group-hover:translate-x-0.5 transition-transform", fill: "none", stroke: "currentColor", viewBox: "0 0 24 24" },
-                                React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: "2.5", d: "M14 5l7 7m0 0l-7 7m7-7H3" }))),
-                        React.createElement("button", { onClick: () => setMobileMenuOpen(!mobileMenuOpen), className: `md:hidden p-2 rounded-full border transition-all active:scale-95 ${isScrolled ? 'text-zinc-900 border-black/15 bg-white/35' : 'text-white border-white/20 bg-white/10'}`, "aria-label": "Apri menu" },
-                            React.createElement("svg", { className: "w-5 h-5", fill: "none", stroke: "currentColor", viewBox: "0 0 24 24" },
-                                React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: "2", d: mobileMenuOpen ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16" }))))),
-                mobileMenuOpen && (React.createElement("div", { className: `md:hidden mt-1.5 pt-1 pb-3 border-t transition-all ${isScrolled ? 'border-black/10 text-zinc-900' : 'border-white/15 text-zinc-100'}` },
-                    React.createElement("div", { className: "px-3.5 py-2.5" },
-                        React.createElement("button", { onClick: () => {
-                                setMobileMenuOpen(false);
-                                if (!selectedStoreId) {
-                                    setIsLocationModalOpen(true);
-                                }
-                                else {
-                                    scrollToSection('menu');
-                                }
-                            }, className: "w-full bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-sm py-2.5 px-4 rounded-2xl flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 shadow-lg shadow-black/15" },
-                            React.createElement("span", null, t('Ordina Ora', 'Order Now')),
-                            React.createElement("svg", { className: "w-4 h-4", fill: "none", stroke: "currentColor", viewBox: "0 0 24 24" },
-                                React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: "2.5", d: "M14 5l7 7m0 0l-7 7m7-7H3" })))),
-                    React.createElement("div", { className: "px-3.5 pb-1" },
-                        React.createElement("button", { onClick: () => { setMobileMenuOpen(false); setIsLocationModalOpen(true); }, className: `w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer border ${selectedStoreId
-                                ? (isScrolled
-                                    ? 'bg-white/40 border-black/10 text-zinc-900 hover:bg-white/60'
-                                    : 'bg-white/10 border-white/15 text-amber-300 hover:bg-white/15')
-                                : 'bg-[#ffee00]/20 border-[#ffee00]/45 text-[#ffee00] animate-pulse'}` },
-                            React.createElement("span", null, "\uD83D\uDCCD"),
-                            React.createElement("span", { className: "flex-1 text-left truncate" }, selectedStoreId
-                                ? `${STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name} • ${orderType === 'asporto' ? t('🛍️ Ritiro', '🛍️ Pickup') : t('🛵 Consegna', '🛵 Delivery')}`
-                                : t('Scegli Sede & Modalità →', 'Choose Store & Order Type →')),
-                            React.createElement("svg", { className: "w-4 h-4 shrink-0 opacity-60", fill: "none", stroke: "currentColor", viewBox: "0 0 24 24" },
-                                React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: "2", d: "M9 5l7 7-7 7" })))),
-                    React.createElement("div", { className: "flex flex-col gap-0.5 px-3 py-1.5" },
-                        React.createElement("button", { onClick: () => { scrollToSection('menu'); setMobileMenuOpen(false); }, className: `text-left font-bold py-2 px-3.5 rounded-2xl flex items-center gap-3 transition-colors text-sm ${isScrolled ? 'hover:bg-black/5 text-zinc-900' : 'hover:bg-white/10 text-white'}` },
-                            React.createElement("span", null, "\uD83C\uDF54"),
-                            " ",
-                            t('Menù', 'Menu')),
-                        React.createElement("button", { onClick: () => { setSelectedCategory('novita'); scrollToSection('novita'); setMobileMenuOpen(false); }, className: `text-left font-bold py-2 px-3.5 rounded-2xl flex items-center justify-between transition-colors text-sm ${isScrolled ? 'bg-[#e36468]/15 text-[#b93842]' : 'bg-[#e36468]/15 text-[#ff8d91]'}` },
-                            React.createElement("span", { className: "flex items-center gap-3" },
-                                React.createElement("span", null, "\uD83C\uDF34"),
-                                React.createElement("span", null, t('Novità: GTA VI Vice City', 'New: GTA VI Vice City'))),
-                            React.createElement("span", { className: "text-[10px] bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#f9af6e] text-white font-black px-2 py-0.5 rounded-full shadow-sm shrink-0" }, "VI")),
-                        React.createElement("button", { onClick: () => { scrollToSection('storia'); setMobileMenuOpen(false); }, className: `text-left font-bold py-2 px-3.5 rounded-2xl flex items-center gap-3 transition-colors text-sm ${isScrolled ? 'hover:bg-black/5 text-zinc-900' : 'hover:bg-white/10 text-white'}` },
-                            React.createElement("span", null, "\uD83D\uDCD6"),
-                            " ",
-                            t('Storia', 'Our Story')),
-                        React.createElement("button", { onClick: () => { scrollToSection('dove-trovarci'); setMobileMenuOpen(false); }, className: `text-left font-bold py-2 px-3.5 rounded-2xl flex items-center gap-3 transition-colors text-sm ${isScrolled ? 'hover:bg-black/5 text-zinc-900' : 'hover:bg-white/10 text-white'}` },
-                            React.createElement("span", null, "\uD83D\uDCCD"),
-                            " ",
-                            t('Dove Trovarci', 'Locations')),
-                        React.createElement("button", { onClick: () => { scrollToSection('contatti'); setMobileMenuOpen(false); }, className: `text-left font-bold py-2 px-3.5 rounded-2xl flex items-center gap-3 transition-colors text-sm ${isScrolled ? 'hover:bg-black/5 text-zinc-900' : 'hover:bg-white/10 text-white'}` },
-                            React.createElement("span", null, "\uD83D\uDCAC"),
-                            " ",
-                            t('Contatti', 'Contact'))),
-                    React.createElement("div", { className: `flex items-center justify-between gap-2 px-3.5 pt-2.5 mt-1 border-t ${isScrolled ? 'border-black/10' : 'border-white/15'}` },
-                        React.createElement("div", { className: `flex items-center p-0.5 border rounded-full text-[11px] font-black ${isScrolled ? 'bg-black/5 border-black/10 text-zinc-700' : 'bg-white/10 border-white/15 text-zinc-200'}`, role: "group", "aria-label": "Language selector" },
-                            React.createElement("button", { type: "button", onClick: () => toggleLang('it'), className: `px-3 py-1 rounded-full transition-all cursor-pointer ${lang === 'it' ? 'bg-[#ffee00] text-black shadow-sm' : 'hover:text-white'}` }, "\uD83C\uDDEE\uD83C\uDDF9 IT"),
-                            React.createElement("button", { type: "button", onClick: () => toggleLang('en'), className: `px-3 py-1 rounded-full transition-all cursor-pointer ${lang === 'en' ? 'bg-[#ffee00] text-black shadow-sm' : 'hover:text-white'}` }, "\uD83C\uDDEC\uD83C\uDDE7 EN")),
-                        mgmtSession && (React.createElement("button", { onClick: () => { setMobileMenuOpen(false); setViewMode('admin_dashboard'); }, className: "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#ffee00] text-black border border-black/10 cursor-pointer" },
-                            React.createElement("span", null, "\u26A1"),
-                            React.createElement("span", null, mgmtSession.role === 'superadmin' ? 'Superadmin' : `Staff ${mgmtSession.storeName}`))))))),
+                                React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: "2.5", d: "M14 5l7 7m0 0l-7 7m7-7H3" })))))),
             React.createElement("main", { className: "flex-1" }, viewMode === 'client' && (React.createElement("div", null,
                 React.createElement("section", { className: "relative min-h-[92vh] sm:min-h-screen flex flex-col justify-between items-center text-center overflow-hidden pt-32 sm:pt-40 pb-8 sm:pb-12" },
                     React.createElement("div", { className: "absolute inset-0 z-0 overflow-hidden" },
@@ -7410,7 +7392,7 @@ function App() {
                                     React.createElement("button", { type: "submit", disabled: contactSending, className: "w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-black hover:bg-zinc-800 disabled:opacity-60 text-white font-display font-bold text-sm px-8 py-3.5 rounded-2xl shadow-lg cursor-pointer transition-all active:scale-95" },
                                         React.createElement("span", null, contactSending ? t('Invio in corso...', 'Sending...') : t('Invia Richiesta', 'Send Request')),
                                         React.createElement("span", { className: "text-[#ffee00] font-black" }, "\u2192")))))))))))),
-            React.createElement("footer", { className: "bg-[#090A0E] border-t border-zinc-800/80 py-10 mt-12 text-zinc-400 text-xs" },
+            React.createElement("footer", { className: "bg-[#090A0E] border-t border-zinc-800/80 py-10 max-md:pb-28 mt-12 text-zinc-400 text-xs" },
                 React.createElement("div", { className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6" },
                     React.createElement("div", { className: "flex flex-col md:flex-row items-start md:items-center justify-between gap-6" },
                         React.createElement("div", { className: "flex items-center gap-3" },
@@ -7572,7 +7554,57 @@ function App() {
                                 setIsTrackerOpen(false);
                             }, className: "text-zinc-500 hover:text-red-400 text-xs font-bold transition-colors cursor-pointer" }, "Archivia Comanda \u2715"),
                         React.createElement("button", { type: "button", onClick: () => setIsTrackerOpen(false), className: "bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs px-5 py-2.5 rounded-xl transition-colors cursor-pointer" }, "Chiudi e continua sul Men\u00F9"))))),
-            viewMode === 'client' && activeOrder && !isTrackerOpen && (React.createElement("aside", { role: "region", "aria-label": "Tracking Ordine Attivo", onClick: () => setIsTrackerOpen(true), className: "fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-40 bg-[#141721] mobile-liquid-glass border-2 border-[#ffee00] rounded-3xl sm:rounded-2xl p-3.5 shadow-2xl shadow-black/90 flex items-center justify-between cursor-pointer hover:bg-[#1A1E2B] transition-all transform hover:scale-[1.02] active:scale-95 group" },
+            viewMode === 'client' && !selectedProduct && !isCheckoutOpen && !isLocationModalOpen && !isTrackerOpen && !isAllergenModalOpen && !isPrivacyModalOpen && (React.createElement("nav", { "aria-label": "Navigazione sezioni mobile", className: `md:hidden fixed bottom-3 left-3 right-3 z-40 rounded-[28px] p-1.5 transition-all duration-300 ${isBottomLight ? 'mobile-liquid-glass-light' : 'mobile-liquid-glass'}`, style: { marginBottom: 'env(safe-area-inset-bottom, 0px)' } },
+                React.createElement("div", { className: "grid grid-cols-5 items-center gap-1" }, [
+                    {
+                        id: 'menu',
+                        label: t('Menù', 'Menu'),
+                        onTap: () => scrollToSection('menu'),
+                        renderIcon: (isActive) => (React.createElement("svg", { className: "w-[19px] h-[19px]", fill: "none", stroke: "currentColor", strokeWidth: isActive ? "2.4" : "1.9", viewBox: "0 0 24 24" },
+                            React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", d: "M4 11h16M5 11c0-3.866 3.134-6 7-6s7 2.134 7 6M5 15h14m-13 0c0 2.21 1.79 4 4 4h4c2.21 0 4-1.79 4-4M4 13l2 1 3-1 3 1 3-1 3 1 2-1" })))
+                    },
+                    {
+                        id: 'novita',
+                        label: 'GTA VI',
+                        isGta: true,
+                        onTap: () => { setSelectedCategory('novita'); scrollToSection('novita'); },
+                        renderIcon: () => (React.createElement("span", { className: "font-display font-black text-[13px] tracking-tighter leading-none" }, "VI"))
+                    },
+                    {
+                        id: 'storia',
+                        label: t('Storia', 'Story'),
+                        onTap: () => scrollToSection('storia'),
+                        renderIcon: (isActive) => (React.createElement("svg", { className: "w-[19px] h-[19px]", fill: "none", stroke: "currentColor", strokeWidth: isActive ? "2.4" : "1.9", viewBox: "0 0 24 24" },
+                            React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", d: "M12 3c.5 3.5 3.5 5 3.5 8.5a3.5 3.5 0 01-7 0c0-1.3.5-2.6 1.2-3.7C7.6 9 6 11.4 6 14a6 6 0 0012 0c0-4.2-2.8-7.8-6-11z" })))
+                    },
+                    {
+                        id: 'dove-trovarci',
+                        label: t('Sedi', 'Stores'),
+                        onTap: () => scrollToSection('dove-trovarci'),
+                        renderIcon: (isActive) => (React.createElement("svg", { className: "w-[19px] h-[19px]", fill: "none", stroke: "currentColor", strokeWidth: isActive ? "2.4" : "1.9", viewBox: "0 0 24 24" },
+                            React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", d: "M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z" }),
+                            React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", d: "M15 11a3 3 0 11-6 0 3 3 0 016 0z" })))
+                    },
+                    {
+                        id: 'contatti',
+                        label: t('Contatti', 'Contact'),
+                        onTap: () => scrollToSection('contatti'),
+                        renderIcon: (isActive) => (React.createElement("svg", { className: "w-[19px] h-[19px]", fill: "none", stroke: "currentColor", strokeWidth: isActive ? "2.4" : "1.9", viewBox: "0 0 24 24" },
+                            React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", d: "M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" })))
+                    }
+                ].map(item => {
+                    const isActive = activeSection === item.id;
+                    return (React.createElement("button", { key: item.id, type: "button", onClick: item.onTap, className: `flex flex-col items-center justify-center py-2 px-1 rounded-[22px] transition-all duration-200 cursor-pointer active:scale-90 select-none ${isActive
+                            ? (item.isGta
+                                ? 'bg-gradient-to-tr from-[#8d4475] via-[#e36468] to-[#f9af6e] text-white font-black shadow-md'
+                                : 'bg-[#ffee00] text-zinc-950 font-black shadow-md')
+                            : (item.isGta
+                                ? (isBottomLight ? 'text-[#c23b45] hover:bg-black/5' : 'text-[#ff8d91] hover:bg-white/10')
+                                : (isBottomLight ? 'text-zinc-800 hover:bg-black/5' : 'text-zinc-100 hover:bg-white/10'))}` },
+                        React.createElement("span", { className: "flex items-center justify-center h-5" }, item.renderIcon(isActive)),
+                        React.createElement("span", { className: `text-[10px] leading-none mt-1 tracking-tight ${isActive ? 'font-black' : 'font-semibold opacity-90'}` }, item.label)));
+                })))),
+            viewMode === 'client' && activeOrder && !isTrackerOpen && (React.createElement("aside", { role: "region", "aria-label": "Tracking Ordine Attivo", onClick: () => setIsTrackerOpen(true), className: "fixed bottom-4 max-md:bottom-[88px] left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-40 bg-[#141721] mobile-liquid-glass border-2 border-[#ffee00] rounded-3xl sm:rounded-2xl p-3.5 shadow-2xl shadow-black/90 flex items-center justify-between cursor-pointer hover:bg-[#1A1E2B] transition-all transform hover:scale-[1.02] active:scale-95 group" },
                 React.createElement("div", { className: "flex items-center gap-3" },
                     React.createElement("div", { className: "w-12 h-12 -my-1 flex items-center justify-center shrink-0" },
                         React.createElement("img", { src: getOrderMascot(activeOrder.status), alt: activeOrder.status, className: "w-full h-full object-contain drop-shadow-md" })),
@@ -7593,7 +7625,7 @@ function App() {
                                         (activeOrder.status === 'pronto' ? (activeOrder.orderType === 'domicilio' ? 'In Consegna 🛵' : 'Pronto al Banco 🛍️') : 'Completato')))),
                         React.createElement("p", { className: "text-[11px] text-zinc-400 mt-0.5" }, "Tocca per seguire lo stato in tempo reale"))),
                 React.createElement("span", { className: "text-xs font-bold text-[#ffee00] group-hover:translate-x-1 transition-transform shrink-0" }, "Dettagli \u2192"))),
-            !cookieConsent && (React.createElement("aside", { role: "region", "aria-label": "Informativa Cookie e Privacy", className: "fixed bottom-0 left-0 right-0 z-50 bg-[#11131B]/95 backdrop-blur-md border-t border-zinc-800 p-4 sm:p-5 shadow-2xl max-md:bottom-3 max-md:left-3 max-md:right-3 max-md:rounded-3xl max-md:mobile-liquid-glass" },
+            !cookieConsent && (React.createElement("aside", { role: "region", "aria-label": "Informativa Cookie e Privacy", className: "fixed bottom-0 left-0 right-0 z-50 bg-[#11131B]/95 backdrop-blur-md border-t border-zinc-800 p-4 sm:p-5 shadow-2xl max-md:bottom-[88px] max-md:left-3 max-md:right-3 max-md:rounded-3xl max-md:mobile-liquid-glass" },
                 React.createElement("div", { className: "max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4" },
                     React.createElement("div", { className: "flex items-start gap-3 text-xs text-zinc-300" },
                         React.createElement("span", { className: "text-2xl" }, "\uD83C\uDF6A"),

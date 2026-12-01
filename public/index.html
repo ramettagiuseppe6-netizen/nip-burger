@@ -56,7 +56,7 @@
   </script>
 
   <!-- Local Compiled Tailwind CSS & React Vendor Scripts (Zero CDN dependency) -->
-  <link rel="stylesheet" href="/vendor/tailwind.css?v=77fece73">
+  <link rel="stylesheet" href="/vendor/tailwind.css?v=0644b96e">
   <script src="/vendor/react.production.min.js"></script>
   <script src="/vendor/react-dom.production.min.js"></script>
   <script src="/vendor/confetti.browser.js"></script>
@@ -7501,7 +7501,8 @@ function ManagementDashboardView({
 
       const [selectedCategory, setSelectedCategory] = useState('combo');
       const [searchQuery, setSearchQuery] = useState('');
-      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+      const [activeSection, setActiveSection] = useState('menu');
+      const [isBottomLight, setIsBottomLight] = useState(false);
 
       const [products, setProducts] = useState(() => {
         const saved = localStorage.getItem('nip_products_v6');
@@ -7981,6 +7982,33 @@ function ManagementDashboardView({
           }
 
           setIsScrolled(currentScroll > 25);
+
+          // Detect active section & whether bottom mobile navbar sits over a light or dark background
+          const probeY = window.innerHeight - 44;
+          const activeProbeY = window.innerHeight * 0.42;
+          const sections = ['menu', 'novita', 'storia', 'dove-trovarci', 'contatti'];
+          let nextActive = '';
+          let bottomIsLight = false;
+          for (const sid of sections) {
+            const el = document.getElementById(sid);
+            if (!el) continue;
+            const rect = el.getBoundingClientRect();
+            if (rect.top <= activeProbeY) {
+              nextActive = sid;
+            }
+            if (rect.top <= probeY && rect.bottom >= probeY) {
+              if (sid === 'novita') {
+                bottomIsLight = false;
+              } else if (sid === 'storia') {
+                // Top half of #storia is white, lower half contains dark blackBox card
+                bottomIsLight = probeY < rect.top + rect.height * 0.62;
+              } else {
+                bottomIsLight = true;
+              }
+            }
+          }
+          setActiveSection(nextActive || (currentScroll < 260 ? 'home' : 'menu'));
+          setIsBottomLight(bottomIsLight);
         };
 
         window.addEventListener('scroll', handleScroll, { passive: true });
@@ -8936,7 +8964,7 @@ function ManagementDashboardView({
 
       const scrollToSection = (id) => {
         setViewMode('client');
-        setMobileMenuOpen(false);
+        setActiveSection(id);
         const element = document.getElementById(id);
         if (element) {
           element.scrollIntoView({ behavior: 'smooth' });
@@ -9003,24 +9031,24 @@ function ManagementDashboardView({
           {/* 2. HEADER CON EFFETTO TRASPARENTE -> VETRO BIANCO         */}
           {/* ========================================================= */}
           <header 
-            className={`fixed top-1.5 left-0 right-0 z-40 transition-all duration-300 max-md:top-2.5 max-md:left-2.5 max-md:right-2.5 max-md:rounded-[28px] ${
+            className={`fixed top-1.5 left-0 right-0 z-40 transition-all duration-300 max-md:top-2.5 max-md:left-2.5 max-md:right-2.5 max-md:rounded-[26px] ${
               isScrolled 
-                ? `glass-scrolled py-3 max-md:py-2 ${mobileMenuOpen ? 'mobile-liquid-glass-light-open' : 'mobile-liquid-glass-light'}` 
-                : `bg-transparent py-5 max-md:py-2 ${mobileMenuOpen ? 'mobile-liquid-glass-open' : 'mobile-liquid-glass'}`
+                ? `glass-scrolled py-3 max-md:py-1.5 mobile-liquid-glass-light` 
+                : `bg-transparent py-5 max-md:py-1.5 mobile-liquid-glass`
             }`}
           >
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+            <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4">
               
               {/* SINISTRA: LOGO DEL FAST FOOD */}
               <div 
                 onClick={() => { setViewMode('client'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                className="flex items-center gap-2 cursor-pointer group py-1"
+                className="flex items-center gap-2 cursor-pointer group py-0.5 shrink-0"
                 title="Nip Burger - Smash In Town"
               >
                 <img 
                   src={siteConfig?.logoUrl || "/logo.png"} 
                   alt={siteConfig?.brandName || "Nip Burger - Smash In Town"} 
-                  className="h-11 sm:h-13 w-auto object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-md select-none"
+                  className="h-9 sm:h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-md select-none"
                 />
               </div>
 
@@ -9063,8 +9091,52 @@ function ManagementDashboardView({
                 ))}
               </nav>
 
-              {/* DESTRA: CARRELLO + HAMBURGER (mobile) | SEDE + LINGUA + ADMIN + CARRELLO + ORDINA ORA (desktop) */}
-              <div className="flex items-center gap-2 sm:gap-3">
+              {/* DESTRA: SEDE + LINGUA + CARRELLO (mobile) | SEDE + LINGUA + ADMIN + CARRELLO + ORDINA ORA (desktop) */}
+              <div className="flex items-center gap-1.5 sm:gap-3">
+
+                {/* Pill compatto sede e modalità d'ordine — SOLO MOBILE (in top bar snella) */}
+                <button
+                  type="button"
+                  onClick={() => setIsLocationModalOpen(true)}
+                  className={`sm:hidden flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold transition-all border max-w-[140px] cursor-pointer active:scale-95 ${
+                    selectedStoreId
+                      ? (isScrolled ? 'bg-amber-50/90 border-amber-300 text-amber-900' : 'bg-white/10 border-white/20 text-amber-300')
+                      : 'bg-[#ffee00] text-black font-black border-black/10 animate-pulse'
+                  }`}
+                >
+                  <span className="shrink-0">📍</span>
+                  <span className="truncate">
+                    {selectedStoreId
+                      ? (STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name || t('Sede', 'Store'))
+                      : t('Scegli Sede', 'Store')}
+                  </span>
+                </button>
+
+                {/* Switch rapido Lingua IT / EN — SOLO MOBILE */}
+                <button
+                  type="button"
+                  onClick={() => toggleLang(lang === 'it' ? 'en' : 'it')}
+                  className={`sm:hidden px-2.5 py-1.5 rounded-full text-[10px] font-black border transition-all active:scale-95 cursor-pointer ${
+                    isScrolled
+                      ? 'bg-zinc-100/90 border-zinc-300 text-zinc-900'
+                      : 'bg-white/10 border-white/20 text-white'
+                  }`}
+                  aria-label="Cambia lingua"
+                >
+                  {lang.toUpperCase()}
+                </button>
+
+                {/* Shortcut Admin rapido — SOLO MOBILE se loggato */}
+                {mgmtSession && (
+                  <button
+                    type="button"
+                    onClick={() => setViewMode(viewMode === 'admin_dashboard' ? 'client' : 'admin_dashboard')}
+                    className="sm:hidden p-1.5 rounded-full text-xs font-black bg-[#ffee00] text-black border border-black/10 shadow-sm cursor-pointer active:scale-95"
+                    title="Pannello Staff"
+                  >
+                    ⚡
+                  </button>
+                )}
 
                 {/* Selettore rapido sede e modalità d'ordine — SOLO DESKTOP */}
                 <button
@@ -9133,7 +9205,6 @@ function ManagementDashboardView({
                   <button
                     type="button"
                     onClick={() => {
-                      setMobileMenuOpen(false);
                       setIsCartOpen(prev => !prev);
                     }}
                     className={`relative p-2.5 rounded-full transition-all border flex items-center justify-center cursor-pointer ${
@@ -9341,164 +9412,8 @@ function ManagementDashboardView({
                   </svg>
                 </button>
 
-                {/* Hamburger per mobile */}
-                <button
-                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                  className={`md:hidden p-2 rounded-full border transition-all active:scale-95 ${
-                    isScrolled ? 'text-zinc-900 border-black/15 bg-white/35' : 'text-white border-white/20 bg-white/10'
-                  }`}
-                  aria-label="Apri menu"
-                >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={mobileMenuOpen ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16"} />
-                  </svg>
-                </button>
-
               </div>
             </div>
-
-            {/* Menu Dropdown Mobile (integrato senza stacco dentro la stessa capsula Liquid Glass) */}
-            {mobileMenuOpen && (
-              <div className={`md:hidden mt-1.5 pt-1 pb-3 border-t transition-all ${
-                isScrolled ? 'border-black/10 text-zinc-900' : 'border-white/15 text-zinc-100'
-              }`}>
-
-                {/* CTA: ORDINA ORA — in evidenza gialla come prima voce */}
-                <div className="px-3.5 py-2.5">
-                  <button
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      if (!selectedStoreId) {
-                        setIsLocationModalOpen(true);
-                      } else {
-                        scrollToSection('menu');
-                      }
-                    }}
-                    className="w-full bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-sm py-2.5 px-4 rounded-2xl flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 shadow-lg shadow-black/15"
-                  >
-                    <span>{t('Ordina Ora', 'Order Now')}</span>
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                    </svg>
-                  </button>
-                </div>
-
-                {/* Info sede attiva */}
-                <div className="px-3.5 pb-1">
-                  <button
-                    onClick={() => { setMobileMenuOpen(false); setIsLocationModalOpen(true); }}
-                    className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer border ${
-                      selectedStoreId
-                        ? (isScrolled
-                            ? 'bg-white/40 border-black/10 text-zinc-900 hover:bg-white/60'
-                            : 'bg-white/10 border-white/15 text-amber-300 hover:bg-white/15')
-                        : 'bg-[#ffee00]/20 border-[#ffee00]/45 text-[#ffee00] animate-pulse'
-                    }`}
-                  >
-                    <span>📍</span>
-                    <span className="flex-1 text-left truncate">
-                      {selectedStoreId
-                        ? `${STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name} • ${orderType === 'asporto' ? t('🛍️ Ritiro', '🛍️ Pickup') : t('🛵 Consegna', '🛵 Delivery')}`
-                        : t('Scegli Sede & Modalità →', 'Choose Store & Order Type →')}
-                    </span>
-                    <svg className="w-4 h-4 shrink-0 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
-                    </svg>
-                  </button>
-                </div>
-
-                {/* Link di navigazione */}
-                <div className="flex flex-col gap-0.5 px-3 py-1.5">
-                  <button
-                    onClick={() => { scrollToSection('menu'); setMobileMenuOpen(false); }}
-                    className={`text-left font-bold py-2 px-3.5 rounded-2xl flex items-center gap-3 transition-colors text-sm ${
-                      isScrolled ? 'hover:bg-black/5 text-zinc-900' : 'hover:bg-white/10 text-white'
-                    }`}
-                  >
-                    <span>🍔</span> {t('Menù', 'Menu')}
-                  </button>
-                  <button
-                    onClick={() => { setSelectedCategory('novita'); scrollToSection('novita'); setMobileMenuOpen(false); }}
-                    className={`text-left font-bold py-2 px-3.5 rounded-2xl flex items-center justify-between transition-colors text-sm ${
-                      isScrolled ? 'bg-[#e36468]/15 text-[#b93842]' : 'bg-[#e36468]/15 text-[#ff8d91]'
-                    }`}
-                  >
-                    <span className="flex items-center gap-3">
-                      <span>🌴</span>
-                      <span>{t('Novità: GTA VI Vice City', 'New: GTA VI Vice City')}</span>
-                    </span>
-                    <span className="text-[10px] bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#f9af6e] text-white font-black px-2 py-0.5 rounded-full shadow-sm shrink-0">
-                      VI
-                    </span>
-                  </button>
-                  <button
-                    onClick={() => { scrollToSection('storia'); setMobileMenuOpen(false); }}
-                    className={`text-left font-bold py-2 px-3.5 rounded-2xl flex items-center gap-3 transition-colors text-sm ${
-                      isScrolled ? 'hover:bg-black/5 text-zinc-900' : 'hover:bg-white/10 text-white'
-                    }`}
-                  >
-                    <span>📖</span> {t('Storia', 'Our Story')}
-                  </button>
-                  <button
-                    onClick={() => { scrollToSection('dove-trovarci'); setMobileMenuOpen(false); }}
-                    className={`text-left font-bold py-2 px-3.5 rounded-2xl flex items-center gap-3 transition-colors text-sm ${
-                      isScrolled ? 'hover:bg-black/5 text-zinc-900' : 'hover:bg-white/10 text-white'
-                    }`}
-                  >
-                    <span>📍</span> {t('Dove Trovarci', 'Locations')}
-                  </button>
-                  <button
-                    onClick={() => { scrollToSection('contatti'); setMobileMenuOpen(false); }}
-                    className={`text-left font-bold py-2 px-3.5 rounded-2xl flex items-center gap-3 transition-colors text-sm ${
-                      isScrolled ? 'hover:bg-black/5 text-zinc-900' : 'hover:bg-white/10 text-white'
-                    }`}
-                  >
-                    <span>💬</span> {t('Contatti', 'Contact')}
-                  </button>
-                </div>
-
-                {/* Barra in fondo: Lingua + Admin */}
-                <div className={`flex items-center justify-between gap-2 px-3.5 pt-2.5 mt-1 border-t ${
-                  isScrolled ? 'border-black/10' : 'border-white/15'
-                }`}>
-                  {/* Toggle lingua */}
-                  <div
-                    className={`flex items-center p-0.5 border rounded-full text-[11px] font-black ${
-                      isScrolled ? 'bg-black/5 border-black/10 text-zinc-700' : 'bg-white/10 border-white/15 text-zinc-200'
-                    }`}
-                    role="group"
-                    aria-label="Language selector"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => toggleLang('it')}
-                      className={`px-3 py-1 rounded-full transition-all cursor-pointer ${lang === 'it' ? 'bg-[#ffee00] text-black shadow-sm' : 'hover:text-white'}`}
-                    >
-                      🇮🇹 IT
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => toggleLang('en')}
-                      className={`px-3 py-1 rounded-full transition-all cursor-pointer ${lang === 'en' ? 'bg-[#ffee00] text-black shadow-sm' : 'hover:text-white'}`}
-                    >
-                      🇬🇧 EN
-                    </button>
-                  </div>
-
-                  {/* Admin shortcut (solo se sessione attiva) */}
-                  {mgmtSession && (
-                    <button
-                      onClick={() => { setMobileMenuOpen(false); setViewMode('admin_dashboard'); }}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#ffee00] text-black border border-black/10 cursor-pointer"
-                    >
-                      <span>⚡</span>
-                      <span>{mgmtSession.role === 'superadmin' ? 'Superadmin' : `Staff ${mgmtSession.storeName}`}</span>
-                    </button>
-                  )}
-                </div>
-
-              </div>
-            )}
           </header>
 
           {/* ========================================================= */}
@@ -10782,7 +10697,7 @@ function ManagementDashboardView({
           </main>
 
           {/* FOOTER CLIENTE CON ALLERGENI, HACCP, PRIVACY E AREA RISERVATA */}
-          <footer className="bg-[#090A0E] border-t border-zinc-800/80 py-10 mt-12 text-zinc-400 text-xs">
+          <footer className="bg-[#090A0E] border-t border-zinc-800/80 py-10 max-md:pb-28 mt-12 text-zinc-400 text-xs">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
               <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
                 <div className="flex items-center gap-3">
@@ -11136,13 +11051,106 @@ function ManagementDashboardView({
             </div>
           )}
 
+          {/* MODERN BOTTOM MOBILE DOCK NAVBAR (Solo Smartphone, Liquid Glass adattivo) */}
+          {viewMode === 'client' && !selectedProduct && !isCheckoutOpen && !isLocationModalOpen && !isTrackerOpen && !isAllergenModalOpen && !isPrivacyModalOpen && (
+            <nav
+              aria-label="Navigazione sezioni mobile"
+              className={`md:hidden fixed bottom-3 left-3 right-3 z-40 rounded-[28px] p-1.5 transition-all duration-300 ${
+                isBottomLight ? 'mobile-liquid-glass-light' : 'mobile-liquid-glass'
+              }`}
+              style={{ marginBottom: 'env(safe-area-inset-bottom, 0px)' }}
+            >
+              <div className="grid grid-cols-5 items-center gap-1">
+                {[
+                  {
+                    id: 'menu',
+                    label: t('Menù', 'Menu'),
+                    onTap: () => scrollToSection('menu'),
+                    renderIcon: (isActive) => (
+                      <svg className="w-[19px] h-[19px]" fill="none" stroke="currentColor" strokeWidth={isActive ? "2.4" : "1.9"} viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 11h16M5 11c0-3.866 3.134-6 7-6s7 2.134 7 6M5 15h14m-13 0c0 2.21 1.79 4 4 4h4c2.21 0 4-1.79 4-4M4 13l2 1 3-1 3 1 3-1 3 1 2-1" />
+                      </svg>
+                    )
+                  },
+                  {
+                    id: 'novita',
+                    label: 'GTA VI',
+                    isGta: true,
+                    onTap: () => { setSelectedCategory('novita'); scrollToSection('novita'); },
+                    renderIcon: () => (
+                      <span className="font-display font-black text-[13px] tracking-tighter leading-none">
+                        VI
+                      </span>
+                    )
+                  },
+                  {
+                    id: 'storia',
+                    label: t('Storia', 'Story'),
+                    onTap: () => scrollToSection('storia'),
+                    renderIcon: (isActive) => (
+                      <svg className="w-[19px] h-[19px]" fill="none" stroke="currentColor" strokeWidth={isActive ? "2.4" : "1.9"} viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 3c.5 3.5 3.5 5 3.5 8.5a3.5 3.5 0 01-7 0c0-1.3.5-2.6 1.2-3.7C7.6 9 6 11.4 6 14a6 6 0 0012 0c0-4.2-2.8-7.8-6-11z" />
+                      </svg>
+                    )
+                  },
+                  {
+                    id: 'dove-trovarci',
+                    label: t('Sedi', 'Stores'),
+                    onTap: () => scrollToSection('dove-trovarci'),
+                    renderIcon: (isActive) => (
+                      <svg className="w-[19px] h-[19px]" fill="none" stroke="currentColor" strokeWidth={isActive ? "2.4" : "1.9"} viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                      </svg>
+                    )
+                  },
+                  {
+                    id: 'contatti',
+                    label: t('Contatti', 'Contact'),
+                    onTap: () => scrollToSection('contatti'),
+                    renderIcon: (isActive) => (
+                      <svg className="w-[19px] h-[19px]" fill="none" stroke="currentColor" strokeWidth={isActive ? "2.4" : "1.9"} viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                      </svg>
+                    )
+                  }
+                ].map(item => {
+                  const isActive = activeSection === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={item.onTap}
+                      className={`flex flex-col items-center justify-center py-2 px-1 rounded-[22px] transition-all duration-200 cursor-pointer active:scale-90 select-none ${
+                        isActive
+                          ? (item.isGta
+                              ? 'bg-gradient-to-tr from-[#8d4475] via-[#e36468] to-[#f9af6e] text-white font-black shadow-md'
+                              : 'bg-[#ffee00] text-zinc-950 font-black shadow-md')
+                          : (item.isGta
+                              ? (isBottomLight ? 'text-[#c23b45] hover:bg-black/5' : 'text-[#ff8d91] hover:bg-white/10')
+                              : (isBottomLight ? 'text-zinc-800 hover:bg-black/5' : 'text-zinc-100 hover:bg-white/10'))
+                      }`}
+                    >
+                      <span className="flex items-center justify-center h-5">
+                        {item.renderIcon(isActive)}
+                      </span>
+                      <span className={`text-[10px] leading-none mt-1 tracking-tight ${isActive ? 'font-black' : 'font-semibold opacity-90'}`}>
+                        {item.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </nav>
+          )}
+
           {/* FLOATING ORDER TRACKER PILL (Persistente per Cliente su Smartphone e Desktop) */}
           {viewMode === 'client' && activeOrder && !isTrackerOpen && (
             <aside 
               role="region"
               aria-label="Tracking Ordine Attivo"
               onClick={() => setIsTrackerOpen(true)}
-              className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-40 bg-[#141721] mobile-liquid-glass border-2 border-[#ffee00] rounded-3xl sm:rounded-2xl p-3.5 shadow-2xl shadow-black/90 flex items-center justify-between cursor-pointer hover:bg-[#1A1E2B] transition-all transform hover:scale-[1.02] active:scale-95 group"
+              className="fixed bottom-4 max-md:bottom-[88px] left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-40 bg-[#141721] mobile-liquid-glass border-2 border-[#ffee00] rounded-3xl sm:rounded-2xl p-3.5 shadow-2xl shadow-black/90 flex items-center justify-between cursor-pointer hover:bg-[#1A1E2B] transition-all transform hover:scale-[1.02] active:scale-95 group"
             >
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 -my-1 flex items-center justify-center shrink-0">
@@ -11188,7 +11196,7 @@ function ManagementDashboardView({
             <aside 
               role="region"
               aria-label="Informativa Cookie e Privacy"
-              className="fixed bottom-0 left-0 right-0 z-50 bg-[#11131B]/95 backdrop-blur-md border-t border-zinc-800 p-4 sm:p-5 shadow-2xl max-md:bottom-3 max-md:left-3 max-md:right-3 max-md:rounded-3xl max-md:mobile-liquid-glass"
+              className="fixed bottom-0 left-0 right-0 z-50 bg-[#11131B]/95 backdrop-blur-md border-t border-zinc-800 p-4 sm:p-5 shadow-2xl max-md:bottom-[88px] max-md:left-3 max-md:right-3 max-md:rounded-3xl max-md:mobile-liquid-glass"
             >
               <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="flex items-start gap-3 text-xs text-zinc-300">
@@ -12859,6 +12867,6 @@ function ManagementDashboardView({
     root.render(<App />);
   </script>
 
-  <script src="/app.compiled.js?v=242caaa8" defer></script>
+  <script src="/app.compiled.js?v=e6a9c731" defer></script>
 </body>
 </html>
