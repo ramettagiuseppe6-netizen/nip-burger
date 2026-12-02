@@ -3,6 +3,7 @@ import { ensureDbReady, getMemoryState, getPool, withPgTransaction } from './db'
 import { DEFAULT_INSTAGRAM_POSTS } from './default-data';
 import { getStripeClient } from './stripe';
 import { normalizeStoreId } from './store-schedules';
+import { normalizeAdventCalendarConfig } from './advent';
 
 function parseJsonSafe<T>(val: string | null | undefined, fallback: T): T {
   if (!val) return fallback;
@@ -47,6 +48,7 @@ export function redactPublicConfig(cfg: Record<string, any>): Record<string, any
     'legal',
     'marquee',
     'storePhones',
+    'adventCalendar',
   ];
   for (const k of allowedTopKeys) {
     if (cfg[k] !== undefined) {
@@ -80,6 +82,7 @@ export async function getRawSiteConfig(): Promise<Record<string, any>> {
 export async function getPublicSiteConfig(): Promise<Record<string, any>> {
   const raw = await getRawSiteConfig();
   const safe = redactPublicConfig(raw);
+  safe.adventCalendar = normalizeAdventCalendarConfig(raw.adventCalendar);
   safe.onlinePaymentsEnabled = Boolean(getStripeClient());
   return safe;
 }
@@ -128,6 +131,10 @@ export async function updateSiteConfig(
     if (merged[k] && !isSafeHttpOrRelativeUrl(merged[k])) {
       merged[k] = '';
     }
+  }
+
+  if (merged.adventCalendar !== undefined) {
+    merged.adventCalendar = normalizeAdventCalendarConfig(merged.adventCalendar);
   }
 
   const mode = await ensureDbReady();

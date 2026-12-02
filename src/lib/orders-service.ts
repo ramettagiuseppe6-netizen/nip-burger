@@ -3,6 +3,8 @@ import { PoolClient } from 'pg';
 import { AuthUser } from './auth';
 import { ensureDbReady, getMemoryState, getPool, MemoryOrderRow, secureCompare, withPgTransaction } from './db';
 import { sendOrderConfirmationEmail } from './email';
+import { getRawSiteConfig } from './catalog';
+import { resolveActiveAdventOffer } from './advent';
 import { getStripeClient } from './stripe';
 import {
   applyStoreMultiplier,
@@ -390,9 +392,25 @@ export async function createOrder(params: Record<string, any>, originBaseUrl?: s
     return { error: `I seguenti prodotti sono esauriti presso questa sede: ${unavail.join(', ')}` };
   }
 
-  const discount = 0;
-  const deliveryFee = orderType === 'domicilio' ? (subtotal >= 25.0 ? 0.0 : 2.5) : 0.0;
-  const total = Math.round((subtotal - discount + deliveryFee) * 100) / 100;
+  const promoCode = String(params.promoCode || '').trim().toUpperCase();
+  let discount = 0;
+  let freeDeliveryFromPromo = false;
+  if (promoCode) {
+    const rawCfg = await getRawSiteConfig();
+    const promoRes = resolveActiveAdventOffer(rawCfg.adventCalendar, promoCode, subtotal, orderType, now);
+    if (!promoRes.applied) {
+      return { error: promoRes.error };
+    }
+    discount = promoRes.discount;
+    freeDeliveryFromPromo = promoRes.freeDelivery;
+  }
+
+  const deliveryFee = freeDeliveryFromPromo
+    ? 0.0
+    : orderType === 'domicilio'
+      ? (subtotal >= 25.0 ? 0.0 : 2.5)
+      : 0.0;
+  const total = Math.max(0, Math.round((subtotal - discount + deliveryFee) * 100) / 100);
   const orderId = `NIP-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
   const trackingToken = crypto.randomBytes(16).toString('hex');
   const normalizedSlot = isScheduled ? normalizeSlotLabel(params.scheduledSlot) : null;

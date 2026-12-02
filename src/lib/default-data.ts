@@ -1,4 +1,6 @@
 /* Auto-extracted canonical catalog, stores and site config defaults */
+import { DEFAULT_ADVENT_CALENDAR_CONFIG } from './advent';
+
 export interface StoreSeed {
   id: string;
   name: string;
@@ -2005,7 +2007,8 @@ export const INITIAL_SITE_CONFIG_SEED: Record<string, any> = {
     "messina": "+39 090 334455",
     "bologna": "+39 051 667788",
     "milano": "+39 02 889900"
-  }
+  },
+  "adventCalendar": DEFAULT_ADVENT_CALENDAR_CONFIG
 };
 
 export const DEFAULT_INSTAGRAM_POSTS = [
