@@ -8655,13 +8655,13 @@ function ProductModal({ product, storeId, orderType, onClose, onAdd, onOpenAller
     const ufoExtra = allExtras.find(e => e.name.toLowerCase() === 'ufo burger');
     const standardExtras = allExtras.filter(e => e.name.toLowerCase() !== 'ufo burger');
     const wizardSteps = [
-        ...(isComboMenu ? [{ id: 'fries', short: t('Patatine', 'Fries'), title: t('Scegli le Patatine', 'Choose your Fries'), subtitle: t('Passo 1: seleziona il contorno incluso nel tuo menù', 'Step 1: select the side included in your combo'), icon: '🍟', optional: false }] : []),
-        ...(isComboMenu ? [{ id: 'drink', short: t('Bibita', 'Drink'), title: t('Scegli la Bibita', 'Choose your Drink'), subtitle: t('Seleziona la bevanda fresca da abbinare', 'Select a cold drink to pair with your meal'), icon: '🥤', optional: false }] : []),
-        ...((product.pattyLock !== 'locked' && product.sizeOptions?.length > 1) ? [{ id: 'patty', short: 'Patty', title: t('Quantità Patty', 'Patty Count'), subtitle: t('Scegli quanta carne smash vuoi nel panino', 'Choose how many smash patties you want'), icon: '🥩', optional: false }] : []),
-        ...(hasBurgerOptions ? [{ id: 'diet', short: t('Dieta', 'Diet'), title: t('Opzione Alimentare', 'Dietary Option'), subtitle: t('Scegli tipologia di preparazione e bun', 'Choose bun & preparation style'), icon: '🌾', optional: false }] : []),
-        ...((product.removableIngredients?.length > 0) ? [{ id: 'remove', short: t('Togli', 'Remove'), title: t('Vuoi togliere qualcosa?', 'Remove Ingredients?'), subtitle: t('Tocca gli ingredienti che preferisci escludere', 'Tap any ingredients you would like to leave out'), icon: '✂️', optional: true }] : []),
-        ...((allExtras.length > 0) ? [{ id: 'extras', short: t('Extra', 'Extras'), title: t('Vuoi aggiungere Extra?', 'Add Extras?'), subtitle: t('Arricchisci il tuo smash o attivalo in versione UFO', 'Upgrade your smash or make it a UFO Burger'), icon: '✨', optional: true }] : []),
-        { id: 'summary', short: t('Riepilogo', 'Summary'), title: t('Riepilogo & Note', 'Summary & Notes'), subtitle: t('Controlla le tue scelte prima di aggiungere al carrello', 'Review your choices before adding to cart'), icon: '✅', optional: false }
+        ...(isComboMenu ? [{ id: 'fries', short: t('Patatine', 'Fries'), title: t('Scegli le Patatine', 'Choose your Fries'), subtitle: t('Passo 1: seleziona il contorno incluso nel tuo menù', 'Step 1: select the side included in your combo'), optional: false }] : []),
+        ...(isComboMenu ? [{ id: 'drink', short: t('Bibita', 'Drink'), title: t('Scegli la Bibita', 'Choose your Drink'), subtitle: t('Seleziona la bevanda fresca da abbinare', 'Select a cold drink to pair with your meal'), optional: false }] : []),
+        ...((product.pattyLock !== 'locked' && product.sizeOptions?.length > 1) ? [{ id: 'patty', short: 'Patty', title: t('Quantità Patty', 'Patty Count'), subtitle: t('Scegli quanta carne smash vuoi nel panino', 'Choose how many smash patties you want'), optional: false }] : []),
+        ...(hasBurgerOptions ? [{ id: 'diet', short: t('Dieta', 'Diet'), title: t('Opzione Alimentare', 'Dietary Option'), subtitle: t('Scegli tipologia di preparazione e bun', 'Choose bun & preparation style'), optional: false }] : []),
+        ...((product.removableIngredients?.length > 0) ? [{ id: 'remove', short: t('Togli', 'Remove'), title: t('Vuoi togliere qualcosa?', 'Remove Ingredients?'), subtitle: t('Tocca gli ingredienti che preferisci escludere', 'Tap any ingredients you would like to leave out'), optional: true }] : []),
+        ...((allExtras.length > 0) ? [{ id: 'extras', short: t('Extra', 'Extras'), title: t('Vuoi aggiungere Extra?', 'Add Extras?'), subtitle: t('Arricchisci il tuo smash o attivalo in versione UFO', 'Upgrade your smash or make it a UFO Burger'), optional: true }] : []),
+        { id: 'summary', short: t('Riepilogo', 'Summary'), title: t('Riepilogo & Note', 'Summary & Notes'), subtitle: t('Controlla le tue scelte prima di aggiungere al carrello', 'Review your choices before adding to cart'), optional: false }
     ];
     const safeStepIdx = Math.min(Math.max(0, stepIdx), wizardSteps.length - 1);
     const currentStep = wizardSteps[safeStepIdx];
@@ -8694,9 +8694,7 @@ function ProductModal({ product, storeId, orderType, onClose, onAdd, onOpenAller
                 React.createElement("button", { type: "button", onClick: onClose, "aria-label": t('Chiudi modale', 'Close modal'), className: "absolute top-3 right-3 bg-black/75 hover:bg-black text-white w-9 h-9 rounded-full flex items-center justify-center cursor-pointer transition-transform hover:scale-105 border border-white/15 shadow-lg" }, "\u2715")),
             React.createElement("div", { className: "px-4 sm:px-5 md:px-6 py-3 bg-[#12151f] border-b border-zinc-800/80 flex items-center justify-between gap-3 shrink-0" },
                 React.createElement("div", { className: "min-w-0" },
-                    React.createElement("span", { className: "text-[10px] md:text-xs font-bold text-[#ffee00] uppercase tracking-wider flex items-center gap-1 mb-0.5 truncate" },
-                        React.createElement(NipIcon, { name: "location", className: "w-3.5 h-3.5" }),
-                        React.createElement("span", { className: "truncate" }, t(`Bottega di ${store?.name || 'Sede Nip'}`, `${store?.name || 'Nip'} Kitchen`))),
+                    React.createElement("span", { className: "text-[10px] md:text-xs font-bold text-[#ffee00] uppercase tracking-wider block mb-0.5 truncate" }, t(`Bottega di ${store?.name || 'Sede Nip'}`, `${store?.name || 'Nip'} Kitchen`)),
                     React.createElement("h3", { className: "font-display font-black text-base sm:text-xl md:text-2xl text-white leading-tight truncate" }, trLabel(product.name)),
                     product.tagline && (React.createElement("p", { className: "text-[11px] md:text-xs text-amber-300/90 font-medium line-clamp-1" }, product.tagline))),
                 React.createElement("div", { className: "bg-black/75 border border-[#ffee00]/40 px-3 py-1.5 rounded-2xl shrink-0 text-right shadow-inner" },
@@ -8707,9 +8705,7 @@ function ProductModal({ product, storeId, orderType, onClose, onAdd, onOpenAller
             React.createElement("div", { className: "p-4 sm:p-5 md:p-6 overflow-y-auto overscroll-contain space-y-4 custom-scrollbar flex-1 min-h-0 text-xs md:text-sm", style: { WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' } },
                 React.createElement("div", { className: "space-y-0.5" },
                     wizardSteps.length > 1 && (React.createElement("span", { className: "text-[10px] md:text-xs font-display font-black text-[#ffee00] uppercase tracking-wider block" }, t(`Passaggio ${safeStepIdx + 1} di ${wizardSteps.length}`, `Step ${safeStepIdx + 1} of ${wizardSteps.length}`))),
-                    React.createElement("h4", { className: "font-display font-black text-lg md:text-2xl text-white flex items-center gap-2" },
-                        React.createElement("span", null, currentStep.icon),
-                        React.createElement("span", null, currentStep.title)),
+                    React.createElement("h4", { className: "font-display font-black text-lg md:text-2xl text-white" }, currentStep.title),
                     React.createElement("p", { className: "text-[11px] md:text-xs text-zinc-400" }, currentStep.subtitle)),
                 currentStep.id === 'fries' && (React.createElement("div", { className: "grid grid-cols-1 gap-2.5 animate-in fade-in duration-150" }, MENU_FRIES_OPTIONS.map(opt => {
                     const isSel = selectedFries?.label === opt.label;
@@ -8751,18 +8747,10 @@ function ProductModal({ product, storeId, orderType, onClose, onAdd, onOpenAller
                 currentStep.id === 'diet' && (React.createElement("div", { className: "grid grid-cols-1 gap-2.5 animate-in fade-in duration-150" }, BURGER_DIET_OPTIONS.map(opt => {
                     const isSel = selectedDiet?.label === opt.label;
                     const delta = applyStoreMultiplier(opt.priceDelta || 0, mult);
-                    const dietIcon = opt.label.toLowerCase().includes('glutine') && opt.label.toLowerCase().includes('vegano')
-                        ? '🌱🌾'
-                        : opt.label.toLowerCase().includes('vegano')
-                            ? '🌱'
-                            : opt.label.toLowerCase().includes('glutine')
-                                ? '🌾'
-                                : '🍔';
                     return (React.createElement("button", { key: opt.label, type: "button", onClick: () => selectAndAdvance(setSelectedDiet, opt), className: `flex items-center justify-between p-4 rounded-2xl border text-left transition-all cursor-pointer ${isSel
                             ? 'bg-[#ffee00]/15 border-[#ffee00] text-white font-bold shadow-md scale-[1.01]'
                             : 'bg-[#181C26] border-zinc-800 text-zinc-200 hover:border-zinc-500 hover:bg-[#1e2330]'}` },
-                        React.createElement("div", { className: "flex items-center gap-3 min-w-0" },
-                            React.createElement("span", { className: "text-xl" }, dietIcon),
+                        React.createElement("div", { className: "flex items-center min-w-0" },
                             React.createElement("span", { className: "text-sm font-display font-bold truncate" }, opt.label)),
                         React.createElement("span", { className: `font-mono font-black text-xs px-2.5 py-1 rounded-xl shrink-0 ml-2 ${delta > 0 ? 'bg-[#ffee00]/15 text-[#ffee00]' : 'bg-emerald-500/15 text-emerald-400'}` }, delta > 0 ? `+€${delta.toFixed(2)}` : 'Incluso')));
                 }))),
@@ -8779,12 +8767,11 @@ function ProductModal({ product, storeId, orderType, onClose, onAdd, onOpenAller
                     standardExtras.length > 0 && (React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-2" }, standardExtras.map(extra => {
                         const isChecked = selectedExtras.some(e => e.name === extra.name);
                         const extraAdjustedPrice = applyStoreMultiplier(extra.price || 0, mult);
-                        const vis = BURGER_EXTRA_VISUALS[extra.name.toLowerCase()] || { icon: '✨', badge: 'bg-emerald-500/20 border-emerald-500/40 text-emerald-200' };
+                        const vis = BURGER_EXTRA_VISUALS[extra.name.toLowerCase()] || { badge: 'bg-emerald-500/20 border-emerald-500/40 text-emerald-200' };
                         return (React.createElement("button", { key: extra.name, type: "button", onClick: () => toggleExtra(extra), className: `flex items-center justify-between gap-2.5 p-3 rounded-2xl border cursor-pointer transition-all text-left ${isChecked
                                 ? `${vis.badge} font-bold shadow-md scale-[1.01]`
                                 : 'bg-[#181C26] border-zinc-800 text-zinc-300 hover:border-zinc-600'}` },
-                            React.createElement("div", { className: "flex items-center gap-2 flex-1 min-w-0" },
-                                React.createElement("span", { className: "text-lg shrink-0" }, vis.icon),
+                            React.createElement("div", { className: "flex items-center flex-1 min-w-0" },
                                 React.createElement("span", { className: "truncate" }, extra.name)),
                             React.createElement("span", { className: `font-mono font-bold text-[11px] whitespace-nowrap shrink-0 ml-2 ${isChecked ? 'text-white' : 'text-emerald-400'}` },
                                 isChecked ? '✓ ' : '+',
@@ -8797,8 +8784,7 @@ function ProductModal({ product, storeId, orderType, onClose, onAdd, onOpenAller
                         return (React.createElement("button", { type: "button", onClick: () => toggleExtra(ufoExtra), className: `w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl border cursor-pointer transition-all text-left ${isChecked
                                 ? 'bg-gradient-to-r from-[#ffee00]/20 to-amber-500/15 border-[#ffee00] text-white font-bold shadow-lg shadow-[#ffee00]/10 scale-[1.01]'
                                 : 'bg-[#181C28] border-amber-500/30 text-zinc-200 hover:border-amber-400/60'}` },
-                            React.createElement("div", { className: "flex items-center gap-3 flex-1 min-w-0" },
-                                React.createElement("span", { className: `text-2xl shrink-0 transition-transform duration-300 ${isChecked ? 'scale-125 rotate-12' : ''}` }, "\uD83D\uDEF8"),
+                            React.createElement("div", { className: "flex items-center flex-1 min-w-0" },
                                 React.createElement("div", { className: "min-w-0" },
                                     React.createElement("span", { className: "font-display font-black text-sm block truncate" }, "Ufo Burger (Pressa Calda)"),
                                     React.createElement("span", { className: "text-[10px] text-zinc-400 font-normal block truncate" }, "Bun sigillato caldo a pressa stile UFO"))),
@@ -8812,34 +8798,34 @@ function ProductModal({ product, storeId, orderType, onClose, onAdd, onOpenAller
                         React.createElement("span", { className: "text-[10px] font-black uppercase tracking-wider text-[#ffee00] block" }, "Le tue scelte (clicca per modificare):"),
                         React.createElement("div", { className: "space-y-1.5 text-[11px]" },
                             isComboMenu && (React.createElement("div", { onClick: () => setStepIdx(wizardSteps.findIndex(s => s.id === 'fries')), className: "flex justify-between items-center py-1 border-b border-zinc-800/80 cursor-pointer hover:text-[#ffee00]" },
-                                React.createElement("span", { className: "text-zinc-400" }, "\uD83C\uDF5F Patatine:"),
+                                React.createElement("span", { className: "text-zinc-400" }, "Patatine:"),
                                 React.createElement("span", { className: "font-bold text-white" },
                                     selectedFries?.label,
                                     " \u2192"))),
                             isComboMenu && (React.createElement("div", { onClick: () => setStepIdx(wizardSteps.findIndex(s => s.id === 'drink')), className: "flex justify-between items-center py-1 border-b border-zinc-800/80 cursor-pointer hover:text-[#ffee00]" },
-                                React.createElement("span", { className: "text-zinc-400" }, "\uD83E\uDD64 Bibita:"),
+                                React.createElement("span", { className: "text-zinc-400" }, "Bibita:"),
                                 React.createElement("span", { className: "font-bold text-white" },
                                     selectedDrink?.label,
                                     " \u2192"))),
                             selectedSize && (React.createElement("div", { onClick: () => { const i = wizardSteps.findIndex(s => s.id === 'patty'); if (i >= 0)
                                     setStepIdx(i); }, className: "flex justify-between items-center py-1 border-b border-zinc-800/80 cursor-pointer hover:text-[#ffee00]" },
-                                React.createElement("span", { className: "text-zinc-400" }, "\uD83E\uDD69 Formato Patty:"),
-                                React.createElement("span", { className: "font-bold text-white inline-flex items-center gap-1.5" },
-                                    React.createElement("span", null, selectedSize.label),
-                                    product.pattyLock === 'locked' ? React.createElement(NipIcon, { name: "lucchetto", className: "w-3.5 h-3.5" }) : '→'))),
+                                React.createElement("span", { className: "text-zinc-400" }, "Formato Patty:"),
+                                React.createElement("span", { className: "font-bold text-white" },
+                                    selectedSize.label,
+                                    product.pattyLock !== 'locked' ? ' →' : ''))),
                             hasBurgerOptions && selectedDiet && (React.createElement("div", { onClick: () => setStepIdx(wizardSteps.findIndex(s => s.id === 'diet')), className: "flex justify-between items-center py-1 border-b border-zinc-800/80 cursor-pointer hover:text-[#ffee00]" },
-                                React.createElement("span", { className: "text-zinc-400" }, "\uD83C\uDF3E Opzione Alimentare:"),
+                                React.createElement("span", { className: "text-zinc-400" }, "Opzione Alimentare:"),
                                 React.createElement("span", { className: "font-bold text-white" },
                                     selectedDiet.label,
                                     " \u2192"))),
                             removedIngredients.length > 0 && (React.createElement("div", { onClick: () => setStepIdx(wizardSteps.findIndex(s => s.id === 'remove')), className: "flex justify-between items-center py-1 border-b border-zinc-800/80 cursor-pointer hover:text-[#ffee00]" },
-                                React.createElement("span", { className: "text-zinc-400" }, "\u2702\uFE0F Rimozioni:"),
+                                React.createElement("span", { className: "text-zinc-400" }, "Rimozioni:"),
                                 React.createElement("span", { className: "font-bold text-red-300" },
                                     "Senza ",
                                     removedIngredients.join(', '),
                                     " \u2192"))),
                             selectedExtras.length > 0 && (React.createElement("div", { onClick: () => setStepIdx(wizardSteps.findIndex(s => s.id === 'extras')), className: "flex justify-between items-center py-1 cursor-pointer hover:text-[#ffee00]" },
-                                React.createElement("span", { className: "text-zinc-400" }, "\u2728 Extra:"),
+                                React.createElement("span", { className: "text-zinc-400" }, "Extra:"),
                                 React.createElement("span", { className: "font-bold text-emerald-300" },
                                     selectedExtras.map(e => e.name).join(', '),
                                     " \u2192")))))),
@@ -8848,14 +8834,13 @@ function ProductModal({ product, storeId, orderType, onClose, onAdd, onOpenAller
                         const allergens = product.allergens != null ? product.allergens : (PRODUCT_ALLERGENS_MAP[product.id] || ['🌾 Glutine', '🥛 Latte/Lattosio', '🌱 Sesamo']);
                         return (React.createElement("div", { className: "bg-[#181C28] p-3 rounded-2xl border border-zinc-800 space-y-1.5" },
                             React.createElement("div", { className: "flex items-center justify-between" },
-                                React.createElement("span", { className: "text-[10px] font-black uppercase text-amber-400 flex items-center gap-1" },
-                                    React.createElement("span", null, "\uD83C\uDF3E Allergeni (Reg. UE 1169/2011)")),
+                                React.createElement("span", { className: "text-[10px] font-black uppercase text-amber-400" }, "Allergeni (Reg. UE 1169/2011)"),
                                 onOpenAllergens && (React.createElement("button", { type: "button", onClick: onOpenAllergens, className: "text-[10px] text-zinc-400 hover:text-white underline cursor-pointer" }, "Registro Completo \u2192"))),
-                            React.createElement("div", { className: "flex flex-wrap gap-1.5" }, allergens.length > 0 ? allergens.map((a, i) => (React.createElement("span", { key: i, className: "bg-amber-500/10 text-amber-300 border border-amber-500/20 text-[10px] px-2 py-0.5 rounded-md font-medium" }, a))) : (React.createElement("span", { className: "text-emerald-400 text-[10px]" }, "\u2713 Nessun allergene presente")))));
+                            React.createElement("div", { className: "flex flex-wrap gap-1.5" }, allergens.length > 0 ? allergens.map((a, i) => (React.createElement("span", { key: i, className: "bg-amber-500/10 text-amber-300 border border-amber-500/20 text-[10px] px-2 py-0.5 rounded-md font-medium" }, String(a).replace(/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]+\s*/gu, '')))) : (React.createElement("span", { className: "text-emerald-400 text-[10px]" }, "Nessun allergene presente")))));
                     })(),
                     React.createElement("div", null,
                         React.createElement("label", { className: "font-bold text-zinc-300 block mb-1.5 flex justify-between items-center" },
-                            React.createElement("span", null, "\uD83D\uDCDD Note per la cucina (facoltativo):"),
+                            React.createElement("span", null, "Note per la cucina (facoltativo):"),
                             React.createElement("span", { className: "text-[10px] text-zinc-500" },
                                 notes.length,
                                 "/150")),
@@ -8869,15 +8854,11 @@ function ProductModal({ product, storeId, orderType, onClose, onAdd, onOpenAller
                 const pickupOnlyNotice = modalStoreSched && modalStoreSched.pickupOnlyNow;
                 return (React.createElement("div", { className: "p-4 border-t border-zinc-800 bg-[#171A24] shrink-0 space-y-2.5" },
                     blockedByHours && (React.createElement("div", { className: "bg-red-950/60 border border-red-500/40 text-red-200 text-[11px] font-medium px-3 py-2 rounded-xl" }, modalStoreSched.errorMessage)),
-                    reserveOnlyNotice && (React.createElement("div", { className: "bg-amber-500/15 border border-[#ffee00]/40 text-amber-200 text-[11px] font-medium px-3 py-2 rounded-xl" },
-                        "\uD83D\uDCC5 ",
-                        t('Bottega chiusa per ordini immediati: puoi comunque aggiungerlo e prenotare una fascia oraria per oggi (pagamento online obbligatorio).', 'Store closed for immediate orders: you can still add it and reserve a same-day time slot (online payment required).'))),
-                    !blockedByHours && pickupOnlyNotice && (React.createElement("div", { className: "bg-amber-950/60 border border-amber-500/40 text-amber-200 text-[11px] font-medium px-3 py-2 rounded-xl flex items-center gap-1.5" },
-                        React.createElement(NipIcon, { name: "consegna", className: "w-4 h-4" }),
-                        React.createElement("span", null,
-                            "Consegne rider chiuse oltre le ",
-                            modalStoreSched.deliveryCutoffLabel,
-                            " \u2014 disponibile solo Ritiro al Locale."))),
+                    reserveOnlyNotice && (React.createElement("div", { className: "bg-amber-500/15 border border-[#ffee00]/40 text-amber-200 text-[11px] font-medium px-3 py-2 rounded-xl" }, t('Bottega chiusa per ordini immediati: puoi comunque aggiungerlo e prenotare una fascia oraria per oggi (pagamento online obbligatorio).', 'Store closed for immediate orders: you can still add it and reserve a same-day time slot (online payment required).'))),
+                    !blockedByHours && pickupOnlyNotice && (React.createElement("div", { className: "bg-amber-950/60 border border-amber-500/40 text-amber-200 text-[11px] font-medium px-3 py-2 rounded-xl" },
+                        "Consegne rider chiuse oltre le ",
+                        modalStoreSched.deliveryCutoffLabel,
+                        " \u2014 disponibile solo Ritiro al Locale.")),
                     !isLastStep ? (React.createElement("div", { className: "flex items-center justify-between gap-3" },
                         React.createElement("button", { type: "button", disabled: safeStepIdx === 0, onClick: goPrev, className: `px-4 py-3 rounded-2xl font-display font-bold text-xs border transition-all ${safeStepIdx === 0
                                 ? 'bg-zinc-900 text-zinc-600 border-zinc-800 cursor-not-allowed'

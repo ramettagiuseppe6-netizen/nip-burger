@@ -56,7 +56,7 @@
   </script>
 
   <!-- Local Compiled Tailwind CSS & React Vendor Scripts (Zero CDN dependency) -->
-  <link rel="stylesheet" href="/vendor/tailwind.css?v=e882bbfd">
+  <link rel="stylesheet" href="/vendor/tailwind.css?v=b7528104">
   <script src="/vendor/react.production.min.js"></script>
   <script src="/vendor/react-dom.production.min.js"></script>
   <script src="/vendor/confetti.browser.js"></script>
@@ -13014,13 +13014,13 @@ function ManagementDashboardView({
       const standardExtras = allExtras.filter(e => e.name.toLowerCase() !== 'ufo burger');
 
       const wizardSteps = [
-        ...(isComboMenu ? [{ id: 'fries', short: t('Patatine', 'Fries'), title: t('Scegli le Patatine', 'Choose your Fries'), subtitle: t('Passo 1: seleziona il contorno incluso nel tuo menù', 'Step 1: select the side included in your combo'), icon: '🍟', optional: false }] : []),
-        ...(isComboMenu ? [{ id: 'drink', short: t('Bibita', 'Drink'), title: t('Scegli la Bibita', 'Choose your Drink'), subtitle: t('Seleziona la bevanda fresca da abbinare', 'Select a cold drink to pair with your meal'), icon: '🥤', optional: false }] : []),
-        ...((product.pattyLock !== 'locked' && product.sizeOptions?.length > 1) ? [{ id: 'patty', short: 'Patty', title: t('Quantità Patty', 'Patty Count'), subtitle: t('Scegli quanta carne smash vuoi nel panino', 'Choose how many smash patties you want'), icon: '🥩', optional: false }] : []),
-        ...(hasBurgerOptions ? [{ id: 'diet', short: t('Dieta', 'Diet'), title: t('Opzione Alimentare', 'Dietary Option'), subtitle: t('Scegli tipologia di preparazione e bun', 'Choose bun & preparation style'), icon: '🌾', optional: false }] : []),
-        ...((product.removableIngredients?.length > 0) ? [{ id: 'remove', short: t('Togli', 'Remove'), title: t('Vuoi togliere qualcosa?', 'Remove Ingredients?'), subtitle: t('Tocca gli ingredienti che preferisci escludere', 'Tap any ingredients you would like to leave out'), icon: '✂️', optional: true }] : []),
-        ...((allExtras.length > 0) ? [{ id: 'extras', short: t('Extra', 'Extras'), title: t('Vuoi aggiungere Extra?', 'Add Extras?'), subtitle: t('Arricchisci il tuo smash o attivalo in versione UFO', 'Upgrade your smash or make it a UFO Burger'), icon: '✨', optional: true }] : []),
-        { id: 'summary', short: t('Riepilogo', 'Summary'), title: t('Riepilogo & Note', 'Summary & Notes'), subtitle: t('Controlla le tue scelte prima di aggiungere al carrello', 'Review your choices before adding to cart'), icon: '✅', optional: false }
+        ...(isComboMenu ? [{ id: 'fries', short: t('Patatine', 'Fries'), title: t('Scegli le Patatine', 'Choose your Fries'), subtitle: t('Passo 1: seleziona il contorno incluso nel tuo menù', 'Step 1: select the side included in your combo'), optional: false }] : []),
+        ...(isComboMenu ? [{ id: 'drink', short: t('Bibita', 'Drink'), title: t('Scegli la Bibita', 'Choose your Drink'), subtitle: t('Seleziona la bevanda fresca da abbinare', 'Select a cold drink to pair with your meal'), optional: false }] : []),
+        ...((product.pattyLock !== 'locked' && product.sizeOptions?.length > 1) ? [{ id: 'patty', short: 'Patty', title: t('Quantità Patty', 'Patty Count'), subtitle: t('Scegli quanta carne smash vuoi nel panino', 'Choose how many smash patties you want'), optional: false }] : []),
+        ...(hasBurgerOptions ? [{ id: 'diet', short: t('Dieta', 'Diet'), title: t('Opzione Alimentare', 'Dietary Option'), subtitle: t('Scegli tipologia di preparazione e bun', 'Choose bun & preparation style'), optional: false }] : []),
+        ...((product.removableIngredients?.length > 0) ? [{ id: 'remove', short: t('Togli', 'Remove'), title: t('Vuoi togliere qualcosa?', 'Remove Ingredients?'), subtitle: t('Tocca gli ingredienti che preferisci escludere', 'Tap any ingredients you would like to leave out'), optional: true }] : []),
+        ...((allExtras.length > 0) ? [{ id: 'extras', short: t('Extra', 'Extras'), title: t('Vuoi aggiungere Extra?', 'Add Extras?'), subtitle: t('Arricchisci il tuo smash o attivalo in versione UFO', 'Upgrade your smash or make it a UFO Burger'), optional: true }] : []),
+        { id: 'summary', short: t('Riepilogo', 'Summary'), title: t('Riepilogo & Note', 'Summary & Notes'), subtitle: t('Controlla le tue scelte prima di aggiungere al carrello', 'Review your choices before adding to cart'), optional: false }
       ];
 
       const safeStepIdx = Math.min(Math.max(0, stepIdx), wizardSteps.length - 1);
@@ -13070,9 +13070,8 @@ function ManagementDashboardView({
 
             <div className="px-4 sm:px-5 md:px-6 py-3 bg-[#12151f] border-b border-zinc-800/80 flex items-center justify-between gap-3 shrink-0">
               <div className="min-w-0">
-                <span className="text-[10px] md:text-xs font-bold text-[#ffee00] uppercase tracking-wider flex items-center gap-1 mb-0.5 truncate">
-                  <NipIcon name="location" className="w-3.5 h-3.5" />
-                  <span className="truncate">{t(`Bottega di ${store?.name || 'Sede Nip'}`, `${store?.name || 'Nip'} Kitchen`)}</span>
+                <span className="text-[10px] md:text-xs font-bold text-[#ffee00] uppercase tracking-wider block mb-0.5 truncate">
+                  {t(`Bottega di ${store?.name || 'Sede Nip'}`, `${store?.name || 'Nip'} Kitchen`)}
                 </span>
                 <h3 className="font-display font-black text-base sm:text-xl md:text-2xl text-white leading-tight truncate">{trLabel(product.name)}</h3>
                 {product.tagline && (
@@ -13096,9 +13095,8 @@ function ManagementDashboardView({
                     {t(`Passaggio ${safeStepIdx + 1} di ${wizardSteps.length}`, `Step ${safeStepIdx + 1} of ${wizardSteps.length}`)}
                   </span>
                 )}
-                <h4 className="font-display font-black text-lg md:text-2xl text-white flex items-center gap-2">
-                  <span>{currentStep.icon}</span>
-                  <span>{currentStep.title}</span>
+                <h4 className="font-display font-black text-lg md:text-2xl text-white">
+                  {currentStep.title}
                 </h4>
                 <p className="text-[11px] md:text-xs text-zinc-400">{currentStep.subtitle}</p>
               </div>
@@ -13218,13 +13216,6 @@ function ManagementDashboardView({
                   {BURGER_DIET_OPTIONS.map(opt => {
                     const isSel = selectedDiet?.label === opt.label;
                     const delta = applyStoreMultiplier(opt.priceDelta || 0, mult);
-                    const dietIcon = opt.label.toLowerCase().includes('glutine') && opt.label.toLowerCase().includes('vegano')
-                      ? '🌱🌾'
-                      : opt.label.toLowerCase().includes('vegano')
-                        ? '🌱'
-                        : opt.label.toLowerCase().includes('glutine')
-                          ? '🌾'
-                          : '🍔';
                     return (
                       <button
                         key={opt.label}
@@ -13236,8 +13227,7 @@ function ManagementDashboardView({
                             : 'bg-[#181C26] border-zinc-800 text-zinc-200 hover:border-zinc-500 hover:bg-[#1e2330]'
                         }`}
                       >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <span className="text-xl">{dietIcon}</span>
+                        <div className="flex items-center min-w-0">
                           <span className="text-sm font-display font-bold truncate">{opt.label}</span>
                         </div>
                         <span className={`font-mono font-black text-xs px-2.5 py-1 rounded-xl shrink-0 ml-2 ${delta > 0 ? 'bg-[#ffee00]/15 text-[#ffee00]' : 'bg-emerald-500/15 text-emerald-400'}`}>
@@ -13285,7 +13275,7 @@ function ManagementDashboardView({
                       {standardExtras.map(extra => {
                         const isChecked = selectedExtras.some(e => e.name === extra.name);
                         const extraAdjustedPrice = applyStoreMultiplier(extra.price || 0, mult);
-                        const vis = BURGER_EXTRA_VISUALS[extra.name.toLowerCase()] || { icon: '✨', badge: 'bg-emerald-500/20 border-emerald-500/40 text-emerald-200' };
+                        const vis = BURGER_EXTRA_VISUALS[extra.name.toLowerCase()] || { badge: 'bg-emerald-500/20 border-emerald-500/40 text-emerald-200' };
                         return (
                           <button
                             key={extra.name}
@@ -13297,8 +13287,7 @@ function ManagementDashboardView({
                                 : 'bg-[#181C26] border-zinc-800 text-zinc-300 hover:border-zinc-600'
                             }`}
                           >
-                            <div className="flex items-center gap-2 flex-1 min-w-0">
-                              <span className="text-lg shrink-0">{vis.icon}</span>
+                            <div className="flex items-center flex-1 min-w-0">
                               <span className="truncate">{extra.name}</span>
                             </div>
                             <span className={`font-mono font-bold text-[11px] whitespace-nowrap shrink-0 ml-2 ${isChecked ? 'text-white' : 'text-emerald-400'}`}>
@@ -13322,8 +13311,7 @@ function ManagementDashboardView({
                             : 'bg-[#181C28] border-amber-500/30 text-zinc-200 hover:border-amber-400/60'
                         }`}
                       >
-                        <div className="flex items-center gap-3 flex-1 min-w-0">
-                          <span className={`text-2xl shrink-0 transition-transform duration-300 ${isChecked ? 'scale-125 rotate-12' : ''}`}>🛸</span>
+                        <div className="flex items-center flex-1 min-w-0">
                           <div className="min-w-0">
                             <span className="font-display font-black text-sm block truncate">Ufo Burger (Pressa Calda)</span>
                             <span className="text-[10px] text-zinc-400 font-normal block truncate">Bun sigillato caldo a pressa stile UFO</span>
@@ -13349,40 +13337,39 @@ function ManagementDashboardView({
                       <div className="space-y-1.5 text-[11px]">
                         {isComboMenu && (
                           <div onClick={() => setStepIdx(wizardSteps.findIndex(s => s.id === 'fries'))} className="flex justify-between items-center py-1 border-b border-zinc-800/80 cursor-pointer hover:text-[#ffee00]">
-                            <span className="text-zinc-400">🍟 Patatine:</span>
+                            <span className="text-zinc-400">Patatine:</span>
                             <span className="font-bold text-white">{selectedFries?.label} →</span>
                           </div>
                         )}
                         {isComboMenu && (
                           <div onClick={() => setStepIdx(wizardSteps.findIndex(s => s.id === 'drink'))} className="flex justify-between items-center py-1 border-b border-zinc-800/80 cursor-pointer hover:text-[#ffee00]">
-                            <span className="text-zinc-400">🥤 Bibita:</span>
+                            <span className="text-zinc-400">Bibita:</span>
                             <span className="font-bold text-white">{selectedDrink?.label} →</span>
                           </div>
                         )}
                         {selectedSize && (
                           <div onClick={() => { const i = wizardSteps.findIndex(s => s.id === 'patty'); if (i >= 0) setStepIdx(i); }} className="flex justify-between items-center py-1 border-b border-zinc-800/80 cursor-pointer hover:text-[#ffee00]">
-                            <span className="text-zinc-400">🥩 Formato Patty:</span>
-                            <span className="font-bold text-white inline-flex items-center gap-1.5">
-                              <span>{selectedSize.label}</span>
-                              {product.pattyLock === 'locked' ? <NipIcon name="lucchetto" className="w-3.5 h-3.5" /> : '→'}
+                            <span className="text-zinc-400">Formato Patty:</span>
+                            <span className="font-bold text-white">
+                              {selectedSize.label}{product.pattyLock !== 'locked' ? ' →' : ''}
                             </span>
                           </div>
                         )}
                         {hasBurgerOptions && selectedDiet && (
                           <div onClick={() => setStepIdx(wizardSteps.findIndex(s => s.id === 'diet'))} className="flex justify-between items-center py-1 border-b border-zinc-800/80 cursor-pointer hover:text-[#ffee00]">
-                            <span className="text-zinc-400">🌾 Opzione Alimentare:</span>
+                            <span className="text-zinc-400">Opzione Alimentare:</span>
                             <span className="font-bold text-white">{selectedDiet.label} →</span>
                           </div>
                         )}
                         {removedIngredients.length > 0 && (
                           <div onClick={() => setStepIdx(wizardSteps.findIndex(s => s.id === 'remove'))} className="flex justify-between items-center py-1 border-b border-zinc-800/80 cursor-pointer hover:text-[#ffee00]">
-                            <span className="text-zinc-400">✂️ Rimozioni:</span>
+                            <span className="text-zinc-400">Rimozioni:</span>
                             <span className="font-bold text-red-300">Senza {removedIngredients.join(', ')} →</span>
                           </div>
                         )}
                         {selectedExtras.length > 0 && (
                           <div onClick={() => setStepIdx(wizardSteps.findIndex(s => s.id === 'extras'))} className="flex justify-between items-center py-1 cursor-pointer hover:text-[#ffee00]">
-                            <span className="text-zinc-400">✨ Extra:</span>
+                            <span className="text-zinc-400">Extra:</span>
                             <span className="font-bold text-emerald-300">{selectedExtras.map(e => e.name).join(', ')} →</span>
                           </div>
                         )}
@@ -13401,8 +13388,8 @@ function ManagementDashboardView({
                     return (
                       <div className="bg-[#181C28] p-3 rounded-2xl border border-zinc-800 space-y-1.5">
                         <div className="flex items-center justify-between">
-                          <span className="text-[10px] font-black uppercase text-amber-400 flex items-center gap-1">
-                            <span>🌾 Allergeni (Reg. UE 1169/2011)</span>
+                          <span className="text-[10px] font-black uppercase text-amber-400">
+                            Allergeni (Reg. UE 1169/2011)
                           </span>
                           {onOpenAllergens && (
                             <button 
@@ -13417,10 +13404,10 @@ function ManagementDashboardView({
                         <div className="flex flex-wrap gap-1.5">
                           {allergens.length > 0 ? allergens.map((a, i) => (
                             <span key={i} className="bg-amber-500/10 text-amber-300 border border-amber-500/20 text-[10px] px-2 py-0.5 rounded-md font-medium">
-                              {a}
+                              {String(a).replace(/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]+\s*/gu, '')}
                             </span>
                           )) : (
-                            <span className="text-emerald-400 text-[10px]">✓ Nessun allergene presente</span>
+                            <span className="text-emerald-400 text-[10px]">Nessun allergene presente</span>
                           )}
                         </div>
                       </div>
@@ -13429,7 +13416,7 @@ function ManagementDashboardView({
 
                   <div>
                     <label className="font-bold text-zinc-300 block mb-1.5 flex justify-between items-center">
-                      <span>📝 Note per la cucina (facoltativo):</span>
+                      <span>Note per la cucina (facoltativo):</span>
                       <span className="text-[10px] text-zinc-500">{notes.length}/150</span>
                     </label>
                     <input
@@ -13461,13 +13448,12 @@ function ManagementDashboardView({
                   )}
                   {reserveOnlyNotice && (
                     <div className="bg-amber-500/15 border border-[#ffee00]/40 text-amber-200 text-[11px] font-medium px-3 py-2 rounded-xl">
-                      📅 {t('Bottega chiusa per ordini immediati: puoi comunque aggiungerlo e prenotare una fascia oraria per oggi (pagamento online obbligatorio).', 'Store closed for immediate orders: you can still add it and reserve a same-day time slot (online payment required).')}
+                      {t('Bottega chiusa per ordini immediati: puoi comunque aggiungerlo e prenotare una fascia oraria per oggi (pagamento online obbligatorio).', 'Store closed for immediate orders: you can still add it and reserve a same-day time slot (online payment required).')}
                     </div>
                   )}
                   {!blockedByHours && pickupOnlyNotice && (
-                    <div className="bg-amber-950/60 border border-amber-500/40 text-amber-200 text-[11px] font-medium px-3 py-2 rounded-xl flex items-center gap-1.5">
-                      <NipIcon name="consegna" className="w-4 h-4" />
-                      <span>Consegne rider chiuse oltre le {modalStoreSched.deliveryCutoffLabel} — disponibile solo Ritiro al Locale.</span>
+                    <div className="bg-amber-950/60 border border-amber-500/40 text-amber-200 text-[11px] font-medium px-3 py-2 rounded-xl">
+                      Consegne rider chiuse oltre le {modalStoreSched.deliveryCutoffLabel} — disponibile solo Ritiro al Locale.
                     </div>
                   )}
                   {!isLastStep ? (
@@ -13565,6 +13551,6 @@ function ManagementDashboardView({
     root.render(<App />);
   </script>
 
-  <script src="/app.compiled.js?v=e23fab89" defer></script>
+  <script src="/app.compiled.js?v=01d6040d" defer></script>
 </body>
 </html>
