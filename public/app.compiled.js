@@ -7539,7 +7539,7 @@ function App() {
                         React.createElement("span", { className: "text-black/40 font-bold" }, "\u2022")))))),
                 React.createElement("div", { className: "w-full bg-white text-zinc-950 py-5 sm:py-6 px-4 border-y border-zinc-200/90 shadow-sm flex items-center justify-center text-center" },
                     React.createElement("h3", { className: "font-display font-black text-xl sm:text-3xl tracking-widest uppercase text-zinc-950" }, t('Ogni morso, una firma.', 'Every bite, a signature.'))),
-                React.createElement("section", { id: "menu", className: "scroll-mt-24 py-12 sm:py-16 bg-gradient-to-b from-white via-[#FFFDF0] to-[#FFFBE6] text-zinc-900 border-b border-zinc-200 relative overflow-x-clip" },
+                React.createElement("section", { id: "menu", className: `scroll-mt-24 py-12 sm:py-16 bg-gradient-to-b from-white via-[#FFFDF0] to-[#FFFBE6] text-zinc-900 relative overflow-x-clip ${adventConfig.enabled ? '' : 'border-b border-zinc-200'}` },
                     React.createElement("div", { className: "absolute inset-0 bg-[radial-gradient(#ffee00_1.5px,transparent_1.5px)] [background-size:26px_26px] opacity-30 pointer-events-none" }),
                     React.createElement("div", { className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10" },
                         !selectedStoreId ? (React.createElement("div", { className: "mb-8 bg-white/95 border-2 border-amber-400 p-4 sm:p-5 rounded-3xl flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg shadow-amber-200/40" },
@@ -7700,66 +7700,107 @@ function App() {
                                             : t('Scegli Sede', 'Choose Store')),
                                         React.createElement("span", null, selectedStoreId ? '+' : React.createElement(NipIcon, { name: "location", className: "w-3.5 h-3.5" })))))));
                         })))),
-                adventConfig.enabled && (React.createElement("section", { id: "avvento", className: "scroll-mt-24 py-16 sm:py-24 bg-gradient-to-b from-[#120b0f] via-[#1c0f15] to-[#130b14] text-white border-b border-red-900/40 relative overflow-hidden" },
-                    React.createElement("div", { className: "absolute -top-24 left-1/4 w-96 h-96 bg-red-600/15 rounded-full blur-3xl pointer-events-none" }),
-                    React.createElement("div", { className: "absolute bottom-0 right-1/5 w-80 h-80 bg-[#ffee00]/10 rounded-full blur-3xl pointer-events-none" }),
-                    React.createElement("div", { className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-8 sm:space-y-10" },
+                adventConfig.enabled && (React.createElement("section", { id: "avvento", className: "scroll-mt-24 pt-12 sm:pt-16 pb-28 sm:pb-36 bg-gradient-to-b from-[#FFFBE6] via-[#FFF6D6] to-[#FCECC8] text-zinc-900 relative overflow-hidden" },
+                    React.createElement("div", { className: "absolute inset-0 bg-[radial-gradient(#ffee00_1.5px,transparent_1.5px)] [background-size:26px_26px] opacity-30 pointer-events-none" }),
+                    React.createElement("div", { className: "absolute -top-20 left-1/4 w-96 h-96 bg-[#ffee00]/20 rounded-full blur-3xl pointer-events-none" }),
+                    React.createElement("div", { className: "absolute top-1/3 right-1/5 w-80 h-80 bg-red-500/10 rounded-full blur-3xl pointer-events-none" }),
+                    React.createElement("div", { className: "absolute top-0 inset-x-0 pointer-events-none select-none opacity-90 z-10 overflow-hidden", "aria-hidden": "true" },
+                        React.createElement("svg", { viewBox: "0 0 1200 58", className: "w-full h-11 sm:h-14", preserveAspectRatio: "none" },
+                            React.createElement("path", { d: "M-20,6 Q150,42 300,12 T600,14 T900,14 T1220,8", fill: "none", stroke: "#18181b", strokeOpacity: "0.22", strokeWidth: "2" }),
+                            [
+                                { x: 75, y: 22, c: '#dc2626' },
+                                { x: 165, y: 28, c: '#ffee00' },
+                                { x: 255, y: 18, c: '#ffffff' },
+                                { x: 345, y: 8, c: '#dc2626' },
+                                { x: 435, y: 4, c: '#ffee00' },
+                                { x: 525, y: 10, c: '#dc2626' },
+                                { x: 615, y: 15, c: '#ffee00' },
+                                { x: 705, y: 22, c: '#ffffff' },
+                                { x: 795, y: 20, c: '#dc2626' },
+                                { x: 885, y: 15, c: '#ffee00' },
+                                { x: 975, y: 10, c: '#dc2626' },
+                                { x: 1065, y: 10, c: '#ffee00' },
+                                { x: 1150, y: 9, c: '#ffffff' },
+                            ].map((b, idx) => (React.createElement("g", { key: idx },
+                                React.createElement("circle", { cx: b.x, cy: b.y + 8, r: "10", fill: b.c, fillOpacity: "0.24" }),
+                                React.createElement("rect", { x: b.x - 2.5, y: b.y - 1, width: "5", height: "4", rx: "1", fill: "#18181b" }),
+                                React.createElement("circle", { cx: b.x, cy: b.y + 8, r: "4.5", fill: b.c, stroke: "#18181b", strokeOpacity: "0.35", strokeWidth: "1", className: idx % 2 === 0 ? 'animate-pulse' : '' })))))),
+                    React.createElement("div", { className: "hidden md:block absolute top-24 left-8 text-[#d97706]/35 pointer-events-none select-none", "aria-hidden": "true" },
+                        React.createElement("svg", { width: "42", height: "42", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.6", strokeLinecap: "round" },
+                            React.createElement("path", { d: "M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07" }))),
+                    React.createElement("div", { className: "hidden md:block absolute top-32 right-10 text-red-600/25 pointer-events-none select-none", "aria-hidden": "true" },
+                        React.createElement("svg", { width: "36", height: "36", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.6", strokeLinecap: "round" },
+                            React.createElement("path", { d: "M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07" }))),
+                    React.createElement("div", { className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-8 sm:space-y-10 pt-4 sm:pt-6" },
                         React.createElement("div", { className: "text-center max-w-2xl mx-auto" },
-                            React.createElement("span", { className: "inline-flex items-center gap-2 bg-red-600/20 border border-red-400/40 px-3.5 py-1 rounded-full text-[10px] sm:text-xs font-black tracking-[0.2em] text-red-200 uppercase mb-3" },
-                                React.createElement("span", { className: "w-2 h-2 rounded-full bg-[#ffee00] animate-pulse" }),
-                                React.createElement("span", null, t(adventConfig.eyebrow, 'DECEMBER SPECIAL • DEC 1 – 25'))),
-                            React.createElement("h2", { className: "font-display font-black text-3xl sm:text-5xl text-white tracking-tight uppercase" }, t(adventConfig.title, 'Nip Advent Calendar')),
-                            React.createElement("p", { className: "text-zinc-300 text-xs sm:text-base mt-3 leading-relaxed" }, t(adventConfig.subtitle, 'Every day until Christmas Day (Dec 25), unlock an exclusive smash promo synced to official Italian server time.'))),
-                        todayAdventOffer ? (React.createElement("div", { className: "bg-gradient-to-r from-[#231418] via-[#2a151b] to-[#1d1710] border-2 border-[#ffee00] rounded-3xl p-5 sm:p-7 shadow-[0_18px_50px_rgba(255,238,0,0.18)] flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-5" },
-                            React.createElement("div", { className: "flex items-start gap-4 flex-1 min-w-0" },
-                                React.createElement("div", { className: "w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#ffee00] text-zinc-950 flex flex-col items-center justify-center shrink-0 shadow-lg" },
-                                    React.createElement("span", { className: "text-[10px] font-black uppercase tracking-widest leading-none" }, "DIC"),
-                                    React.createElement("span", { className: "font-display font-black text-3xl sm:text-4xl leading-none mt-0.5" }, String(todayAdventOffer.day).padStart(2, '0'))),
-                                React.createElement("div", { className: "min-w-0 flex-1 space-y-1.5" },
-                                    React.createElement("div", { className: "flex flex-wrap items-center gap-2" },
-                                        React.createElement("span", { className: "text-[10px] font-black uppercase tracking-wider bg-red-600 text-white px-2.5 py-0.5 rounded-full" }, t('OFFERTA ATTIVA OGGI', 'TODAY’S LIVE OFFER')),
-                                        todayAdventOffer.timeWindow === 'lunch' && (React.createElement("span", { className: "text-[10px] font-black uppercase bg-[#ffee00] text-zinc-950 px-2.5 py-0.5 rounded-full" }, t('Solo a Pranzo (fino alle 16:00)', 'Lunch Only (until 16:00)'))),
-                                        todayAdventOffer.timeWindow === 'evening' && (React.createElement("span", { className: "text-[10px] font-black uppercase bg-red-500 text-white px-2.5 py-0.5 rounded-full" }, t('Solo la Sera (dalle 18:00)', 'Evening Only (from 18:00)')))),
-                                    React.createElement("h3", { className: "font-display font-black text-xl sm:text-2xl text-white" }, t(todayAdventOffer.title, todayAdventOffer.titleEn)),
-                                    React.createElement("p", { className: "text-xs sm:text-sm text-zinc-300 leading-relaxed" }, t(todayAdventOffer.description, todayAdventOffer.descriptionEn)))),
-                            React.createElement("div", { className: "flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0" },
-                                React.createElement("div", { className: "bg-black/60 border border-[#ffee00]/40 rounded-2xl px-4 py-2.5 text-center" },
-                                    React.createElement("span", { className: "text-[9px] text-zinc-400 uppercase font-bold tracking-widest block" }, t('Codice Oggi', 'Today Code')),
-                                    React.createElement("span", { className: "font-mono font-black text-base sm:text-lg text-[#ffee00] tracking-wider" }, todayAdventOffer.promoCode)),
-                                React.createElement("button", { type: "button", onClick: () => {
-                                        handleApplyPromoCode(todayAdventOffer.promoCode);
-                                        const targetId = Array.isArray(todayAdventOffer.targetProductIds) ? todayAdventOffer.targetProductIds[0] : null;
-                                        const targetProd = targetId ? products.find(p => p.id === targetId) : null;
-                                        const alreadyInCart = targetId ? cart.some(c => c.productId === targetId) : false;
-                                        if (!selectedStoreId) {
-                                            if (targetProd)
-                                                setPendingProduct(targetProd);
-                                            setIsLocationModalOpen(true);
-                                        }
-                                        else if (targetProd && !alreadyInCart && isProductAvailableAtStore(targetProd.id, selectedStoreId)) {
-                                            if (isProductCustomizable(targetProd)) {
-                                                setSelectedProduct(targetProd);
+                            React.createElement("div", { className: "inline-flex items-center justify-center relative mb-3" },
+                                React.createElement("div", { className: "relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#12141E] border-2 border-[#ffee00] shadow-lg shadow-[#ffee00]/25 flex items-center justify-center p-1.5" },
+                                    React.createElement("img", { src: "/images/mascot/mascot-serve.png", alt: "Nip Natalizio", className: "w-full h-full object-contain drop-shadow" }),
+                                    React.createElement("svg", { viewBox: "0 0 40 28", className: "w-9 h-7 sm:w-11 sm:h-8 absolute -top-4 -right-2 rotate-12 drop-shadow-md pointer-events-none", "aria-hidden": "true" },
+                                        React.createElement("path", { d: "M6 22 C8 8, 22 3, 33 10 C28 11, 27 16, 28 22 Z", fill: "#dc2626", stroke: "#18181b", strokeWidth: "1.6", strokeLinejoin: "round" }),
+                                        React.createElement("rect", { x: "4", y: "19.5", width: "25", height: "5.5", rx: "2.75", fill: "#ffffff", stroke: "#18181b", strokeWidth: "1.4" }),
+                                        React.createElement("circle", { cx: "34", cy: "11", r: "3.6", fill: "#ffffff", stroke: "#18181b", strokeWidth: "1.4" })))),
+                            React.createElement("div", null,
+                                React.createElement("span", { className: "inline-flex items-center gap-2 bg-[#12141E] border border-[#ffee00]/60 px-3.5 py-1 rounded-full text-[10px] sm:text-xs font-black tracking-[0.2em] text-[#ffee00] uppercase mb-3 shadow-sm" },
+                                    React.createElement("span", { className: "w-2 h-2 rounded-full bg-red-500 animate-pulse" }),
+                                    React.createElement("span", null, t(adventConfig.eyebrow, 'DECEMBER SPECIAL • DEC 1 – 25')))),
+                            React.createElement("h2", { className: "font-display font-black text-3xl sm:text-5xl text-zinc-950 tracking-tight uppercase" }, t(adventConfig.title, 'Nip Advent Calendar')),
+                            React.createElement("p", { className: "text-zinc-700 text-xs sm:text-base mt-3 leading-relaxed font-medium" }, t(adventConfig.subtitle, 'Every day until Christmas Day (Dec 25), unlock an exclusive smash promo synced to official Italian server time.'))),
+                        todayAdventOffer ? (React.createElement("div", { className: "relative overflow-hidden bg-gradient-to-br from-[#12141E] via-[#1c1216] to-[#12141E] border-2 border-[#ffee00] rounded-3xl p-5 sm:p-7 shadow-[0_20px_50px_rgba(18,20,30,0.22)] text-white" },
+                            React.createElement("div", { className: "absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-red-600 via-[#ffee00] to-red-600" }),
+                            React.createElement("div", { className: "absolute -right-8 -top-8 w-44 h-44 bg-red-600/15 rounded-full blur-2xl pointer-events-none" }),
+                            React.createElement("div", { className: "absolute -left-8 -bottom-8 w-44 h-44 bg-[#ffee00]/15 rounded-full blur-2xl pointer-events-none" }),
+                            React.createElement("div", { className: "relative z-10 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-5" },
+                                React.createElement("div", { className: "flex items-start gap-4 flex-1 min-w-0" },
+                                    React.createElement("div", { className: "relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#ffee00] text-zinc-950 flex flex-col items-center justify-center shrink-0 shadow-lg" },
+                                        React.createElement("span", { className: "text-[10px] font-black uppercase tracking-widest leading-none" }, "DIC"),
+                                        React.createElement("span", { className: "font-display font-black text-3xl sm:text-4xl leading-none mt-0.5" }, String(todayAdventOffer.day).padStart(2, '0')),
+                                        React.createElement("span", { className: "absolute -top-2 -right-2 bg-red-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full border border-[#12141E] shadow" }, "\u2605")),
+                                    React.createElement("div", { className: "min-w-0 flex-1 space-y-1.5" },
+                                        React.createElement("div", { className: "flex flex-wrap items-center gap-2" },
+                                            React.createElement("span", { className: "text-[10px] font-black uppercase tracking-wider bg-red-600 text-white px-2.5 py-0.5 rounded-full" }, t('OFFERTA ATTIVA OGGI', 'TODAY’S LIVE OFFER')),
+                                            todayAdventOffer.timeWindow === 'lunch' && (React.createElement("span", { className: "text-[10px] font-black uppercase bg-[#ffee00] text-zinc-950 px-2.5 py-0.5 rounded-full" }, t('Solo a Pranzo (fino alle 16:00)', 'Lunch Only (until 16:00)'))),
+                                            todayAdventOffer.timeWindow === 'evening' && (React.createElement("span", { className: "text-[10px] font-black uppercase bg-red-500 text-white px-2.5 py-0.5 rounded-full" }, t('Solo la Sera (dalle 18:00)', 'Evening Only (from 18:00)')))),
+                                        React.createElement("h3", { className: "font-display font-black text-xl sm:text-2xl text-white" }, t(todayAdventOffer.title, todayAdventOffer.titleEn)),
+                                        React.createElement("p", { className: "text-xs sm:text-sm text-zinc-300 leading-relaxed" }, t(todayAdventOffer.description, todayAdventOffer.descriptionEn)))),
+                                React.createElement("div", { className: "flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0" },
+                                    React.createElement("div", { className: "bg-black/60 border border-[#ffee00]/45 rounded-2xl px-4 py-2.5 text-center" },
+                                        React.createElement("span", { className: "text-[9px] text-zinc-400 uppercase font-bold tracking-widest block" }, t('Codice Oggi', 'Today Code')),
+                                        React.createElement("span", { className: "font-mono font-black text-base sm:text-lg text-[#ffee00] tracking-wider" }, todayAdventOffer.promoCode)),
+                                    React.createElement("button", { type: "button", onClick: () => {
+                                            handleApplyPromoCode(todayAdventOffer.promoCode);
+                                            const targetId = Array.isArray(todayAdventOffer.targetProductIds) ? todayAdventOffer.targetProductIds[0] : null;
+                                            const targetProd = targetId ? products.find(p => p.id === targetId) : null;
+                                            const alreadyInCart = targetId ? cart.some(c => c.productId === targetId) : false;
+                                            if (!selectedStoreId) {
+                                                if (targetProd)
+                                                    setPendingProduct(targetProd);
+                                                setIsLocationModalOpen(true);
                                             }
-                                            else {
-                                                handleQuickAddToCart(targetProd);
+                                            else if (targetProd && !alreadyInCart && isProductAvailableAtStore(targetProd.id, selectedStoreId)) {
+                                                if (isProductCustomizable(targetProd)) {
+                                                    setSelectedProduct(targetProd);
+                                                }
+                                                else {
+                                                    handleQuickAddToCart(targetProd);
+                                                    setIsCartOpen(true);
+                                                }
+                                            }
+                                            else if (cart.length > 0) {
                                                 setIsCartOpen(true);
                                             }
-                                        }
-                                        else if (cart.length > 0) {
-                                            setIsCartOpen(true);
-                                        }
-                                        else {
-                                            scrollToSection('menu');
-                                        }
-                                    }, className: `px-6 py-4 rounded-2xl font-display font-black text-xs sm:text-sm transition-all transform active:scale-95 cursor-pointer flex items-center justify-center gap-2 shadow-xl ${promoCode === todayAdventOffer.promoCode
-                                        ? 'bg-emerald-500 text-zinc-950 hover:bg-emerald-400'
-                                        : 'bg-[#ffee00] text-zinc-950 hover:bg-[#ffe600]'}` },
-                                    React.createElement("span", null, promoCode === todayAdventOffer.promoCode
-                                        ? (cart.length > 0 ? t('✓ Codice Attivo • Vai al Carrello →', '✓ Code Active • Open Cart →') : t('✓ Codice Attivo • Ordina Ora →', '✓ Code Active • Order Now →'))
-                                        : t('Attiva Offerta di Oggi →', 'Activate Today’s Deal →')))))) : (React.createElement("div", { className: "bg-[#1b131c]/90 border border-zinc-700/80 rounded-3xl p-5 text-center text-xs sm:text-sm text-zinc-300" }, !romeDateInfo.ready
+                                            else {
+                                                scrollToSection('menu');
+                                            }
+                                        }, className: `px-6 py-4 rounded-2xl font-display font-black text-xs sm:text-sm transition-all transform active:scale-95 cursor-pointer flex items-center justify-center gap-2 shadow-xl ${promoCode === todayAdventOffer.promoCode
+                                            ? 'bg-emerald-500 text-zinc-950 hover:bg-emerald-400'
+                                            : 'bg-[#ffee00] text-zinc-950 hover:bg-[#ffe600]'}` },
+                                        React.createElement("span", null, promoCode === todayAdventOffer.promoCode
+                                            ? (cart.length > 0 ? t('✓ Codice Attivo • Vai al Carrello →', '✓ Code Active • Open Cart →') : t('✓ Codice Attivo • Ordina Ora →', '✓ Code Active • Order Now →'))
+                                            : t('Attiva Offerta di Oggi →', 'Activate Today’s Deal →'))))))) : (React.createElement("div", { className: "bg-white/90 border border-amber-200 rounded-3xl p-5 text-center text-xs sm:text-sm text-zinc-700 shadow-sm" }, !romeDateInfo.ready
                             ? t('Sincronizzazione calendario con orario ufficiale del server...', 'Syncing calendar with official server time...')
                             : t("Il Calendario dell'Avvento di Nip è attivo ogni giorno dall'1 al 25 Dicembre secondo l'orario italiano del server.", 'The NIP Advent Calendar unlocks daily offers from December 1 to 25 (Italian server time).'))),
-                        adventNotice && (React.createElement("div", { className: "bg-[#1d1822] border border-[#ffee00]/40 text-amber-200 text-xs font-bold px-4 py-2.5 rounded-2xl text-center max-w-xl mx-auto" }, adventNotice)),
+                        adventNotice && (React.createElement("div", { className: "bg-[#12141E] border border-[#ffee00]/70 text-[#ffee00] text-xs font-bold px-4 py-2.5 rounded-2xl text-center max-w-xl mx-auto shadow-md" }, adventNotice)),
                         React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 sm:gap-3.5" }, adventConfig.offers.map((offer) => {
                             const isDec = romeDateInfo.ready && romeDateInfo.month === 12;
                             const isToday = isDec && offer.day === romeDateInfo.day;
@@ -7776,27 +7817,40 @@ function App() {
                                     }
                                     setAdventNotice('');
                                     setSelectedAdventOffer(offer);
-                                }, className: `relative rounded-2xl p-3 sm:p-4 text-left transition-all duration-200 flex flex-col justify-between min-h-[118px] sm:min-h-[132px] border cursor-pointer active:scale-95 overflow-hidden ${isToday
-                                    ? 'bg-gradient-to-br from-[#ffee00]/25 via-[#2a1714] to-[#1a1314] border-2 border-[#ffee00] shadow-lg shadow-[#ffee00]/20 hover:scale-[1.03]'
+                                }, className: `relative rounded-2xl p-3 sm:p-4 text-left transition-all duration-200 flex flex-col justify-between min-h-[120px] sm:min-h-[134px] border cursor-pointer active:scale-95 overflow-hidden ${isToday
+                                    ? 'bg-gradient-to-br from-[#12141E] via-[#1c1217] to-[#12141E] border-2 border-[#ffee00] ring-4 ring-[#ffee00]/30 shadow-xl text-white hover:scale-[1.03]'
                                     : isPast
-                                        ? 'bg-[#1a1620]/90 border-zinc-700/80 hover:border-amber-400/60 opacity-90'
+                                        ? 'bg-white/70 border-zinc-200/90 hover:border-amber-300 text-zinc-600 shadow-sm'
                                         : isChristmasDay
-                                            ? 'bg-gradient-to-br from-[#2a210f] via-[#1c1317] to-[#14111a] border-amber-500/40 hover:border-amber-400/70 text-amber-200/80'
-                                            : 'bg-[#14111a]/95 border-zinc-800/90 hover:border-zinc-700 text-zinc-400'}` },
-                                React.createElement("div", { className: "flex items-start justify-between gap-1" },
-                                    React.createElement("span", { className: `font-display font-black text-xl sm:text-2xl leading-none ${isToday ? 'text-[#ffee00]' : isPast ? 'text-zinc-200' : (isChristmasDay ? 'text-amber-300' : 'text-zinc-500')}` }, String(offer.day).padStart(2, '0')),
-                                    isToday ? (React.createElement("span", { className: `text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${isApplied ? 'bg-emerald-500 text-zinc-950' : 'bg-[#ffee00] text-zinc-950 animate-pulse'}` }, isApplied ? t('ATTIVO', 'ACTIVE') : t('OGGI', 'TODAY'))) : isPast ? (React.createElement("span", { className: "text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400" }, t('Passata', 'Past'))) : (React.createElement(NipIcon, { name: "lucchetto", className: "w-4 h-4 opacity-80" }))),
+                                            ? 'bg-gradient-to-br from-[#1b1116] via-[#2c1219] to-[#12141E] border-2 border-[#ffee00]/90 hover:border-[#ffee00] shadow-lg text-white'
+                                            : 'bg-white/95 border-amber-200/90 hover:border-[#ffee00] hover:shadow-md text-zinc-900 shadow-sm'}` },
+                                (isToday || isChristmasDay) ? (React.createElement("div", { className: "absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-red-600 via-[#ffee00] to-red-600" })) : !isPast ? (React.createElement("div", { className: "absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-red-500/75 via-[#ffee00]/90 to-red-500/75" })) : null,
+                                React.createElement("div", { className: "flex items-start justify-between gap-1 pt-0.5" },
+                                    React.createElement("span", { className: `font-display font-black text-xl sm:text-2xl leading-none ${isToday || isChristmasDay
+                                            ? 'text-[#ffee00]'
+                                            : isPast
+                                                ? 'text-zinc-400'
+                                                : 'text-red-700'}` }, String(offer.day).padStart(2, '0')),
+                                    isToday ? (React.createElement("span", { className: `text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${isApplied ? 'bg-emerald-500 text-zinc-950' : 'bg-[#ffee00] text-zinc-950 animate-pulse'}` }, isApplied ? t('ATTIVO', 'ACTIVE') : t('OGGI', 'TODAY'))) : isPast ? (React.createElement("span", { className: "text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-zinc-200/80 text-zinc-600" }, t('Passata', 'Past'))) : isChristmasDay ? (React.createElement(NipIcon, { name: "admin", className: "w-4 h-4" })) : (React.createElement(NipIcon, { name: "lucchetto", className: "w-4 h-4 opacity-90" }))),
                                 React.createElement("div", { className: "mt-2" }, isUnlocked ? (React.createElement(React.Fragment, null,
-                                    React.createElement("p", { className: `text-[11px] sm:text-xs font-bold leading-snug line-clamp-2 ${isToday ? 'text-white' : 'text-zinc-300'}` }, t(offer.title, offer.titleEn)),
+                                    React.createElement("p", { className: `text-[11px] sm:text-xs font-bold leading-snug line-clamp-2 ${isToday ? 'text-white' : 'text-zinc-700'}` }, t(offer.title, offer.titleEn)),
                                     offer.promoCode && (React.createElement("span", { className: `text-[9px] font-mono mt-1 block truncate ${isToday ? 'text-[#ffee00]' : 'text-zinc-500'}` }, offer.promoCode)))) : (React.createElement(React.Fragment, null,
-                                    React.createElement("p", { className: `text-[10px] sm:text-[11px] font-bold leading-tight ${isChristmasDay ? 'text-amber-200' : 'text-zinc-300/90'}` }, t(offer.title, offer.titleEn)),
-                                    React.createElement("span", { className: "text-[9px] text-zinc-500 block mt-0.5" }, offer.day === 24
+                                    React.createElement("p", { className: `text-[10px] sm:text-[11px] font-bold leading-tight ${isChristmasDay ? 'text-amber-100' : 'text-zinc-900'}` }, t(offer.title, offer.titleEn)),
+                                    React.createElement("span", { className: `text-[9px] block mt-0.5 font-medium ${isChristmasDay ? 'text-[#ffee00]' : 'text-zinc-500'}` }, offer.day === 24
                                         ? t('24 Dic • A Pranzo', 'Dec 24 • Lunch')
                                         : offer.day === 25
                                             ? t('25 Dic • Sera (Natale)', 'Dec 25 • Evening')
                                             : t(`Si sblocca il ${offer.day} Dic`, `Unlocks Dec ${offer.day}`)))))));
-                        }))))),
-                React.createElement("section", { id: "novita", className: "scroll-mt-24 py-20 sm:py-28 bg-[#180d24] border-b border-[#e36468]/30 relative overflow-hidden" },
+                        }))),
+                    React.createElement("div", { className: "absolute bottom-0 inset-x-0 h-28 sm:h-36 pointer-events-none select-none z-0 bg-gradient-to-b from-transparent via-[#3d2536]/55 to-[#182a36]", "aria-hidden": "true" },
+                        React.createElement("svg", { viewBox: "0 0 1440 120", className: "w-full h-full opacity-95", preserveAspectRatio: "none" },
+                            React.createElement("defs", null,
+                                React.createElement("linearGradient", { id: "adventToViceBlend", x1: "0", y1: "0", x2: "0", y2: "1" },
+                                    React.createElement("stop", { offset: "0%", stopColor: "#182a36", stopOpacity: "0" }),
+                                    React.createElement("stop", { offset: "55%", stopColor: "#2a1733", stopOpacity: "0.45" }),
+                                    React.createElement("stop", { offset: "100%", stopColor: "#182a36", stopOpacity: "1" }))),
+                            React.createElement("path", { d: "M0,48 C360,104 1080,6 1440,56 L1440,120 L0,120 Z", fill: "url(#adventToViceBlend)" }))))),
+                React.createElement("section", { id: "novita", className: `scroll-mt-24 pt-14 sm:pt-20 pb-20 sm:pb-28 bg-[#182a36] border-b border-[#e36468]/30 relative overflow-hidden` },
                     React.createElement("div", { className: "absolute inset-0 z-0 overflow-hidden pointer-events-none select-none" },
                         React.createElement("img", { src: "/vice-city-sunset.jpg", alt: "Vice City Sunset Ocean Drive", className: "w-full h-full object-cover object-center filter brightness-[0.45] contrast-[1.15] scale-105 opacity-40 mix-blend-screen" }),
                         React.createElement("div", { className: "absolute inset-0 bg-gradient-to-b from-[#182a36]/90 via-[#2a1733]/85 to-[#160a22]/95" }),
@@ -8092,7 +8146,8 @@ function App() {
                 const alreadyInCart = targetProd ? cart.some((i) => i.productId === targetProd.id) : false;
                 return (React.createElement("div", { className: "fixed inset-0 z-50 flex items-center justify-center p-4" },
                     React.createElement("div", { className: "fixed inset-0 bg-black/80 backdrop-blur-md", onClick: () => setSelectedAdventOffer(null) }),
-                    React.createElement("div", { className: "relative bg-[#17111a] mobile-liquid-glass-modal border-2 border-[#ffee00]/70 rounded-3xl max-w-md w-full p-6 shadow-2xl z-10 text-white space-y-5 animate-in fade-in zoom-in-95 duration-200" },
+                    React.createElement("div", { className: "relative overflow-hidden bg-gradient-to-br from-[#12141E] via-[#1c1218] to-[#12141E] mobile-liquid-glass-modal border-2 border-[#ffee00]/80 rounded-3xl max-w-md w-full p-6 shadow-2xl z-10 text-white space-y-5 animate-in fade-in zoom-in-95 duration-200" },
+                        React.createElement("div", { className: "absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-red-600 via-[#ffee00] to-red-600" }),
                         React.createElement("button", { type: "button", onClick: () => setSelectedAdventOffer(null), "aria-label": t('Chiudi modale Avvento', 'Close Advent modal'), className: "absolute top-4 right-4 bg-black/60 hover:bg-black text-white w-8 h-8 rounded-full flex items-center justify-center border border-white/15 cursor-pointer" }, "\u2715"),
                         React.createElement("div", { className: "flex items-center gap-3.5 pr-8" },
                             React.createElement("div", { className: "w-14 h-14 rounded-2xl bg-[#ffee00] text-zinc-950 flex flex-col items-center justify-center shrink-0 shadow-md" },
