@@ -29,6 +29,58 @@ const getOrderMascot = (status) => {
         return '/images/mascot/mascot-serve.png';
     return '/images/mascot/mascot-receipt.png';
 };
+const NIP_ICONS = {
+    admin: '/images/icons/admin.png',
+    location: '/images/icons/location.png',
+    ritiro: '/images/icons/ritiro.png',
+    consegna: '/images/icons/consegna.png',
+    carta: '/images/icons/carta.png',
+    contanti: '/images/icons/contanti.png',
+    timer: '/images/icons/timer.png',
+    lucchetto: '/images/icons/lucchetto.png',
+    palma: '/images/icons/palma.png',
+    danger: '/images/icons/danger.png',
+    staff: '/images/icons/staff.png',
+};
+const NIP_EMOJI_MAP = {
+    '👑': 'admin',
+    '📍': 'location',
+    '🛍️': 'ritiro',
+    '🛍': 'ritiro',
+    '🛵': 'consegna',
+    '💳': 'carta',
+    '💵': 'contanti',
+    '⏰': 'timer',
+    '🔒': 'lucchetto',
+    '🌴': 'palma',
+    '⚠️': 'danger',
+    '⚠': 'danger',
+    '👨‍🍳': 'staff',
+    '👩‍🍳': 'staff',
+    '👨🍳': 'staff',
+};
+const NIP_EMOJI_RE = /(👨‍🍳|👩‍🍳|👨🍳|🛍️|🛍|⚠️|⚠|👑|📍|🛵|💳|💵|⏰|🔒|🌴)/g;
+function NipIcon({ name, className = 'w-4 h-4', alt = '' }) {
+    const src = NIP_ICONS[name];
+    if (!src)
+        return null;
+    return (React.createElement("img", { src: src, alt: alt, "aria-hidden": alt ? undefined : 'true', draggable: "false", className: `inline-block object-contain shrink-0 align-middle select-none pointer-events-none drop-shadow-[0_1px_1px_rgba(0,0,0,0.2)] ${className}` }));
+}
+function IconText({ text, iconClass = 'w-4 h-4' }) {
+    if (text == null || text === '')
+        return null;
+    const str = String(text);
+    const parts = str.split(NIP_EMOJI_RE);
+    if (parts.length === 1)
+        return str;
+    return (React.createElement(React.Fragment, null, parts.map((part, i) => {
+        const iconName = NIP_EMOJI_MAP[part];
+        if (iconName) {
+            return React.createElement(NipIcon, { key: i, name: iconName, className: `${iconClass} mx-0.5 -mt-0.5` });
+        }
+        return part ? React.createElement(React.Fragment, { key: i }, part) : null;
+    })));
+}
 const MENU_FRIES_OPTIONS = [
     { label: 'Classiche', priceDelta: 0, default: true, image: '/uploads/customizer/patatine-classiche.jpg' },
     { label: 'Dolci', priceDelta: 1.0, image: '/uploads/customizer/patatine-dolci.jpg' }
@@ -2209,7 +2261,7 @@ function getStoreScheduleStatus(storeId, now = new Date(), orderType = null, lan
     };
 }
 const ONLINE_PAYMENT_METHODS = [
-    { id: 'card', icon: '💳', iconImg: '/images/logos/credit-card.png', labelIt: 'Carta di Credito / Debito', labelEn: 'Credit / Debit Card', badgeIt: 'Istantaneo ✓', badgeEn: 'Instant ✓', descIt: 'Visa, Mastercard, American Express e carte prepagate.', descEn: 'Visa, Mastercard, Amex and debit cards.' },
+    { id: 'card', icon: 'carta', iconImg: '/images/icons/carta.png', labelIt: 'Carta di Credito / Debito', labelEn: 'Credit / Debit Card', badgeIt: 'Istantaneo ✓', badgeEn: 'Instant ✓', descIt: 'Visa, Mastercard, American Express e carte prepagate.', descEn: 'Visa, Mastercard, Amex and debit cards.' },
     { id: 'apple_pay', icon: '📱', iconImg: '/images/logos/apple-google-pay.png', labelIt: 'Apple Pay / Google Pay', labelEn: 'Apple Pay / Google Pay', badgeIt: 'Tap & Pay ✓', badgeEn: 'Tap & Pay ✓', descIt: 'Paga in un tocco con Apple Pay o Google Pay.', descEn: 'Fast one-tap payment via Apple Pay or Google Pay.' },
     { id: 'paypal', icon: '🅿️', iconImg: '/images/logos/paypal.png', labelIt: 'PayPal', labelEn: 'PayPal', badgeIt: 'Express ✓', badgeEn: 'Express ✓', descIt: 'Paga rapidamente con il tuo account PayPal.', descEn: 'Pay quickly with your PayPal account.' },
 ];
@@ -3192,7 +3244,7 @@ function LocationOrderModal({ isOpen, onClose, selectedStoreId, currentOrderType
                         React.createElement("img", { src: "/logo.png", alt: "Nip Burger - Smash In Town", className: "h-12 w-auto object-contain drop-shadow" }),
                         React.createElement("img", { src: "/images/mascot/mascot-phone.png", alt: "Ordina online", className: "h-12 sm:h-14 w-auto object-contain drop-shadow" })),
                     React.createElement("span", { className: "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase bg-[#ffee00] text-black shadow-sm" },
-                        React.createElement("span", null, "\uD83D\uDCCD"),
+                        React.createElement(NipIcon, { name: "location", className: "w-4 h-4" }),
                         " ",
                         t('SELEZIONA LOCATION', 'SELECT LOCATION'))),
                 React.createElement("h3", { className: "font-display font-black text-2xl sm:text-3xl text-white tracking-tight" }, t('Prima di ordinare, scegli la tua sede', 'Before ordering, choose your store')),
@@ -3230,7 +3282,9 @@ function LocationOrderModal({ isOpen, onClose, selectedStoreId, currentOrderType
                                 React.createElement("p", { className: `text-[11px] mt-0.5 truncate ${isSelected ? 'text-zinc-800' : 'text-zinc-400'}` }, loc.address),
                                 React.createElement("p", { className: `text-[10px] mt-0.5 leading-snug ${sched.isWip ? 'text-amber-400 font-semibold' : (isSelected ? 'text-zinc-900 font-semibold' : 'text-zinc-400')}` }, sched.isWip ? 'Work in progress per apertura nuova sede' : `${sched.todayLabel} • ${sched.nextInfo}`),
                                 !sched.isWip && sched.deliveryCutoffLabel && (React.createElement("p", { className: `text-[10px] mt-0.5 font-semibold ${isSelected ? 'text-zinc-800' : 'text-amber-300/90'}` },
-                                    "\uD83D\uDEF5 Rider max fino alle ",
+                                    React.createElement(NipIcon, { name: "consegna", className: "w-3.5 h-3.5 mr-1 -mt-0.5" }),
+                                    t('Rider max fino alle', 'Delivery max until'),
+                                    " ",
                                     sched.deliveryCutoffLabel)),
                                 React.createElement("p", { className: `text-[11px] font-mono mt-0.5 ${isSelected ? 'text-zinc-900 font-bold' : 'text-zinc-300'}` },
                                     "\uD83D\uDCDE ",
@@ -3243,7 +3297,7 @@ function LocationOrderModal({ isOpen, onClose, selectedStoreId, currentOrderType
                         React.createElement("button", { type: "button", onClick: () => setTempOrderType('asporto'), className: `p-4 rounded-2xl border text-left transition-all flex items-center gap-3.5 ${tempOrderType === 'asporto'
                                 ? 'bg-[#ffee00] text-black border-[#ffee00] shadow-md font-bold'
                                 : 'bg-[#181c28] hover:bg-[#202534] text-zinc-200 border-zinc-700/70'}` },
-                            React.createElement("span", { className: "text-3xl" }, "\uD83D\uDECD\uFE0F"),
+                            React.createElement(NipIcon, { name: "ritiro", className: "w-8 h-8" }),
                             React.createElement("div", null,
                                 React.createElement("div", { className: "font-display font-black text-sm" }, t('Ritiro al Locale (Asporto)', 'Store Pickup (Takeaway)')),
                                 React.createElement("div", { className: `text-[11px] mt-0.5 ${tempOrderType === 'asporto' ? 'text-zinc-800' : 'text-zinc-400'}` }, t('Pronto al banco in ~15-20 min • Zero costi', 'Ready at the counter in ~15-20 min • Free')))),
@@ -3255,7 +3309,7 @@ function LocationOrderModal({ isOpen, onClose, selectedStoreId, currentOrderType
                                     : tempOrderType === 'domicilio'
                                         ? 'bg-[#ffee00] text-black border-[#ffee00] shadow-md font-bold'
                                         : 'bg-[#181c28] hover:bg-[#202534] text-zinc-200 border-zinc-700/70'}` },
-                                React.createElement("span", { className: "text-3xl" }, "\uD83D\uDEF5"),
+                                React.createElement(NipIcon, { name: "consegna", className: "w-8 h-8" }),
                                 React.createElement("div", null,
                                     React.createElement("div", { className: "font-display font-black text-sm" },
                                         t('Consegna a Domicilio', 'Home Delivery'),
@@ -3389,19 +3443,21 @@ function ManagementLoginView({ onLoginSuccess, onBackToStore }) {
         React.createElement("div", { className: "max-w-md w-full bg-[#11141C] border border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-2xl relative animate-in fade-in zoom-in-95" },
             React.createElement("div", { className: "text-center mb-6" },
                 React.createElement("img", { src: "/logo.png", alt: "Nip Burger", className: "h-12 w-auto mx-auto mb-3 object-contain drop-shadow" }),
-                React.createElement("span", { className: "inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-zinc-800 border border-zinc-700 text-amber-400" }, "\uD83D\uDD12 NIP OS \u00B7 PORTALE GESTIONALE"),
+                React.createElement("span", { className: "inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-zinc-800 border border-zinc-700 text-amber-400" },
+                    React.createElement(NipIcon, { name: "lucchetto", className: "w-3.5 h-3.5" }),
+                    React.createElement("span", null, "NIP OS \u00B7 PORTALE GESTIONALE")),
                 React.createElement("h2", { className: "font-display font-black text-2xl text-white mt-2" }, "Area Riservata"),
                 React.createElement("p", { className: "text-zinc-400 text-xs mt-1" }, "Accesso dedicato a Staff Cucina Botteghe e Direzione Superadmin.")),
             React.createElement("div", { className: "grid grid-cols-2 gap-2 p-1 bg-[#181B26] rounded-2xl mb-6 border border-zinc-800" },
                 React.createElement("button", { type: "button", onClick: () => { setLoginTab('staff'); setPin(''); setError(''); }, className: `py-2.5 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 ${loginTab === 'staff'
                         ? 'bg-[#ffee00] text-black shadow-md font-black'
                         : 'text-zinc-400 hover:text-white'}` },
-                    React.createElement("span", null, "\uD83D\uDC68\u200D\uD83C\uDF73"),
+                    React.createElement(NipIcon, { name: "staff", className: "w-5 h-5" }),
                     React.createElement("span", null, "Staff Bottega")),
                 React.createElement("button", { type: "button", onClick: () => { setLoginTab('superadmin'); setPin(''); setError(''); }, className: `py-2.5 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 ${loginTab === 'superadmin'
                         ? 'bg-[#ffee00] text-black shadow-md font-black'
                         : 'text-zinc-400 hover:text-white'}` },
-                    React.createElement("span", null, "\uD83D\uDC51"),
+                    React.createElement(NipIcon, { name: "admin", className: "w-5 h-5" }),
                     React.createElement("span", null, "Superadmin"))),
             loginTab === 'staff' && (React.createElement("div", { className: "mb-5" },
                 React.createElement("label", { className: "block text-xs font-bold text-zinc-300 mb-2" }, "1. Seleziona la tua Bottega:"),
@@ -3418,7 +3474,8 @@ function ManagementLoginView({ onLoginSuccess, onBackToStore }) {
                     React.createElement("span", { className: "text-zinc-500" }, "Autenticazione protetta server-side")))),
             loginTab === 'superadmin' && (React.createElement("div", { className: "mb-5 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-200" },
                 React.createElement("div", { className: "font-bold flex items-center gap-1.5 text-amber-300 mb-1" },
-                    React.createElement("span", null, "\uD83D\uDC51 Controllo Globale Superadmin")),
+                    React.createElement(NipIcon, { name: "admin", className: "w-4 h-4" }),
+                    React.createElement("span", null, "Controllo Globale Superadmin")),
                 "Controllo totale di tutte le 6 sedi, fatturato globale, cambio sede e comande.")),
             React.createElement("div", { className: "mb-4" },
                 React.createElement("label", { className: "block text-xs font-bold text-zinc-300 mb-2 text-center" }, loginTab === 'superadmin' ? 'Inserisci il PIN Superadmin:' : 'Inserisci il PIN Operatore Bottega:'),
@@ -3519,16 +3576,16 @@ function AvailabilityManagerView({ session, products, storeAvailability, onToggl
                     return (React.createElement("button", { key: s.id, type: "button", onClick: () => setSelectedStore(s.id), className: `px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer border ${isSel
                             ? 'bg-[#ffee00] text-black border-[#ffee00] shadow-md shadow-[#ffee00]/20 font-black'
                             : 'bg-[#181C26] text-zinc-300 border-zinc-800 hover:border-zinc-700 hover:text-white'}` },
-                        React.createElement("span", null,
-                            "\uD83D\uDCCD ",
-                            s.name),
+                        React.createElement("span", { className: "inline-flex items-center gap-1.5" },
+                            React.createElement(NipIcon, { name: "location", className: "w-3.5 h-3.5" }),
+                            React.createElement("span", null, s.name)),
                         sOut > 0 && (React.createElement("span", { className: `text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold ${isSel ? 'bg-red-600 text-white' : 'bg-red-950 text-red-300 border border-red-500/40'}` },
                             sOut,
                             " esauriti"))));
                 })))),
             toastMsg && (React.createElement("div", { className: "mt-4 p-3 bg-zinc-900 border border-[#ffee00]/40 text-[#ffee00] rounded-2xl text-xs font-bold flex items-center gap-2 shadow-lg animate-in fade-in slide-in-from-top-2" },
                 React.createElement("span", null, "\u26A1"),
-                React.createElement("span", null, toastMsg)))),
+                React.createElement(IconText, { text: toastMsg, iconClass: "w-4 h-4" })))),
         React.createElement("div", { className: "flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3" },
             React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" }, [
                 { id: 'all', label: 'Tutti i Prodotti', count: products.length },
@@ -3539,7 +3596,9 @@ function AvailabilityManagerView({ session, products, storeAvailability, onToggl
                 { id: 'out_of_stock', label: `✕ Esauriti (${outOfStockCount})`, isAlert: outOfStockCount > 0 }
             ].map(f => (React.createElement("button", { key: f.id, type: "button", onClick: () => setCategoryFilter(f.id), className: `px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${categoryFilter === f.id
                     ? (f.isAlert ? 'bg-red-500 text-white font-black' : 'bg-zinc-200 text-black font-black')
-                    : (f.isAlert ? 'bg-red-950/60 text-red-300 border border-red-500/30 hover:bg-red-900' : 'bg-[#151822] text-zinc-400 hover:text-white border border-zinc-800')}` }, f.label)))),
+                    : (f.isAlert ? 'bg-red-950/60 text-red-300 border border-red-500/30 hover:bg-red-900' : 'bg-[#151822] text-zinc-400 hover:text-white border border-zinc-800')}` },
+                React.createElement("span", { className: "inline-flex items-center gap-1" },
+                    React.createElement(IconText, { text: f.label, iconClass: "w-3.5 h-3.5" })))))),
             React.createElement("div", { className: "flex items-center gap-2" },
                 React.createElement("input", { type: "text", placeholder: "Cerca piatto (es. Patatine, Nip...)", value: searchQuery, onChange: (e) => setSearchQuery(e.target.value), className: "bg-[#141722] border border-zinc-800 rounded-xl px-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:border-[#ffee00] outline-none w-full sm:w-56" }))),
         React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" }, filteredProducts.map(p => {
@@ -3732,7 +3791,7 @@ function MenuEditorView({ session, products, onSaveProduct, onDeleteProduct, onR
             React.createElement("span", null, "\u2713"),
             React.createElement("span", null, saveFeedback))),
         saveError && (React.createElement("div", { className: "p-3.5 bg-red-950/85 border border-red-500/40 text-red-300 rounded-2xl text-xs font-bold flex items-center gap-2 shadow-lg animate-in fade-in" },
-            React.createElement("span", null, "\u26A0\uFE0F"),
+            React.createElement(NipIcon, { name: "danger", className: "w-4 h-4 shrink-0" }),
             React.createElement("span", null, saveError))),
         React.createElement("div", { className: "flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3" },
             React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" }, [
@@ -3746,7 +3805,9 @@ function MenuEditorView({ session, products, onSaveProduct, onDeleteProduct, onR
                 { id: 'desserts', label: 'Dolci' }
             ].map(f => (React.createElement("button", { key: f.id, type: "button", onClick: () => setCategoryFilter(f.id), className: `px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${categoryFilter === f.id
                     ? 'bg-[#ffee00] text-black font-black'
-                    : 'bg-[#151822] text-zinc-400 hover:text-white border border-zinc-800'}` }, f.label)))),
+                    : 'bg-[#151822] text-zinc-400 hover:text-white border border-zinc-800'}` },
+                React.createElement("span", { className: "inline-flex items-center gap-1" },
+                    React.createElement(IconText, { text: f.label, iconClass: "w-3.5 h-3.5" })))))),
             React.createElement("input", { type: "text", placeholder: "Cerca prodotto...", value: searchQuery, onChange: (e) => setSearchQuery(e.target.value), className: "bg-[#141722] border border-zinc-800 rounded-xl px-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:border-[#ffee00] outline-none w-full sm:w-56" })),
         React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" }, filtered.map(p => (React.createElement("div", { key: p.id, className: "bg-[#151822] border border-zinc-800 rounded-2xl p-4 flex flex-col justify-between hover:border-zinc-700 transition-colors" },
             React.createElement("div", null,
@@ -3800,7 +3861,7 @@ function MenuEditorView({ session, products, onSaveProduct, onDeleteProduct, onR
                     React.createElement("button", { type: "button", onClick: () => setIsModalOpen(false), className: "text-zinc-400 hover:text-white font-bold text-sm" }, "\u2715")),
                 React.createElement("form", { onSubmit: handleFormSubmit, className: "space-y-4 text-xs" },
                     saveError && (React.createElement("div", { className: "p-3 bg-red-950/90 border border-red-500/40 text-red-200 rounded-xl text-xs font-bold flex items-center gap-2" },
-                        React.createElement("span", null, "\u26A0\uFE0F"),
+                        React.createElement(NipIcon, { name: "danger", className: "w-4 h-4 shrink-0" }),
                         React.createElement("span", null, saveError))),
                     React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3" },
                         React.createElement("div", null,
@@ -3969,7 +4030,7 @@ function MenuEditorView({ session, products, onSaveProduct, onDeleteProduct, onR
                         })),
                         React.createElement("input", { type: "text", value: editingProduct.haccpNote || '', onChange: (e) => setEditingProduct({ ...editingProduct, haccpNote: e.target.value }), placeholder: "Nota HACCP specifica (es. Cottura piastra 260\u00B0C, olio altoleico dedicato)", className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2 text-white text-xs outline-none" })),
                     saveError && (React.createElement("div", { className: "p-3 bg-red-950/90 border border-red-500/40 text-red-200 rounded-xl text-xs font-bold flex items-center gap-2" },
-                        React.createElement("span", null, "\u26A0\uFE0F"),
+                        React.createElement(NipIcon, { name: "danger", className: "w-4 h-4 shrink-0" }),
                         React.createElement("span", null, saveError))),
                     React.createElement("div", { className: "pt-3 flex justify-end gap-2 border-t border-zinc-800" },
                         React.createElement("button", { type: "button", onClick: () => setIsModalOpen(false), className: "px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-xl font-bold cursor-pointer" }, "Annulla"),
@@ -4393,7 +4454,7 @@ function SiteStructuralCmsView({ session, siteConfig, onSaveSiteConfig, onResetS
                     React.createElement("span", null, "\u2713"),
                     React.createElement("span", null, syncMessage))),
                 syncStatus === 'error' && (React.createElement("div", { className: "p-2.5 bg-rose-950/70 border border-rose-500/40 text-rose-300 rounded-xl text-xs font-bold flex items-center gap-2" },
-                    React.createElement("span", null, "\u26A0\uFE0F"),
+                    React.createElement(NipIcon, { name: "danger", className: "w-4 h-4 shrink-0" }),
                     React.createElement("span", null, syncMessage)))),
             React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs" },
                 React.createElement("div", null,
@@ -4450,7 +4511,7 @@ function SiteStructuralCmsView({ session, siteConfig, onSaveSiteConfig, onResetS
                                     }, className: "flex-1 min-w-0 bg-[#11131C] border border-zinc-700 rounded-xl p-2 text-white text-xs outline-none focus:border-[#ffee00]" }),
                                 React.createElement("button", { type: "button", disabled: isResolving || !post.permalink, onClick: () => handleResolveInstagramLink(idx, post.permalink), className: "px-2.5 py-1.5 rounded-xl bg-[#ffee00] hover:bg-[#ffe600] disabled:opacity-40 text-black font-black text-[10px] shrink-0 cursor-pointer transition-all", title: "Importa foto/video e didascalia da questo link" }, isResolving ? '...' : 'Importa')),
                             fb && (React.createElement("p", { className: `text-[10px] mt-1 font-bold leading-snug ${fb.ok ? 'text-emerald-400' : 'text-amber-300'}` },
-                                fb.ok ? '✓ ' : '⚠️ ',
+                                fb.ok ? '✓ ' : React.createElement(NipIcon, { name: "danger", className: "w-3.5 h-3.5 mr-1" }),
                                 fb.msg))),
                         React.createElement(CmsImageUploader, { label: `Foto o Video Post #${idx + 1}`, value: post.image || '', defaultValue: INITIAL_SITE_CONFIG.instagram.posts[idx]?.image, token: authToken, compact: true, allowVideo: true, mediaType: post.media_type, onUploaded: (url, detectedType) => applyImageUpdate(prev => {
                                 const newPosts = [...(prev.instagram?.posts || [])];
@@ -4730,12 +4791,13 @@ function ManagementDashboardView({ session, orders, kdsSyncStatus = { ok: true, 
                                 : 'bg-zinc-800/80 text-zinc-300 border-zinc-700'}`, title: "Tempo trascorso dall'arrivo della comanda" },
                         "\u23F1 ",
                         ageMin === 0 ? 'ora' : `da ${ageMin}m`)),
-                    isSuperadmin && (React.createElement("span", { className: "text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-md font-bold uppercase" },
-                        "\uD83D\uDCCD ",
-                        storeLabel))),
-                React.createElement("span", { className: `text-[11px] font-black uppercase px-2.5 py-1 rounded-xl shrink-0 ${order.orderType === 'domicilio'
+                    isSuperadmin && (React.createElement("span", { className: "text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-md font-bold uppercase inline-flex items-center gap-1" },
+                        React.createElement(NipIcon, { name: "location", className: "w-3 h-3" }),
+                        React.createElement("span", null, storeLabel)))),
+                React.createElement("span", { className: `text-[11px] font-black uppercase px-2.5 py-1 rounded-xl shrink-0 inline-flex items-center gap-1 ${order.orderType === 'domicilio'
                         ? 'bg-purple-600/30 text-purple-200 border border-purple-400/40'
-                        : 'bg-blue-600/30 text-blue-200 border border-blue-400/40'}` }, order.orderType === 'domicilio' ? '🛵 A DOMICILIO' : '🛍️ AL BANCO')),
+                        : 'bg-blue-600/30 text-blue-200 border border-blue-400/40'}` },
+                    React.createElement(IconText, { text: order.orderType === 'domicilio' ? '🛵 A DOMICILIO' : '🛍️ AL BANCO', iconClass: "w-3.5 h-3.5" }))),
             order.scheduledSlot && (React.createElement("div", { className: "bg-[#ffee00] text-black px-3 py-2 rounded-xl font-black text-xs flex items-center justify-between shadow-sm" },
                 React.createElement("span", null,
                     "\uD83D\uDCC5 ",
@@ -4754,11 +4816,12 @@ function ManagementDashboardView({ session, orders, kdsSyncStatus = { ok: true, 
                 order.address && (React.createElement("div", { className: "text-xs text-amber-200 font-semibold bg-amber-950/50 p-2 rounded-xl border border-amber-500/30 flex items-start gap-1.5" },
                     React.createElement("span", null, "\uD83C\uDFE0"),
                     React.createElement("span", { className: "leading-snug" }, order.address)))),
-            React.createElement("div", { className: `text-xs font-black px-3 py-2 rounded-xl border text-center ${isOnlinePaid
+            React.createElement("div", { className: `text-xs font-black px-3 py-2 rounded-xl border text-center flex items-center justify-center gap-1 ${isOnlinePaid
                     ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
                     : (order.paymentMethod === 'pos_delivery'
                         ? 'bg-purple-500/15 text-purple-200 border-purple-500/40'
-                        : 'bg-amber-500/20 text-amber-200 border-amber-400/50')}` }, paymentBanner),
+                        : 'bg-amber-500/20 text-amber-200 border-amber-400/50')}` },
+                React.createElement(IconText, { text: paymentBanner, iconClass: "w-3.5 h-3.5" })),
             React.createElement("div", { className: "bg-[#0F1219] p-3 rounded-xl border border-zinc-800 space-y-2" }, order.items.map((it, idx) => (React.createElement("div", { key: idx, className: "pb-1.5 last:pb-0 border-b border-zinc-800/70 last:border-0" },
                 React.createElement("div", { className: "text-sm font-black text-white" },
                     it.quantity,
@@ -4807,7 +4870,8 @@ function ManagementDashboardView({ session, orders, kdsSyncStatus = { ok: true, 
                     React.createElement("button", { type: "button", onClick: () => onUpdateOrderStatus(order.id, 'pronto'), className: "w-full bg-emerald-400 hover:bg-emerald-300 text-black font-display font-black text-sm py-3.5 rounded-2xl transition-all cursor-pointer shadow-lg active:scale-95" }, "\u2705 \u00C8 PRONTO! \u2192"),
                     React.createElement("button", { type: "button", onClick: () => onUpdateOrderStatus(order.id, 'ricevuto'), className: "w-full bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border border-zinc-600 font-bold text-xs py-2.5 rounded-xl transition-all cursor-pointer" }, "\u21A9 Torna indietro a \"Nuovi\""))),
                 stage === 'pronto' && (React.createElement(React.Fragment, null,
-                    React.createElement("button", { type: "button", onClick: () => onUpdateOrderStatus(order.id, 'completato'), className: "w-full bg-blue-500 hover:bg-blue-400 text-white font-display font-black text-sm py-3.5 rounded-2xl transition-all cursor-pointer shadow-lg active:scale-95" }, order.orderType === 'domicilio' ? '🛵 AFFIDATO AL RIDER ✓' : '🤝 CONSEGNATO AL CLIENTE ✓'),
+                    React.createElement("button", { type: "button", onClick: () => onUpdateOrderStatus(order.id, 'completato'), className: "w-full bg-blue-500 hover:bg-blue-400 text-white font-display font-black text-sm py-3.5 rounded-2xl transition-all cursor-pointer shadow-lg active:scale-95 flex items-center justify-center gap-1.5" },
+                        React.createElement(IconText, { text: order.orderType === 'domicilio' ? '🛵 AFFIDATO AL RIDER ✓' : '🤝 CONSEGNATO AL CLIENTE ✓', iconClass: "w-4 h-4" })),
                     React.createElement("button", { type: "button", onClick: () => onUpdateOrderStatus(order.id, 'in_preparazione'), className: "w-full bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border border-zinc-600 font-bold text-xs py-2.5 rounded-xl transition-all cursor-pointer" }, "\u21A9 Torna indietro a \"In Cucina\""))))));
     };
     return (React.createElement("div", { className: "min-h-screen bg-[#090A0F] text-zinc-100 flex flex-col font-sans" },
@@ -4822,7 +4886,13 @@ function ManagementDashboardView({ session, orders, kdsSyncStatus = { ok: true, 
                                     ? 'bg-amber-400 text-black shadow-sm'
                                     : 'bg-emerald-500 text-black shadow-sm'}` },
                                 React.createElement("span", null, "\u25CF"),
-                                React.createElement("span", null, isSuperadmin ? '👑 SUPERADMIN' : `👩‍🍳 CASSA & CUCINA`)),
+                                React.createElement("span", { className: "inline-flex items-center gap-1.5" }, isSuperadmin
+                                    ? React.createElement(React.Fragment, null,
+                                        React.createElement(NipIcon, { name: "admin", className: "w-3.5 h-3.5" }),
+                                        React.createElement("span", null, "SUPERADMIN"))
+                                    : React.createElement(React.Fragment, null,
+                                        React.createElement(NipIcon, { name: "staff", className: "w-3.5 h-3.5" }),
+                                        React.createElement("span", null, "CASSA & CUCINA")))),
                             React.createElement("span", { className: "text-zinc-400 text-xs font-bold" }, isSuperadmin ? 'Direzione Generale' : `Sede di ${session.storeName}`)))),
                 React.createElement("div", { className: "flex items-center gap-2" }, isSuperadmin ? (React.createElement("div", { className: "flex items-center gap-2 bg-[#171A24] p-1 rounded-2xl border border-zinc-700/80 text-xs" },
                     React.createElement("span", { className: "text-zinc-400 text-[11px] font-bold pl-2 flex items-center gap-1" },
@@ -4835,7 +4905,7 @@ function ManagementDashboardView({ session, orders, kdsSyncStatus = { ok: true, 
                             " (",
                             s.priceLabel,
                             ")")))))) : (React.createElement("div", { className: "bg-[#171A24] px-3.5 py-1.5 rounded-xl border border-zinc-700/80 text-xs flex items-center gap-2" },
-                    React.createElement("span", { className: "text-emerald-400" }, "\uD83D\uDCCD"),
+                    React.createElement(NipIcon, { name: "location", className: "w-4 h-4" }),
                     React.createElement("span", { className: "font-bold text-white" }, session.storeName),
                     React.createElement("span", { className: "text-[10px] text-zinc-400 font-medium" }, "Solo questa sede")))),
                 React.createElement("div", { className: "flex items-center gap-2 flex-wrap justify-end" },
@@ -5012,10 +5082,14 @@ function ManagementDashboardView({ session, orders, kdsSyncStatus = { ok: true, 
                             " ordini (Carta, Apple Pay, PayPal)"))),
                 React.createElement("div", { className: "bg-[#12141F] border border-zinc-800 rounded-3xl p-5 grid grid-cols-2 sm:grid-cols-4 gap-4 text-center" },
                     React.createElement("div", { className: "bg-[#171A24] rounded-2xl p-3.5 border border-zinc-800" },
-                        React.createElement("span", { className: "text-xs text-zinc-400 block" }, "\uD83D\uDECD\uFE0F Ritiri al Banco"),
+                        React.createElement("span", { className: "text-xs text-zinc-400 flex items-center justify-center gap-1" },
+                            React.createElement(NipIcon, { name: "ritiro", className: "w-3.5 h-3.5" }),
+                            React.createElement("span", null, "Ritiri al Banco")),
                         React.createElement("span", { className: "font-mono font-black text-xl text-white mt-1 block" }, dailyTotals.pickupCount)),
                     React.createElement("div", { className: "bg-[#171A24] rounded-2xl p-3.5 border border-zinc-800" },
-                        React.createElement("span", { className: "text-xs text-zinc-400 block" }, "\uD83D\uDEF5 Consegne a Casa"),
+                        React.createElement("span", { className: "text-xs text-zinc-400 flex items-center justify-center gap-1" },
+                            React.createElement(NipIcon, { name: "consegna", className: "w-3.5 h-3.5" }),
+                            React.createElement("span", null, "Consegne a Casa")),
                         React.createElement("span", { className: "font-mono font-black text-xl text-white mt-1 block" }, dailyTotals.deliveryCount)),
                     React.createElement("div", { className: "bg-[#171A24] rounded-2xl p-3.5 border border-zinc-800" },
                         React.createElement("span", { className: "text-xs text-zinc-400 block" }, "\u2705 Consegnati"),
@@ -5062,7 +5136,7 @@ function ManagementDashboardView({ session, orders, kdsSyncStatus = { ok: true, 
                             React.createElement("div", { className: "flex items-start justify-between" },
                                 React.createElement("div", null,
                                     React.createElement("h5", { className: "font-display font-bold text-sm text-white flex items-center gap-1.5" },
-                                        React.createElement("span", null, "\uD83D\uDCCD"),
+                                        React.createElement(NipIcon, { name: "location", className: "w-4 h-4" }),
                                         React.createElement("span", null, store.name)),
                                     React.createElement("p", { className: "text-[11px] text-zinc-400 mt-0.5" }, store.address)),
                                 React.createElement("span", { className: "text-[10px] font-mono font-bold bg-black text-[#ffee00] px-2 py-0.5 rounded-lg border border-zinc-700" }, store.priceLabel)),
@@ -5106,9 +5180,9 @@ function ManagementDashboardView({ session, orders, kdsSyncStatus = { ok: true, 
                                     order.id),
                                 React.createElement("td", { className: "py-3 px-3 text-zinc-400 text-[11px]" }, new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })),
                                 React.createElement("td", { className: "py-3 px-3 font-sans" },
-                                    React.createElement("span", { className: "font-bold text-amber-300" },
-                                        "\uD83D\uDCCD ",
-                                        order.storeName || STORE_LOCATIONS.find(s => s.id === order.storeId)?.name)),
+                                    React.createElement("span", { className: "font-bold text-amber-300 inline-flex items-center gap-1" },
+                                        React.createElement(NipIcon, { name: "location", className: "w-3.5 h-3.5" }),
+                                        React.createElement("span", null, order.storeName || STORE_LOCATIONS.find(s => s.id === order.storeId)?.name))),
                                 React.createElement("td", { className: "py-3 px-3 font-sans" },
                                     React.createElement("div", { className: "font-bold text-white" }, order.customerName),
                                     React.createElement("div", { className: "text-[10px] text-zinc-500" }, order.customerPhone)),
@@ -5121,7 +5195,8 @@ function ManagementDashboardView({ session, orders, kdsSyncStatus = { ok: true, 
                                     React.createElement("div", null,
                                         "\u20AC",
                                         (order.total || 0).toFixed(2)),
-                                    React.createElement("span", { className: "text-[9px] font-normal font-sans text-zinc-400 block mt-0.5" }, order.paymentMethod === 'cash' ? (order.orderType === 'asporto' ? '🏪 Alla Cassa' : '💵 Contanti') : (order.paymentMethod === 'pos_delivery' ? '📱 POS' : '💳 Online'))),
+                                    React.createElement("span", { className: "text-[9px] font-normal font-sans text-zinc-400 inline-flex items-center gap-1 mt-0.5" },
+                                        React.createElement(IconText, { text: order.paymentMethod === 'cash' ? (order.orderType === 'asporto' ? '🏪 Alla Cassa' : '💵 Contanti') : (order.paymentMethod === 'pos_delivery' ? '📱 POS' : '💳 Online'), iconClass: "w-3 h-3" }))),
                                 React.createElement("td", { className: "py-3 px-3 font-sans" },
                                     React.createElement("span", { className: `px-2 py-0.5 rounded text-[10px] font-bold uppercase ${order.status === 'annullato' ? 'bg-red-950 text-red-300' :
                                             order.status === 'completato' ? 'bg-emerald-950 text-emerald-300' :
@@ -6905,7 +6980,7 @@ function App() {
                         React.createElement("button", { type: "button", onClick: () => setIsLocationModalOpen(true), className: `sm:hidden flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold transition-all border max-w-[140px] cursor-pointer active:scale-95 ${selectedStoreId
                                 ? (isScrolled ? 'bg-amber-50/90 border-amber-300 text-amber-900' : 'bg-white/10 border-white/20 text-amber-300')
                                 : 'bg-[#ffee00] text-black font-black border-black/10 animate-pulse'}` },
-                            React.createElement("span", { className: "shrink-0" }, "\uD83D\uDCCD"),
+                            React.createElement(NipIcon, { name: "location", className: "w-3.5 h-3.5 shrink-0" }),
                             React.createElement("span", { className: "truncate" }, selectedStoreId
                                 ? (STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name || t('Sede', 'Store'))
                                 : t('Scegli Sede', 'Store'))),
@@ -6916,9 +6991,9 @@ function App() {
                         React.createElement("button", { onClick: () => setIsLocationModalOpen(true), className: `hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-full text-xs transition-all border ${selectedStoreId
                                 ? (isScrolled ? 'bg-amber-50 border-amber-300 text-amber-900 font-bold hover:bg-amber-100' : 'bg-zinc-800/80 border-amber-500/40 text-amber-300 font-bold hover:bg-zinc-700')
                                 : 'bg-[#ffee00] hover:bg-[#ffe600] text-black font-black shadow-md border-black/10 animate-pulse'}`, title: "Seleziona la tua sede e la modalit\u00E0 d'ordine per vedere i prezzi" },
-                            React.createElement("span", null, "\uD83D\uDCCD"),
-                            React.createElement("span", null, selectedStoreId
-                                ? `${STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name} • ${orderType === 'asporto' ? t('🛍️ Ritiro', '🛍️ Pickup') : t('🛵 Consegna', '🛵 Delivery')}`
+                            React.createElement(NipIcon, { name: "location", className: "w-3.5 h-3.5" }),
+                            React.createElement("span", { className: "inline-flex items-center gap-1" }, selectedStoreId
+                                ? React.createElement(IconText, { text: `${STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name} • ${orderType === 'asporto' ? t('🛍️ Ritiro', '🛍️ Pickup') : t('🛵 Consegna', '🛵 Delivery')}`, iconClass: "w-3.5 h-3.5" })
                                 : t('Scegli Sede & Ordine', 'Choose Store & Order'))),
                         React.createElement("div", { className: `hidden sm:flex items-center p-0.5 rounded-full border text-[11px] font-black transition-all ${isScrolled
                                 ? 'bg-zinc-100 border-zinc-300 text-zinc-800'
@@ -6952,12 +7027,14 @@ function App() {
                                             setIsCartOpen(false);
                                         }, className: "text-zinc-500 hover:text-zinc-950 hover:bg-stone-200/70 text-xs p-2 rounded-lg transition-colors cursor-pointer" }, "\u2715")),
                                 selectedStoreId && (React.createElement("div", { className: "px-4 py-2 bg-[#fdfcf8]/95 border-b border-stone-200/80 flex items-center justify-between text-[11px] text-zinc-700" },
-                                    React.createElement("span", null,
-                                        "\uD83D\uDCCD ",
+                                    React.createElement("span", { className: "inline-flex items-center gap-1" },
+                                        React.createElement(NipIcon, { name: "location", className: "w-3.5 h-3.5" }),
+                                        " ",
                                         t('Sede:', 'Store:'),
                                         " ",
                                         React.createElement("strong", { className: "text-zinc-950" }, STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name)),
-                                    React.createElement("span", { className: "text-amber-700 font-bold" }, orderType === 'asporto' ? t('🛍️ Ritiro', '🛍️ Pickup') : t('🛵 Consegna', '🛵 Delivery')))),
+                                    React.createElement("span", { className: "text-amber-700 font-bold inline-flex items-center gap-1" },
+                                        React.createElement(IconText, { text: orderType === 'asporto' ? t('🛍️ Ritiro', '🛍️ Pickup') : t('🛵 Consegna', '🛵 Delivery'), iconClass: "w-3.5 h-3.5" })))),
                                 React.createElement("div", { className: "p-3.5 overflow-y-auto space-y-2.5 custom-scrollbar max-h-72 flex-1 bg-white/60" }, cart.length === 0 ? (React.createElement("div", { className: "text-center py-6 text-zinc-500 text-xs" },
                                     React.createElement("img", { src: "/images/mascot/mascot-empty.png", alt: t('Carrello vuoto', 'Empty cart'), className: "w-24 h-28 mx-auto mb-2 object-contain drop-shadow-sm" }),
                                     t('Il carrello è vuoto.', 'Your cart is empty.'),
@@ -7135,10 +7212,12 @@ function App() {
                                                 activeStoreSchedule.todayLabel,
                                                 " \u2022 ",
                                                 activeStoreSchedule.nextInfo),
-                                            activeStoreSchedule.deliveryCutoffLabel && (React.createElement("span", { className: "text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full" },
-                                                t('🛵 Rider fino alle', '🛵 Delivery until'),
-                                                " ",
-                                                activeStoreSchedule.deliveryCutoffLabel)))))),
+                                            activeStoreSchedule.deliveryCutoffLabel && (React.createElement("span", { className: "inline-flex items-center gap-1 text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full" },
+                                                React.createElement(NipIcon, { name: "consegna", className: "w-3.5 h-3.5" }),
+                                                React.createElement("span", null,
+                                                    t('Rider fino alle', 'Delivery until'),
+                                                    " ",
+                                                    activeStoreSchedule.deliveryCutoffLabel))))))),
                                 React.createElement("div", { className: "flex items-center gap-2.5 flex-wrap sm:flex-nowrap" },
                                     React.createElement("div", { className: "flex bg-stone-100 p-1 rounded-xl border border-zinc-200" },
                                         React.createElement("button", { type: "button", onClick: () => {
@@ -7239,7 +7318,7 @@ function App() {
                                         selectedStoreId ? (React.createElement("span", { className: "font-display font-black text-2xl text-zinc-950" },
                                             "\u20AC",
                                             storePrice ? storePrice.toFixed(2) : (product.price || 0).toFixed(2))) : (React.createElement("span", { className: "text-xs font-bold text-amber-900 bg-amber-100/90 px-2.5 py-1 rounded-xl border border-amber-300 inline-flex items-center gap-1 shadow-sm" },
-                                            React.createElement("span", null, "\uD83D\uDCCD"),
+                                            React.createElement(NipIcon, { name: "location", className: "w-3.5 h-3.5" }),
                                             " ",
                                             t('Scegli sede per il prezzo', 'Select store for price')))),
                                     selectedStoreId && !isAvailable ? (React.createElement("button", { type: "button", disabled: true, className: "bg-zinc-800 text-zinc-400 font-display font-black text-xs px-4 py-3 rounded-2xl border border-zinc-700 cursor-not-allowed opacity-70 flex items-center gap-1.5" },
@@ -7262,7 +7341,7 @@ function App() {
                                         React.createElement("span", null, selectedStoreId
                                             ? (isProductCustomizable(product) ? t('Personalizza', 'Customize') : t('Aggiungi', 'Add'))
                                             : t('Scegli Sede', 'Choose Store')),
-                                        React.createElement("span", null, selectedStoreId ? '+' : '📍'))))));
+                                        React.createElement("span", null, selectedStoreId ? '+' : React.createElement(NipIcon, { name: "location", className: "w-3.5 h-3.5" })))))));
                         })))),
                 React.createElement("section", { id: "novita", className: "scroll-mt-24 py-20 sm:py-28 bg-[#180d24] border-b border-[#e36468]/30 relative overflow-hidden" },
                     React.createElement("div", { className: "absolute inset-0 z-0 overflow-hidden pointer-events-none select-none" },
@@ -7279,9 +7358,9 @@ function App() {
                                     React.createElement("div", { className: "absolute inset-2 bg-gradient-to-br from-[#e36468]/35 to-[#fce29a]/25 blur-3xl rounded-full pointer-events-none" }),
                                     React.createElement("img", { src: "/images/logos/gta-vi.png", alt: "GTA VI", className: "relative w-full h-full object-contain drop-shadow-[0_12px_28px_rgba(227,100,104,0.45)]" })),
                                 React.createElement("div", { className: "mt-2 inline-flex items-center gap-2 bg-[#20102b]/95 backdrop-blur-md px-5 py-2 rounded-full border border-[#f07460]/50 text-[11px] sm:text-xs font-black tracking-[0.25em] text-[#fce29a] uppercase shadow-lg shadow-[#f07460]/25" },
-                                    React.createElement("span", null, "\uD83C\uDF34"),
+                                    React.createElement(NipIcon, { name: "palma", className: "w-4 h-4" }),
                                     React.createElement("span", null, "VICE CITY SPECIAL DROP"),
-                                    React.createElement("span", null, "\uD83C\uDF34"))),
+                                    React.createElement(NipIcon, { name: "palma", className: "w-4 h-4" }))),
                             React.createElement("div", { className: "inline-flex items-center gap-2 bg-gradient-to-r from-[#5a2b53]/40 via-[#e2645a]/30 to-[#f7ad71]/30 border border-[#f07962]/40 px-4 py-1.5 rounded-full text-[#fde29b] text-[11px] sm:text-xs font-black uppercase tracking-widest mb-4 shadow-lg shadow-[#e2645a]/20" },
                                 React.createElement("span", null, "\u2605"),
                                 React.createElement("span", null, "IL RITORNO PI\u00D9 ATTESO: MEN\u00D9 UFFICIALE GTA 6"),
@@ -7307,7 +7386,7 @@ function App() {
                                         selectedStoreId ? (React.createElement("span", { className: "absolute bottom-2.5 right-2.5 bg-black/85 backdrop-blur-md px-3 py-1 rounded-xl text-xs font-mono font-black text-[#fce29a] border border-[#fce29a]/40 shadow-lg" },
                                             "\u20AC",
                                             storePrice ? storePrice.toFixed(2) : (item.price || 0).toFixed(2))) : (React.createElement("span", { className: "absolute bottom-2.5 right-2.5 bg-black/85 backdrop-blur-md px-2.5 py-1 rounded-xl text-[10px] font-bold text-[#fce29a] border border-[#fce29a]/40 shadow-lg flex items-center gap-1" },
-                                            React.createElement("span", null, "\uD83D\uDCCD"),
+                                            React.createElement(NipIcon, { name: "location", className: "w-3.5 h-3.5" }),
                                             " Scegli sede"))),
                                     React.createElement("h3", { className: "font-display font-black text-lg text-white group-hover:text-[#fce29a] transition-colors mb-1.5 leading-snug" }, item.name),
                                     React.createElement("p", { className: "text-xs font-bold text-[#f59062] mb-2 leading-snug" }, item.tagline),
@@ -7325,7 +7404,7 @@ function App() {
                                         }
                                     }, className: "w-full bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#f59062] hover:from-[#9e4c83] hover:to-[#f9af6e] text-white font-display font-black text-xs py-3.5 px-4 rounded-2xl shadow-lg shadow-[#e36468]/30 hover:shadow-[#e36468]/50 flex items-center justify-between transition-all transform active:scale-95 border border-[#fce29a]/30 mt-auto cursor-pointer" },
                                     React.createElement("span", null, selectedStoreId ? 'ORDINA NOVITÀ' : 'SCEGLI SEDE PER ORDINARE'),
-                                    React.createElement("span", { className: "bg-black/25 px-2 py-0.5 rounded-lg text-white font-mono text-xs" }, selectedStoreId ? '+' : '📍')))));
+                                    React.createElement("span", { className: "bg-black/25 px-2 py-0.5 rounded-lg text-white font-mono text-xs inline-flex items-center" }, selectedStoreId ? '+' : React.createElement(NipIcon, { name: "location", className: "w-3.5 h-3.5" }))))));
                         })))),
                 React.createElement("div", { className: "w-full bg-white py-3 border-y border-zinc-200/90 overflow-hidden select-none" },
                     React.createElement("div", { className: "w-full h-5 relative flex items-center overflow-hidden" },
@@ -7355,7 +7434,7 @@ function App() {
                                         React.createElement("span", { className: "text-amber-500 font-black" }, "\u2605"),
                                         React.createElement("span", null, t('Dal 2024', 'Since 2024'))),
                                     React.createElement("div", { className: "inline-flex items-center gap-2 px-4 py-2 rounded-full border border-stone-300 bg-[#f5f2e3] text-zinc-900 font-bold text-xs sm:text-sm shadow-sm transition-transform hover:scale-105" },
-                                        React.createElement("span", null, "\uD83D\uDCCD"),
+                                        React.createElement(NipIcon, { name: "location", className: "w-4 h-4" }),
                                         React.createElement("span", null, t('Sicilia - Bologna - Milano', 'Sicily - Bologna - Milan'))))),
                             React.createElement("div", { className: "flex justify-center lg:justify-end" },
                                 React.createElement("div", { className: "relative w-full max-w-md" },
@@ -7433,7 +7512,8 @@ function App() {
                                                         ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                                                         : 'bg-red-100 text-red-700 border border-red-300'}` }, sched.badgeText)),
                                     React.createElement("p", { className: "text-xs sm:text-sm font-light text-zinc-600 mb-2 leading-relaxed" }, loc.address),
-                                    React.createElement("div", { className: "bg-white/75 rounded-xl p-2.5 border border-stone-300/70 mb-2.5 space-y-0.5 text-[11px]" }, sched.weeklyLines.map((line, lIdx) => (React.createElement("p", { key: lIdx, className: `leading-snug ${sched.isWip ? 'font-bold text-amber-800' : 'text-zinc-700 font-medium'}` }, line)))),
+                                    React.createElement("div", { className: "bg-white/75 rounded-xl p-2.5 border border-stone-300/70 mb-2.5 space-y-0.5 text-[11px]" }, sched.weeklyLines.map((line, lIdx) => (React.createElement("p", { key: lIdx, className: `leading-snug ${sched.isWip ? 'font-bold text-amber-800' : 'text-zinc-700 font-medium'}` },
+                                        React.createElement(IconText, { text: line, iconClass: "w-3.5 h-3.5" }))))),
                                     (() => {
                                         const storePhone = getStorePhone(loc, siteConfig);
                                         return storePhone ? (React.createElement("a", { href: formatTelHref(storePhone), onClick: (e) => e.stopPropagation(), className: "inline-flex items-center gap-1.5 text-xs font-mono font-bold text-zinc-800 hover:text-red-600 bg-white/85 hover:bg-white px-2.5 py-1 rounded-xl border border-stone-300/80 mb-3 transition-colors shadow-sm", title: `Chiama ${loc.name} per urgenze o informazioni` },
@@ -7541,7 +7621,7 @@ function App() {
                                 React.createElement("span", null, t('Allergeni & Protocollo HACCP', 'Allergens & HACCP Protocol'))),
                             React.createElement("button", { type: "button", onClick: () => setIsPrivacyModalOpen(true), className: "bg-[#12141E] hover:bg-[#191C2A] text-zinc-300 border border-zinc-800 px-3.5 py-2 rounded-xl transition-colors cursor-pointer text-xs font-medium" }, "Privacy Policy (GDPR)"),
                             React.createElement("a", { href: "#admin", onClick: (e) => { e.preventDefault(); window.location.hash = 'admin'; setViewMode(mgmtSession ? 'admin_dashboard' : 'admin_login'); }, className: "text-zinc-500 hover:text-zinc-300 px-3 py-2 rounded-xl border border-zinc-800/70 transition-colors flex items-center gap-1.5 cursor-pointer select-none text-xs", title: "Accesso Riservato Staff & Gestione (Scorciatoia: Alt+A)" },
-                                React.createElement("span", null, "\uD83D\uDD12"),
+                                React.createElement(NipIcon, { name: "lucchetto", className: "w-3.5 h-3.5" }),
                                 React.createElement("span", null, "Area Riservata Staff")))),
                     React.createElement("div", { className: "pt-5 border-t border-zinc-900 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-zinc-500" },
                         React.createElement("p", null,
@@ -7572,12 +7652,8 @@ function App() {
                                 activeOrder.scheduledSlot && (React.createElement("span", { className: "bg-amber-400/20 text-[#ffee00] border border-[#ffee00]/50 text-[11px] font-mono font-black px-2.5 py-0.5 rounded-full" },
                                     "\uD83D\uDCC5 PRENOTATO OGGI \u2022 ",
                                     activeOrder.scheduledSlot)),
-                                React.createElement("span", { className: "text-zinc-300 text-xs font-bold" },
-                                    "\uD83D\uDCCD ",
-                                    activeOrder.storeName || 'Catania',
-                                    " (",
-                                    activeOrder.orderType === 'asporto' ? '🛍️ Ritiro' : '🛵 Consegna',
-                                    ")"),
+                                React.createElement("span", { className: "text-zinc-300 text-xs font-bold inline-flex items-center gap-1 flex-wrap" },
+                                    React.createElement(IconText, { text: `📍 ${activeOrder.storeName || 'Catania'} (${activeOrder.orderType === 'asporto' ? '🛍️ Ritiro' : '🛵 Consegna'})`, iconClass: "w-3.5 h-3.5" })),
                                 React.createElement("span", { className: "inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full" },
                                     React.createElement("span", { className: "w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" }),
                                     React.createElement("span", null, "Live"))),
@@ -7759,10 +7835,10 @@ function App() {
                             React.createElement("span", { className: `text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${activeOrder.status === 'annullato' ? 'bg-red-500/20 text-red-300' :
                                     activeOrder.status === 'ricevuto' ? 'bg-amber-500/20 text-amber-300' :
                                         (activeOrder.status === 'in_preparazione' ? 'bg-orange-500/20 text-orange-300' :
-                                            (activeOrder.status === 'pronto' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-blue-500/20 text-blue-300'))}` }, activeOrder.status === 'annullato' ? (activeOrder.refundStatus === 'REFUNDED' ? 'Rimborsato 💸' : 'Annullato') :
+                                            (activeOrder.status === 'pronto' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-blue-500/20 text-blue-300'))}` }, (activeOrder.status === 'annullato' ? (activeOrder.refundStatus === 'REFUNDED' ? 'Rimborsato 💸' : 'Annullato') :
                                 activeOrder.status === 'ricevuto' ? 'Ricevuto' :
                                     (activeOrder.status === 'in_preparazione' ? 'In Piastra' :
-                                        (activeOrder.status === 'pronto' ? (activeOrder.orderType === 'domicilio' ? 'In Consegna 🛵' : 'Pronto al Banco 🛍️') : 'Completato')))),
+                                        (activeOrder.status === 'pronto' ? React.createElement(IconText, { text: activeOrder.orderType === 'domicilio' ? 'In Consegna 🛵' : 'Pronto al Banco 🛍️', iconClass: "w-3 h-3" }) : 'Completato'))))),
                         React.createElement("p", { className: "text-[11px] text-zinc-400 mt-0.5" }, "Tocca per seguire lo stato in tempo reale"))),
                 React.createElement("span", { className: "text-xs font-bold text-[#ffee00] group-hover:translate-x-1 transition-transform shrink-0" }, "Dettagli \u2192"))),
             !cookieConsent && (React.createElement("aside", { role: "region", "aria-label": "Informativa Cookie e Privacy", className: "fixed bottom-0 left-0 right-0 z-50 bg-[#11131B]/95 backdrop-blur-md border-t border-zinc-800 p-4 sm:p-5 shadow-2xl max-md:bottom-[88px] max-md:left-3 max-md:right-3 max-md:rounded-3xl max-md:mobile-liquid-glass" },
@@ -7788,7 +7864,7 @@ function App() {
                                 short: t('Sede & Orario', 'Store & Time'),
                                 title: t('Sede & Orario', 'Store & Timing'),
                                 subtitle: t('Conferma bottega, modalità di ritiro e fascia oraria', 'Confirm store, fulfillment mode and time slot'),
-                                icon: '📍',
+                                icon: 'location',
                             },
                             {
                                 id: 'customer',
@@ -7803,7 +7879,7 @@ function App() {
                                         short: t('Indirizzo', 'Address'),
                                         title: t('Indirizzo di Consegna', 'Delivery Address'),
                                         subtitle: t('Controlla la copertura entro 5 km dalla bottega', 'Verify delivery coverage within 5 km of the store'),
-                                        icon: '🛵',
+                                        icon: 'consegna',
                                     }]
                                 : []),
                             {
@@ -7811,7 +7887,7 @@ function App() {
                                 short: t('Pagamento', 'Payment'),
                                 title: t('Riepilogo & Pagamento', 'Summary & Payment'),
                                 subtitle: t('Controlla il totale e scegli come pagare', 'Review your order and choose payment method'),
-                                icon: '💳',
+                                icon: 'carta',
                             },
                         ];
                         const safeCheckoutIdx = Math.min(Math.max(0, checkoutStepIdx), checkoutSteps.length - 1);
@@ -7914,22 +7990,22 @@ function App() {
                                                 : isDone
                                                     ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 cursor-pointer hover:bg-emerald-500/25'
                                                     : 'bg-zinc-900/70 text-zinc-500 border border-zinc-800 cursor-default'}` },
-                                            React.createElement("span", { className: "shrink-0" }, isDone ? '✓' : st.icon),
+                                            React.createElement("span", { className: "shrink-0 inline-flex items-center" }, isDone ? '✓' : (NIP_ICONS[st.icon] ? React.createElement(NipIcon, { name: st.icon, className: "w-3.5 h-3.5" }) : st.icon)),
                                             React.createElement("span", { className: "truncate" }, st.short)));
                                     })))),
                             React.createElement("div", { ref: checkoutBodyRef, className: "p-4 sm:p-5 md:p-6 overflow-y-auto overscroll-contain space-y-4 custom-scrollbar flex-1 min-h-0 text-xs md:text-sm", style: { WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' } },
                                 React.createElement("div", { className: "space-y-0.5" },
                                     React.createElement("h4", { className: "font-display font-black text-base sm:text-lg md:text-xl text-white flex items-center gap-2" },
-                                        React.createElement("span", null, currentCheckoutStep.icon),
+                                        React.createElement("span", { className: "inline-flex items-center" }, NIP_ICONS[currentCheckoutStep.icon] ? React.createElement(NipIcon, { name: currentCheckoutStep.icon, className: "w-5 h-5" }) : currentCheckoutStep.icon),
                                         React.createElement("span", null, currentCheckoutStep.title)),
                                     React.createElement("p", { className: "text-[11px] md:text-xs text-zinc-400" }, currentCheckoutStep.subtitle)),
                                 currentCheckoutStep.id === 'timing' && (React.createElement("div", { className: "space-y-4 animate-in fade-in duration-150" },
                                     React.createElement("div", { className: "bg-[#1A1E29] p-3 rounded-2xl border border-zinc-700/80 flex items-center justify-between text-xs" },
                                         React.createElement("div", null,
                                             React.createElement("span", { className: "text-zinc-400 block text-[10px] uppercase font-bold tracking-wider" }, "Bottega di preparazione"),
-                                            React.createElement("span", { className: "font-bold text-white text-sm" },
-                                                "\uD83D\uDCCD ",
-                                                STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name || 'Catania'),
+                                            React.createElement("span", { className: "font-bold text-white text-sm inline-flex items-center gap-1.5" },
+                                                React.createElement(NipIcon, { name: "location", className: "w-4 h-4" }),
+                                                React.createElement("span", null, STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name || 'Catania')),
                                             React.createElement("span", { className: "text-[11px] text-zinc-400 block" }, STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.address)),
                                         React.createElement("button", { type: "button", onClick: () => {
                                                 setIsCheckoutOpen(false);
@@ -7945,7 +8021,8 @@ function App() {
                                                 }, className: `py-2.5 px-3 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${orderType === 'asporto'
                                                     ? 'bg-[#ffee00] text-black border-[#ffee00] shadow-md font-black'
                                                     : 'bg-[#1A1E29] text-zinc-400 border-zinc-700 hover:text-white'}` },
-                                                React.createElement("span", null, "\uD83D\uDECD\uFE0F Ritiro in Sede")),
+                                                React.createElement(NipIcon, { name: "ritiro", className: "w-4 h-4" }),
+                                                React.createElement("span", null, t('Ritiro in Sede', 'Store Pickup'))),
                                             React.createElement("button", { type: "button", onClick: () => {
                                                     setOrderType('domicilio');
                                                     localStorage.setItem('nip_order_type', 'domicilio');
@@ -7953,13 +8030,12 @@ function App() {
                                                 }, className: `py-2.5 px-3 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${orderType === 'domicilio'
                                                     ? 'bg-[#ffee00] text-black border-[#ffee00] shadow-md font-black'
                                                     : 'bg-[#1A1E29] text-zinc-400 border-zinc-700 hover:text-white'}` },
-                                                React.createElement("span", null,
-                                                    "\uD83D\uDEF5 ",
-                                                    t('A Domicilio', 'Delivery'))))),
+                                                React.createElement(NipIcon, { name: "consegna", className: "w-4 h-4" }),
+                                                React.createElement("span", null, t('A Domicilio', 'Delivery'))))),
                                     React.createElement("div", { className: "bg-[#181C26] p-3.5 rounded-2xl border border-zinc-700/80 space-y-3" },
                                         React.createElement("div", { className: "flex items-center justify-between gap-2" },
                                             React.createElement("label", { className: "text-xs font-bold text-white flex items-center gap-1.5" },
-                                                React.createElement("span", null, "\u23F0"),
+                                                React.createElement(NipIcon, { name: "timer", className: "w-4 h-4" }),
                                                 React.createElement("span", null, t('Quando vuoi l\'ordine? (Solo oggi)', 'When do you want your order? (Today only)'))),
                                             React.createElement("span", { className: "text-[10px] font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-full" }, new Date().toLocaleDateString(lang === 'en' ? 'en-US' : 'it-IT', { weekday: 'short', day: 'numeric', month: 'short' }))),
                                         React.createElement("div", { className: "grid grid-cols-2 gap-2" },
@@ -7991,7 +8067,7 @@ function App() {
                                                     : t('Nessuna fascia oggi', 'No slots left today')))),
                                         orderTiming === 'scheduled' && (React.createElement("div", { className: "space-y-2.5 pt-1 animate-in fade-in duration-150" },
                                             React.createElement("div", { className: "bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2 text-[11px] text-amber-200 flex items-start gap-2" },
-                                                React.createElement("span", { className: "shrink-0" }, "\uD83D\uDD12"),
+                                                React.createElement(NipIcon, { name: "lucchetto", className: "w-4 h-4 shrink-0 mt-0.5" }),
                                                 React.createElement("span", null, t('Prenotazione valida solo per oggi e solo con pagamento online immediato (Carta, Apple Pay / Google Pay o PayPal) per evitare overbooking.', 'Reservations are valid for today only and require instant online payment to prevent overbooking.'))),
                                             todayReservationSlots.length > 0 ? (React.createElement("div", { className: "relative" },
                                                 React.createElement("div", { className: "flex items-center justify-between gap-2 mb-1.5" },
@@ -8079,7 +8155,7 @@ function App() {
                                     React.createElement("div", { className: "space-y-3 bg-[#171A24] p-3.5 rounded-2xl border border-zinc-700/80" },
                                         React.createElement("div", { className: "flex items-center justify-between border-b border-zinc-700/80 pb-2" },
                                             React.createElement("span", { className: "font-display font-bold text-xs text-white flex items-center gap-1.5" },
-                                                React.createElement("span", null, "\uD83D\uDCCD"),
+                                                React.createElement(NipIcon, { name: "location", className: "w-4 h-4" }),
                                                 React.createElement("span", null, "Indirizzo di Consegna")),
                                             React.createElement("span", { className: "text-[10px] text-amber-400 font-mono" }, STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name || 'Città')),
                                         React.createElement("div", { className: "relative" },
@@ -8148,7 +8224,7 @@ function App() {
                                             return (React.createElement("div", { className: "pt-0.5" },
                                                 coverage.status === 'IN_RANGE' && (React.createElement("div", { className: "bg-emerald-950/40 border border-emerald-500/50 rounded-xl p-2.5 text-xs text-emerald-300 flex items-center justify-between" },
                                                     React.createElement("div", { className: "flex items-center gap-2" },
-                                                        React.createElement("span", { className: "text-base" }, "\uD83D\uDEF5"),
+                                                        React.createElement(NipIcon, { name: "consegna", className: "w-5 h-5" }),
                                                         React.createElement("div", null,
                                                             React.createElement("span", { className: "font-bold text-white block" },
                                                                 "Indirizzo coperto (~",
@@ -8160,12 +8236,13 @@ function App() {
                                                     React.createElement("span", { className: "text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-bold uppercase border border-emerald-500/30" }, "Raggio 5 km \u2713"))),
                                                 coverage.status === 'OUT_OF_RANGE' && (React.createElement("div", { className: "bg-red-950/50 border border-red-500/50 rounded-xl p-3 text-xs text-red-200 space-y-2" },
                                                     React.createElement("div", { className: "flex items-start gap-2" },
-                                                        React.createElement("span", { className: "text-base" }, "\u26A0\uFE0F"),
+                                                        React.createElement(NipIcon, { name: "danger", className: "w-5 h-5 mt-0.5" }),
                                                         React.createElement("div", { className: "flex-1" },
                                                             React.createElement("span", { className: "font-bold text-white block" }, "Indirizzo oltre 5 km (Fuori Zona)"),
                                                             React.createElement("span", { className: "text-[11px] text-zinc-300 block mt-0.5" }, coverage.message))),
                                                     React.createElement("button", { type: "button", onClick: () => setOrderType('asporto'), className: "w-full bg-[#ffee00] text-black font-bold text-xs py-2 rounded-xl hover:bg-[#ffe600] transition-colors flex items-center justify-center gap-1.5 shadow cursor-pointer" },
-                                                        React.createElement("span", null, "\uD83D\uDECD\uFE0F Passa a Ritiro in Sede (Asporto Gratuito)")))),
+                                                        React.createElement(NipIcon, { name: "ritiro", className: "w-4 h-4" }),
+                                                        React.createElement("span", null, "Passa a Ritiro in Sede (Asporto Gratuito)")))),
                                                 coverage.status === 'INCOMPLETE' && (React.createElement("div", { className: "text-[11px] text-zinc-400 flex items-center gap-1.5 bg-[#12151E] p-2 rounded-xl border border-zinc-800" },
                                                     React.createElement("span", null, "\u2139\uFE0F"),
                                                     React.createElement("span", null, "Consegna garantita entro un raggio di circa 5 km dalla bottega selezionata.")))));
@@ -8176,11 +8253,8 @@ function App() {
                                 currentCheckoutStep.id === 'payment' && (React.createElement("div", { className: "space-y-4 animate-in fade-in duration-150" },
                                     React.createElement("div", { className: "bg-[#181C26] border border-zinc-700/80 rounded-2xl p-3.5 space-y-2 text-xs" },
                                         React.createElement("div", { className: "flex items-center justify-between text-zinc-300" },
-                                            React.createElement("span", { className: "font-bold text-white" },
-                                                "\uD83D\uDCCD ",
-                                                STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name,
-                                                " \u2022 ",
-                                                orderType === 'asporto' ? t('🛍️ Ritiro', '🛍️ Pickup') : t('🛵 Domicilio', '🛵 Delivery')),
+                                            React.createElement("span", { className: "font-bold text-white inline-flex items-center gap-1 flex-wrap" },
+                                                React.createElement(IconText, { text: `📍 ${STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name} • ${orderType === 'asporto' ? t('🛍️ Ritiro', '🛍️ Pickup') : t('🛵 Domicilio', '🛵 Delivery')}`, iconClass: "w-3.5 h-3.5" })),
                                             React.createElement("span", { className: "text-[11px] font-mono text-amber-300 font-bold" }, orderTiming === 'scheduled' ? `📅 ${scheduledSlot}` : `⚡ ${t('Subito', 'ASAP')}`)),
                                         React.createElement("div", { className: "text-[11px] text-zinc-400 truncate" },
                                             "\uD83D\uDC64 ",
@@ -8243,12 +8317,12 @@ function App() {
                                                 React.createElement("div", { className: "flex-1 min-w-0" },
                                                     React.createElement("div", { className: "flex items-center justify-between gap-2" },
                                                         React.createElement("span", { className: "font-bold text-xs text-white flex items-center gap-1.5" },
-                                                            React.createElement("span", null, orderType === 'domicilio' ? '💵' : '🏪'),
+                                                            orderType === 'domicilio' ? React.createElement(NipIcon, { name: "contanti", className: "w-4 h-4" }) : React.createElement("span", null, "\uD83C\uDFEA"),
                                                             React.createElement("span", null, orderType === 'domicilio' ? t('Contanti alla Consegna', 'Cash on Delivery') : t('Alla Cassa (al Ritiro)', 'Pay at Counter (Pickup)'))),
-                                                        React.createElement("span", { className: `text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${orderTiming === 'scheduled'
+                                                        React.createElement("span", { className: `text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 inline-flex items-center gap-1 ${orderTiming === 'scheduled'
                                                                 ? 'text-red-300 bg-red-950/60 border-red-500/40'
                                                                 : 'text-amber-400 bg-amber-950/60 border-amber-500/30'}` }, orderTiming === 'scheduled'
-                                                            ? t('🔒 No prenotazioni', '🔒 Locked for bookings')
+                                                            ? React.createElement(IconText, { text: t('🔒 No prenotazioni', '🔒 Locked for bookings'), iconClass: "w-3 h-3" })
                                                             : (orderType === 'domicilio' ? t('Al Rider', 'To Rider') : t('In Bottega', 'In Store')))),
                                                     React.createElement("p", { className: "text-[11px] text-zinc-400 mt-0.5" }, orderTiming === 'scheduled'
                                                         ? t('Disabilitato per le prenotazioni orarie: per evitare overbooking è richiesto il pagamento online subito.', 'Disabled for scheduled bookings: instant online payment is required to prevent overbooking.')
@@ -8266,9 +8340,9 @@ function App() {
                                                         React.createElement("span", { className: "font-bold text-xs text-white flex items-center gap-1.5" },
                                                             React.createElement("span", null, "\uD83D\uDCF1"),
                                                             React.createElement("span", null, t('POS / Carta alla Consegna', 'POS / Card on Delivery'))),
-                                                        React.createElement("span", { className: `text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${orderTiming === 'scheduled'
+                                                        React.createElement("span", { className: `text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 inline-flex items-center gap-1 ${orderTiming === 'scheduled'
                                                                 ? 'text-red-300 bg-red-950/60 border-red-500/40'
-                                                                : 'text-purple-400 bg-purple-950/60 border-purple-500/30'}` }, orderTiming === 'scheduled' ? t('🔒 No prenotazioni', '🔒 Locked for bookings') : t('Con POS Rider', 'Rider POS'))),
+                                                                : 'text-purple-400 bg-purple-950/60 border-purple-500/30'}` }, orderTiming === 'scheduled' ? React.createElement(IconText, { text: t('🔒 No prenotazioni', '🔒 Locked for bookings'), iconClass: "w-3 h-3" }) : t('Con POS Rider', 'Rider POS'))),
                                                     React.createElement("p", { className: "text-[11px] text-zinc-400 mt-0.5" }, orderTiming === 'scheduled'
                                                         ? t('Disabilitato per le prenotazioni orarie: paga online subito per bloccare la fascia.', 'Disabled for scheduled bookings: pay online now to lock your slot.')
                                                         : 'Il rider porterà il POS portatile: paga con carta, bancomat o smartphone all\x27arrivo.')))))),
@@ -8283,7 +8357,7 @@ function App() {
                                             }, className: "w-full py-2 px-3 rounded-xl bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-xs cursor-pointer transition-colors" }, "Passa a Ritiro al Locale (Aperto ora) \u2192"))))))),
                             React.createElement("div", { className: "p-4 border-t border-zinc-800 bg-[#171A24] shrink-0 space-y-2.5" },
                                 checkoutStepError && (React.createElement("div", { className: "bg-red-950/60 border border-red-500/50 text-red-200 text-[11px] font-medium px-3 py-2 rounded-xl flex items-start gap-2" },
-                                    React.createElement("span", { className: "shrink-0" }, "\u26A0\uFE0F"),
+                                    React.createElement(NipIcon, { name: "danger", className: "w-4 h-4 shrink-0 mt-0.5" }),
                                     React.createElement("span", null, checkoutStepError))),
                                 !isLastCheckoutStep ? (React.createElement("div", { key: "checkout-footer-nav", className: "flex items-center justify-between gap-3" },
                                     React.createElement("button", { key: "checkout-prev-btn", type: "button", disabled: safeCheckoutIdx === 0, onClick: goPrevCheckout, className: `px-4 py-3 rounded-2xl font-display font-bold text-xs border transition-all ${safeCheckoutIdx === 0
@@ -8342,15 +8416,16 @@ function App() {
                         React.createElement("div", { className: "bg-[#181B27] p-3.5 rounded-2xl border border-zinc-800 text-xs text-zinc-300 space-y-1" },
                             React.createElement("div", { className: "flex justify-between font-bold text-white" },
                                 React.createElement("span", null, t('Modalità di Pagamento:', 'Payment Method:')),
-                                React.createElement("span", { className: "text-emerald-400" }, paymentMethod === 'cash'
-                                    ? (orderType === 'asporto' ? '🏪 Da Saldare alla Cassa' : '💵 Contanti alla Consegna')
-                                    : paymentMethod === 'pos_delivery'
-                                        ? '📱 POS con il Rider'
-                                        : (paymentMethod === 'apple_pay'
-                                            ? '📱 Pagato (Apple Pay / Google Pay) ✓'
-                                            : paymentMethod === 'paypal'
-                                                ? '🅿️ Pagato (PayPal) ✓'
-                                                : '💳 Pagato Online (Carta) ✓'))),
+                                React.createElement("span", { className: "text-emerald-400 inline-flex items-center gap-1" },
+                                    React.createElement(IconText, { text: paymentMethod === 'cash'
+                                            ? (orderType === 'asporto' ? '🏪 Da Saldare alla Cassa' : '💵 Contanti alla Consegna')
+                                            : paymentMethod === 'pos_delivery'
+                                                ? '📱 POS con il Rider'
+                                                : (paymentMethod === 'apple_pay'
+                                                    ? '📱 Pagato (Apple Pay / Google Pay) ✓'
+                                                    : paymentMethod === 'paypal'
+                                                        ? '🅿️ Pagato (PayPal) ✓'
+                                                        : '💳 Pagato Online (Carta) ✓'), iconClass: "w-3.5 h-3.5" }))),
                             React.createElement("div", { className: "flex justify-between text-[11px] text-zinc-400" },
                                 React.createElement("span", null, "Importo da saldare:"),
                                 React.createElement("span", { className: "font-mono font-bold text-white" },
@@ -8360,7 +8435,8 @@ function App() {
                 React.createElement("div", { className: "fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity", onClick: () => setMapsModalLocation(null) }),
                 React.createElement("div", { className: "relative bg-[#151822] mobile-liquid-glass-modal border border-zinc-700 rounded-3xl max-w-sm sm:max-w-md w-full p-6 sm:p-7 shadow-2xl z-10 text-center animate-in fade-in zoom-in-95 duration-200" },
                     React.createElement("button", { onClick: () => setMapsModalLocation(null), className: "absolute top-4 right-4 text-zinc-400 hover:text-white bg-zinc-800/80 hover:bg-zinc-800 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-colors" }, "\u2715"),
-                    React.createElement("div", { className: "w-14 h-14 rounded-2xl bg-red-500/10 text-red-500 flex items-center justify-center text-2xl mx-auto mb-4 border border-red-500/20" }, "\uD83D\uDCCD"),
+                    React.createElement("div", { className: "w-14 h-14 rounded-2xl bg-red-500/10 text-red-500 flex items-center justify-center mx-auto mb-4 border border-red-500/20" },
+                        React.createElement(NipIcon, { name: "location", className: "w-7 h-7" })),
                     React.createElement("h3", { className: "font-display font-black text-xl text-white" }, "Apri in Maps"),
                     React.createElement("p", { className: "text-xs text-zinc-400 mt-1 mb-6" },
                         mapsModalLocation.name,
@@ -8435,7 +8511,7 @@ function AllergenModal({ isOpen, onClose, products = [] }) {
                         React.createElement("strong", { className: "text-white block font-bold" }, "Catena del Freddo"),
                         "Stoccaggio a temperatura controllata (+2\u00B0C / +4\u00B0C) con registro HACCP compilato quotidianamente.")),
                 React.createElement("div", { className: "flex items-start gap-2.5" },
-                    React.createElement("span", { className: "text-xl" }, "\u26A0\uFE0F"),
+                    React.createElement(NipIcon, { name: "danger", className: "w-6 h-6 shrink-0" }),
                     React.createElement("div", null,
                         React.createElement("strong", { className: "text-white block font-bold" }, "Contaminazioni Crociate"),
                         "Friggitrici separate per patatine e pollo. I bun contengono glutine e sesamo volatile in laboratorio."))),
@@ -8618,9 +8694,9 @@ function ProductModal({ product, storeId, orderType, onClose, onAdd, onOpenAller
                 React.createElement("button", { type: "button", onClick: onClose, "aria-label": t('Chiudi modale', 'Close modal'), className: "absolute top-3 right-3 bg-black/75 hover:bg-black text-white w-9 h-9 rounded-full flex items-center justify-center cursor-pointer transition-transform hover:scale-105 border border-white/15 shadow-lg" }, "\u2715")),
             React.createElement("div", { className: "px-4 sm:px-5 md:px-6 py-3 bg-[#12151f] border-b border-zinc-800/80 flex items-center justify-between gap-3 shrink-0" },
                 React.createElement("div", { className: "min-w-0" },
-                    React.createElement("span", { className: "text-[10px] md:text-xs font-bold text-[#ffee00] uppercase tracking-wider block mb-0.5 truncate" },
-                        "\uD83D\uDCCD ",
-                        t(`Bottega di ${store?.name || 'Sede Nip'}`, `${store?.name || 'Nip'} Kitchen`)),
+                    React.createElement("span", { className: "text-[10px] md:text-xs font-bold text-[#ffee00] uppercase tracking-wider flex items-center gap-1 mb-0.5 truncate" },
+                        React.createElement(NipIcon, { name: "location", className: "w-3.5 h-3.5" }),
+                        React.createElement("span", { className: "truncate" }, t(`Bottega di ${store?.name || 'Sede Nip'}`, `${store?.name || 'Nip'} Kitchen`))),
                     React.createElement("h3", { className: "font-display font-black text-base sm:text-xl md:text-2xl text-white leading-tight truncate" }, trLabel(product.name)),
                     product.tagline && (React.createElement("p", { className: "text-[11px] md:text-xs text-amber-300/90 font-medium line-clamp-1" }, product.tagline))),
                 React.createElement("div", { className: "bg-black/75 border border-[#ffee00]/40 px-3 py-1.5 rounded-2xl shrink-0 text-right shadow-inner" },
@@ -8748,9 +8824,9 @@ function ProductModal({ product, storeId, orderType, onClose, onAdd, onOpenAller
                             selectedSize && (React.createElement("div", { onClick: () => { const i = wizardSteps.findIndex(s => s.id === 'patty'); if (i >= 0)
                                     setStepIdx(i); }, className: "flex justify-between items-center py-1 border-b border-zinc-800/80 cursor-pointer hover:text-[#ffee00]" },
                                 React.createElement("span", { className: "text-zinc-400" }, "\uD83E\uDD69 Formato Patty:"),
-                                React.createElement("span", { className: "font-bold text-white" },
-                                    selectedSize.label,
-                                    product.pattyLock === 'locked' ? ' 🔒' : ' →'))),
+                                React.createElement("span", { className: "font-bold text-white inline-flex items-center gap-1.5" },
+                                    React.createElement("span", null, selectedSize.label),
+                                    product.pattyLock === 'locked' ? React.createElement(NipIcon, { name: "lucchetto", className: "w-3.5 h-3.5" }) : '→'))),
                             hasBurgerOptions && selectedDiet && (React.createElement("div", { onClick: () => setStepIdx(wizardSteps.findIndex(s => s.id === 'diet')), className: "flex justify-between items-center py-1 border-b border-zinc-800/80 cursor-pointer hover:text-[#ffee00]" },
                                 React.createElement("span", { className: "text-zinc-400" }, "\uD83C\uDF3E Opzione Alimentare:"),
                                 React.createElement("span", { className: "font-bold text-white" },
@@ -8796,10 +8872,12 @@ function ProductModal({ product, storeId, orderType, onClose, onAdd, onOpenAller
                     reserveOnlyNotice && (React.createElement("div", { className: "bg-amber-500/15 border border-[#ffee00]/40 text-amber-200 text-[11px] font-medium px-3 py-2 rounded-xl" },
                         "\uD83D\uDCC5 ",
                         t('Bottega chiusa per ordini immediati: puoi comunque aggiungerlo e prenotare una fascia oraria per oggi (pagamento online obbligatorio).', 'Store closed for immediate orders: you can still add it and reserve a same-day time slot (online payment required).'))),
-                    !blockedByHours && pickupOnlyNotice && (React.createElement("div", { className: "bg-amber-950/60 border border-amber-500/40 text-amber-200 text-[11px] font-medium px-3 py-2 rounded-xl" },
-                        "\uD83D\uDEF5 Consegne rider chiuse oltre le ",
-                        modalStoreSched.deliveryCutoffLabel,
-                        " \u2014 disponibile solo Ritiro al Locale.")),
+                    !blockedByHours && pickupOnlyNotice && (React.createElement("div", { className: "bg-amber-950/60 border border-amber-500/40 text-amber-200 text-[11px] font-medium px-3 py-2 rounded-xl flex items-center gap-1.5" },
+                        React.createElement(NipIcon, { name: "consegna", className: "w-4 h-4" }),
+                        React.createElement("span", null,
+                            "Consegne rider chiuse oltre le ",
+                            modalStoreSched.deliveryCutoffLabel,
+                            " \u2014 disponibile solo Ritiro al Locale."))),
                     !isLastStep ? (React.createElement("div", { className: "flex items-center justify-between gap-3" },
                         React.createElement("button", { type: "button", disabled: safeStepIdx === 0, onClick: goPrev, className: `px-4 py-3 rounded-2xl font-display font-bold text-xs border transition-all ${safeStepIdx === 0
                                 ? 'bg-zinc-900 text-zinc-600 border-zinc-800 cursor-not-allowed'
