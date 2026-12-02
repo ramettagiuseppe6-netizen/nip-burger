@@ -56,7 +56,7 @@
   </script>
 
   <!-- Local Compiled Tailwind CSS & React Vendor Scripts (Zero CDN dependency) -->
-  <link rel="stylesheet" href="/vendor/tailwind.css?v=4f44715e">
+  <link rel="stylesheet" href="/vendor/tailwind.css?v=a0a7236e">
   <script src="/vendor/react.production.min.js"></script>
   <script src="/vendor/react-dom.production.min.js"></script>
   <script src="/vendor/confetti.browser.js"></script>
@@ -9088,7 +9088,7 @@ function ManagementDashboardView({
         setClientToast({ id, message });
         clientToastTimerRef.current = setTimeout(() => {
           setClientToast(prev => (prev && prev.id === id ? null : prev));
-        }, 2800);
+        }, 2200);
       };
 
       const isProductCustomizable = (prod) => {
@@ -12196,20 +12196,40 @@ function ManagementDashboardView({
             siteConfig={siteConfig}
           />
 
-          {/* NON-BLOCKING CLIENT TOAST (QUICK ADD BIBITE / SALSE) */}
+          {/* NON-BLOCKING TOP DYNAMIC TOAST (Sempre in alto per non coprire mai tasti d'azione o comanda in basso) */}
           {clientToast && (
-            <div className="fixed bottom-24 sm:bottom-6 right-4 sm:right-6 z-[65] max-w-[calc(100vw-2rem)] bg-zinc-950/95 text-white border border-[#ffee00]/40 rounded-2xl px-4 py-3 shadow-2xl flex items-center gap-3 backdrop-blur-md animate-in fade-in slide-in-from-bottom-3 duration-200">
-              <span className="text-xs sm:text-sm font-bold text-[#ffee00]">{clientToast.message}</span>
-              <button
-                type="button"
-                onClick={() => {
-                  setClientToast(null);
-                  setIsCartOpen(true);
-                }}
-                className="text-[11px] font-black uppercase bg-[#ffee00] text-zinc-950 px-2.5 py-1 rounded-xl shrink-0 cursor-pointer hover:bg-[#ffe600] transition-colors"
-              >
-                {t('Carrello →', 'Cart →')}
-              </button>
+            <div
+              role="status"
+              aria-live="polite"
+              className={`fixed left-1/2 -translate-x-1/2 z-[80] w-[calc(100vw-1.5rem)] sm:w-auto sm:max-w-md bg-zinc-950/95 text-white border border-[#ffee00]/50 rounded-2xl px-3.5 py-2.5 shadow-2xl flex items-center justify-between gap-2.5 backdrop-blur-md animate-in fade-in slide-in-from-top-3 duration-200 ${
+                (isCheckoutOpen || selectedProduct || isLocationModalOpen || selectedAdventOffer || isCartOpen)
+                  ? 'top-3 sm:top-4'
+                  : 'top-[72px] sm:top-[84px]'
+              }`}
+            >
+              <span className="text-xs sm:text-sm font-bold text-[#ffee00] leading-snug">{clientToast.message}</span>
+              <div className="flex items-center gap-1.5 shrink-0">
+                {!isCartOpen && !isCheckoutOpen && cart.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setClientToast(null);
+                      setIsCartOpen(true);
+                    }}
+                    className="text-[11px] font-black uppercase bg-[#ffee00] text-zinc-950 px-2.5 py-1 rounded-xl cursor-pointer hover:bg-[#ffe600] transition-colors"
+                  >
+                    {t('Carrello →', 'Cart →')}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setClientToast(null)}
+                  aria-label={t('Chiudi notifica', 'Close notification')}
+                  className="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-zinc-300 hover:text-white flex items-center justify-center text-xs font-bold cursor-pointer"
+                >
+                  ✕
+                </button>
+              </div>
             </div>
           )}
 
@@ -12597,8 +12617,8 @@ function ManagementDashboardView({
             </nav>
           )}
 
-          {/* FLOATING ORDER TRACKER PILL (Persistente per Cliente su Smartphone e Desktop) */}
-          {viewMode === 'client' && activeOrder && !isTrackerOpen && (
+          {/* FLOATING ORDER TRACKER PILL (Persistente per Cliente su Smartphone e Desktop, nascosta durante modali/checkout) */}
+          {viewMode === 'client' && activeOrder && !isTrackerOpen && !selectedProduct && !isCheckoutOpen && !isLocationModalOpen && !selectedAdventOffer && (
             <aside 
               role="region"
               aria-label="Tracking Ordine Attivo"
@@ -12644,8 +12664,8 @@ function ManagementDashboardView({
             </aside>
           )}
 
-          {/* BANNER COOKIE & PRIVACY GDPR */}
-          {!cookieConsent && (
+          {/* BANNER COOKIE & PRIVACY GDPR (nascosto temporaneamente durante modali d'ordine per non coprire i tasti) */}
+          {!cookieConsent && !selectedProduct && !isCheckoutOpen && !isLocationModalOpen && (
             <aside 
               role="region"
               aria-label="Informativa Cookie e Privacy"
@@ -14759,6 +14779,6 @@ function ManagementDashboardView({
     root.render(<App />);
   </script>
 
-  <script src="/app.compiled.js?v=df5f98f0" defer></script>
+  <script src="/app.compiled.js?v=fe11f120" defer></script>
 </body>
 </html>

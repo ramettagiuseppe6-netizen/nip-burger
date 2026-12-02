@@ -6781,7 +6781,7 @@ function App() {
         setClientToast({ id, message });
         clientToastTimerRef.current = setTimeout(() => {
             setClientToast(prev => (prev && prev.id === id ? null : prev));
-        }, 2800);
+        }, 2200);
     };
     const isProductCustomizable = (prod) => {
         if (!prod)
@@ -8313,12 +8313,16 @@ function App() {
             React.createElement(AllergenModal, { isOpen: isAllergenModalOpen, onClose: () => setIsAllergenModalOpen(false), products: products }),
             React.createElement(PrivacyModal, { isOpen: isPrivacyModalOpen, onClose: () => setIsPrivacyModalOpen(false), legal: siteConfig?.legal }),
             React.createElement(LocationOrderModal, { isOpen: isLocationModalOpen, onClose: () => setIsLocationModalOpen(false), selectedStoreId: selectedStoreId, currentOrderType: orderType, onConfirm: handleConfirmStoreSelection, siteConfig: siteConfig }),
-            clientToast && (React.createElement("div", { className: "fixed bottom-24 sm:bottom-6 right-4 sm:right-6 z-[65] max-w-[calc(100vw-2rem)] bg-zinc-950/95 text-white border border-[#ffee00]/40 rounded-2xl px-4 py-3 shadow-2xl flex items-center gap-3 backdrop-blur-md animate-in fade-in slide-in-from-bottom-3 duration-200" },
-                React.createElement("span", { className: "text-xs sm:text-sm font-bold text-[#ffee00]" }, clientToast.message),
-                React.createElement("button", { type: "button", onClick: () => {
-                        setClientToast(null);
-                        setIsCartOpen(true);
-                    }, className: "text-[11px] font-black uppercase bg-[#ffee00] text-zinc-950 px-2.5 py-1 rounded-xl shrink-0 cursor-pointer hover:bg-[#ffe600] transition-colors" }, t('Carrello →', 'Cart →')))),
+            clientToast && (React.createElement("div", { role: "status", "aria-live": "polite", className: `fixed left-1/2 -translate-x-1/2 z-[80] w-[calc(100vw-1.5rem)] sm:w-auto sm:max-w-md bg-zinc-950/95 text-white border border-[#ffee00]/50 rounded-2xl px-3.5 py-2.5 shadow-2xl flex items-center justify-between gap-2.5 backdrop-blur-md animate-in fade-in slide-in-from-top-3 duration-200 ${(isCheckoutOpen || selectedProduct || isLocationModalOpen || selectedAdventOffer || isCartOpen)
+                    ? 'top-3 sm:top-4'
+                    : 'top-[72px] sm:top-[84px]'}` },
+                React.createElement("span", { className: "text-xs sm:text-sm font-bold text-[#ffee00] leading-snug" }, clientToast.message),
+                React.createElement("div", { className: "flex items-center gap-1.5 shrink-0" },
+                    !isCartOpen && !isCheckoutOpen && cart.length > 0 && (React.createElement("button", { type: "button", onClick: () => {
+                            setClientToast(null);
+                            setIsCartOpen(true);
+                        }, className: "text-[11px] font-black uppercase bg-[#ffee00] text-zinc-950 px-2.5 py-1 rounded-xl cursor-pointer hover:bg-[#ffe600] transition-colors" }, t('Carrello →', 'Cart →'))),
+                    React.createElement("button", { type: "button", onClick: () => setClientToast(null), "aria-label": t('Chiudi notifica', 'Close notification'), className: "w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-zinc-300 hover:text-white flex items-center justify-center text-xs font-bold cursor-pointer" }, "\u2715")))),
             isTrackerOpen && activeOrder && (React.createElement("div", { role: "dialog", "aria-modal": "true", "aria-label": "Stato della Comanda", className: "fixed inset-0 z-[70] flex items-center justify-center p-4 sm:p-6" },
                 React.createElement("div", { className: "fixed inset-0 bg-black/80 backdrop-blur-md animate-backdrop-fade", onClick: () => setIsTrackerOpen(false) }),
                 React.createElement("div", { className: "relative bg-[#151822] mobile-liquid-glass-modal border border-zinc-700/80 rounded-3xl max-w-xl w-full max-h-[82dvh] sm:max-h-[86vh] overflow-y-auto overscroll-contain custom-scrollbar p-5 sm:p-8 shadow-2xl shadow-black z-10 animate-slide-up-modal", style: { WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' } },
@@ -8511,7 +8515,7 @@ function App() {
                         React.createElement("span", { className: "flex items-center justify-center h-5" }, item.renderIcon(isActive)),
                         React.createElement("span", { className: `text-[9px] sm:text-[10px] leading-none mt-1 tracking-tight truncate max-w-full ${isActive ? 'font-black' : 'font-semibold opacity-90'}` }, item.label)));
                 })))),
-            viewMode === 'client' && activeOrder && !isTrackerOpen && (React.createElement("aside", { role: "region", "aria-label": "Tracking Ordine Attivo", onClick: () => setIsTrackerOpen(true), className: "fixed bottom-4 max-md:bottom-[88px] left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-40 bg-[#141721] mobile-liquid-glass border-2 border-[#ffee00] rounded-3xl sm:rounded-2xl p-3.5 shadow-2xl shadow-black/90 flex items-center justify-between cursor-pointer hover:bg-[#1A1E2B] transition-all transform hover:scale-[1.02] active:scale-95 group" },
+            viewMode === 'client' && activeOrder && !isTrackerOpen && !selectedProduct && !isCheckoutOpen && !isLocationModalOpen && !selectedAdventOffer && (React.createElement("aside", { role: "region", "aria-label": "Tracking Ordine Attivo", onClick: () => setIsTrackerOpen(true), className: "fixed bottom-4 max-md:bottom-[88px] left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-40 bg-[#141721] mobile-liquid-glass border-2 border-[#ffee00] rounded-3xl sm:rounded-2xl p-3.5 shadow-2xl shadow-black/90 flex items-center justify-between cursor-pointer hover:bg-[#1A1E2B] transition-all transform hover:scale-[1.02] active:scale-95 group" },
                 React.createElement("div", { className: "flex items-center gap-3" },
                     React.createElement("div", { className: "w-12 h-12 -my-1 flex items-center justify-center shrink-0" },
                         React.createElement("img", { src: getOrderMascot(activeOrder.status), alt: activeOrder.status, className: "w-full h-full object-contain drop-shadow-md" })),
@@ -8532,7 +8536,7 @@ function App() {
                                         (activeOrder.status === 'pronto' ? React.createElement(IconText, { text: activeOrder.orderType === 'domicilio' ? 'In Consegna 🛵' : 'Pronto al Banco 🛍️', iconClass: "w-3 h-3" }) : 'Completato'))))),
                         React.createElement("p", { className: "text-[11px] text-zinc-400 mt-0.5" }, "Tocca per seguire lo stato in tempo reale"))),
                 React.createElement("span", { className: "text-xs font-bold text-[#ffee00] group-hover:translate-x-1 transition-transform shrink-0" }, "Dettagli \u2192"))),
-            !cookieConsent && (React.createElement("aside", { role: "region", "aria-label": "Informativa Cookie e Privacy", className: "fixed bottom-0 left-0 right-0 z-50 bg-[#11131B]/95 backdrop-blur-md border-t border-zinc-800 p-4 sm:p-5 shadow-2xl max-md:bottom-[88px] max-md:left-3 max-md:right-3 max-md:rounded-3xl max-md:mobile-liquid-glass" },
+            !cookieConsent && !selectedProduct && !isCheckoutOpen && !isLocationModalOpen && (React.createElement("aside", { role: "region", "aria-label": "Informativa Cookie e Privacy", className: "fixed bottom-0 left-0 right-0 z-50 bg-[#11131B]/95 backdrop-blur-md border-t border-zinc-800 p-4 sm:p-5 shadow-2xl max-md:bottom-[88px] max-md:left-3 max-md:right-3 max-md:rounded-3xl max-md:mobile-liquid-glass" },
                 React.createElement("div", { className: "max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4" },
                     React.createElement("div", { className: "flex items-start gap-3 text-xs text-zinc-300" },
                         React.createElement("span", { className: "text-2xl" }, "\uD83C\uDF6A"),
