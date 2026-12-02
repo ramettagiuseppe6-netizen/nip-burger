@@ -3389,33 +3389,25 @@ const INITIAL_PRODUCTS = [
         eyebrow: 'SPECIALE DICEMBRE • 1 – 25 DICEMBRE',
         title: "Il Calendario dell'Avvento di Nip",
         subtitle: 'Ogni giorno fino a Natale una promo speciale per te! Le caselle seguono l’orario ufficiale italiano del server.',
-        offers: [
-          { day: 1, badge: '1 DICEMBRE', title: 'Classic a 5€', titleEn: 'Classic Burger €5', description: "Solo il 1° Dicembre: ordina un Nip's Classic Smash al prezzo speciale di 5€.", descriptionEn: "Dec 1 only: grab a Nip's Classic Smash for just €5.", promoCode: 'AVVENTO01', discountType: 'fixed_item_price', discountValue: 5, minOrder: 0, targetProductIds: ['nip-classic-smash'], targetPrice: 5, timeWindow: 'all' },
-          { day: 2, badge: '2 DICEMBRE', title: 'Chicken a 6€', titleEn: 'Chicken Burger €6', description: "Solo oggi 2 Dicembre: Nip's Smash Chicken in promo speciale a soli 6€!", descriptionEn: "Today only Dec 2: Nip's Smash Chicken at the special €6 price!", promoCode: 'AVVENTO02', discountType: 'fixed_item_price', discountValue: 6, minOrder: 0, targetProductIds: ['nip-smash-chicken'], targetPrice: 6, timeWindow: 'all' },
-          { day: 3, badge: '3 DICEMBRE', title: 'Horse a 6€', titleEn: 'Horse Burger €6', description: "Solo il 3 Dicembre: Nip's Smash Horse al prezzo esclusivo di 6€.", descriptionEn: "Dec 3 only: Nip's Smash Horse for an exclusive €6.", promoCode: 'AVVENTO03', discountType: 'fixed_item_price', discountValue: 6, minOrder: 0, targetProductIds: ['nip-smash-horse'], targetPrice: 6, timeWindow: 'all' },
-          { day: 4, badge: '4 DICEMBRE', title: 'Bibita OMAGGIO', titleEn: 'FREE Drink', description: 'Se prendi un panino ricevi una bibita in lattina o acqua in OMAGGIO!', descriptionEn: 'Get a FREE drink with any burger in your order!', promoCode: 'AVVENTO04', discountType: 'free_item_with_req', discountValue: 0, minOrder: 0, targetCategory: 'drinks', requiredCategory: 'burgers_or_combo', timeWindow: 'all' },
-          { day: 5, badge: '5 DICEMBRE', title: 'Corn Dog OMAGGIO', titleEn: 'FREE Corn Dog', description: 'Se prendi un panino oggi il Corn Dog Home Made è in OMAGGIO!', descriptionEn: 'Get a FREE Corn Dog Home Made when you order any burger!', promoCode: 'AVVENTO05', discountType: 'free_item_with_req', discountValue: 0, minOrder: 0, targetProductIds: ['corn-dog'], requiredCategory: 'burgers_or_combo', timeWindow: 'all' },
-          { day: 6, badge: '6 DICEMBRE', title: 'Smoke a 6€', titleEn: 'Smoke Burger €6', description: "Solo il 6 Dicembre: Nip's Smash Smoke a soli 6€.", descriptionEn: "Dec 6 only: Nip's Smash Smoke for just €6.", promoCode: 'AVVENTO06', discountType: 'fixed_item_price', discountValue: 6, minOrder: 0, targetProductIds: ['nip-smash-smoke'], targetPrice: 6, timeWindow: 'all' },
-          { day: 7, badge: '7 DICEMBRE', title: 'Fries OMAGGIO', titleEn: 'FREE Fries', description: 'Se prendi un panino ricevi le Classic Crispy Fries in OMAGGIO!', descriptionEn: 'Enjoy FREE Classic Crispy Fries with any burger!', promoCode: 'AVVENTO07', discountType: 'free_item_with_req', discountValue: 0, minOrder: 0, targetProductIds: ['classic-crispy-fries'], requiredCategory: 'burgers_or_combo', timeWindow: 'all' },
-          { day: 8, badge: '8 DICEMBRE', title: 'Oklahoma a 6€', titleEn: 'Oklahoma €6', description: "Festa dell'Immacolata: Nip's Oklahoma in promozione a 6€!", descriptionEn: "Holiday Special: Nip's Oklahoma Smash for just €6!", promoCode: 'AVVENTO08', discountType: 'fixed_item_price', discountValue: 6, minOrder: 0, targetProductIds: ['nip-oklahoma'], targetPrice: 6, timeWindow: 'all', highlight: true },
-          { day: 9, badge: '9 DICEMBRE', title: 'Classic a 5€', titleEn: 'Classic Burger €5', description: "Torna l'offerta amata: Nip's Classic Smash a soli 5€.", descriptionEn: "Fan favorite is back: Nip's Classic Smash for €5.", promoCode: 'AVVENTO09', discountType: 'fixed_item_price', discountValue: 5, minOrder: 0, targetProductIds: ['nip-classic-smash'], targetPrice: 5, timeWindow: 'all' },
-          { day: 10, badge: '10 DICEMBRE', title: 'Chicken a 6€', titleEn: 'Chicken Burger €6', description: "Solo il 10 Dicembre: Nip's Smash Chicken a 6€.", descriptionEn: "Dec 10 only: Nip's Smash Chicken for €6.", promoCode: 'AVVENTO10', discountType: 'fixed_item_price', discountValue: 6, minOrder: 0, targetProductIds: ['nip-smash-chicken'], targetPrice: 6, timeWindow: 'all' },
-          { day: 11, badge: '11 DICEMBRE', title: 'Horse a 6€', titleEn: 'Horse Burger €6', description: "Solo l'11 Dicembre: Nip's Smash Horse a 6€.", descriptionEn: "Dec 11 only: Nip's Smash Horse for €6.", promoCode: 'AVVENTO11', discountType: 'fixed_item_price', discountValue: 6, minOrder: 0, targetProductIds: ['nip-smash-horse'], targetPrice: 6, timeWindow: 'all' },
-          { day: 12, badge: '12 DICEMBRE', title: 'Bibita OMAGGIO', titleEn: 'FREE Drink', description: 'Se prendi un panino ricevi una bibita in OMAGGIO nel tuo ordine!', descriptionEn: 'Get a FREE drink with any burger today!', promoCode: 'AVVENTO12', discountType: 'free_item_with_req', discountValue: 0, minOrder: 0, targetCategory: 'drinks', requiredCategory: 'burgers_or_combo', timeWindow: 'all' },
-          { day: 13, badge: '13 DICEMBRE', title: 'Pop Spicy OMAGGIO', titleEn: 'FREE Pop Spicy', description: 'Speciale Santa Lucia: se prendi un panino hai Pop Chicken Spicy 6PZ in OMAGGIO!', descriptionEn: 'Order any burger and get Pop Chicken Spicy 6PC FREE!', promoCode: 'AVVENTO13', discountType: 'free_item_with_req', discountValue: 0, minOrder: 0, targetProductIds: ['pop-chicken-spicy'], requiredCategory: 'burgers_or_combo', timeWindow: 'all', highlight: true },
-          { day: 14, badge: '14 DICEMBRE', title: 'Smoke a 6€', titleEn: 'Smoke Burger €6', description: "Solo il 14 Dicembre: Nip's Smash Smoke in offerta a 6€.", descriptionEn: "Dec 14 only: Nip's Smash Smoke on promo for €6.", promoCode: 'AVVENTO14', discountType: 'fixed_item_price', discountValue: 6, minOrder: 0, targetProductIds: ['nip-smash-smoke'], targetPrice: 6, timeWindow: 'all' },
-          { day: 15, badge: '15 DICEMBRE', title: 'Sweet Fries OMAGGIO', titleEn: 'FREE Sweet Fries', description: 'Se prendi un panino ricevi le Sweet Potato Fries in OMAGGIO!', descriptionEn: 'Order any burger and get Sweet Potato Fries for FREE!', promoCode: 'AVVENTO15', discountType: 'free_item_with_req', discountValue: 0, minOrder: 0, targetProductIds: ['sweet-potato-fries'], requiredCategory: 'burgers_or_combo', timeWindow: 'all' },
-          { day: 16, badge: '16 DICEMBRE', title: 'Truffle a 8€', titleEn: 'Double Truffle €8', description: "Solo il 16 Dicembre: Nip's Double Truffle al prezzo speciale di 8€.", descriptionEn: "Dec 16 only: Nip's Double Truffle for just €8.", promoCode: 'AVVENTO16', discountType: 'fixed_item_price', discountValue: 8, minOrder: 0, targetProductIds: ['nip-double-truffle'], targetPrice: 8, timeWindow: 'all' },
-          { day: 17, badge: '17 DICEMBRE', title: 'Special a 10€', titleEn: 'Nip Special €10', description: "Solo il 17 Dicembre: Nip's Smash Special in offerta speciale a 10€.", descriptionEn: "Dec 17 only: Nip's Smash Special for just €10.", promoCode: 'AVVENTO17', discountType: 'fixed_item_price', discountValue: 10, minOrder: 0, targetProductIds: ['nip-smash-special'], targetPrice: 10, timeWindow: 'all' },
-          { day: 18, badge: '18 DICEMBRE', title: 'Nuggets 6 pz a 3€', titleEn: 'Nuggets 6 pc €3', description: 'Solo il 18 Dicembre: Chicken Nuggets 6PZ croccanti a soli 3€!', descriptionEn: 'Dec 18 only: Crispy Chicken Nuggets 6PC for just €3!', promoCode: 'AVVENTO18', discountType: 'fixed_item_price', discountValue: 3, minOrder: 0, targetProductIds: ['chicken-nuggets'], targetPrice: 3, timeWindow: 'all' },
-          { day: 19, badge: '19 DICEMBRE', title: 'Smashed Potatoes a 5€', titleEn: 'Smashed Potatoes €5', description: 'Solo il 19 Dicembre: Smashed Potatoes piastrate a soli 5€.', descriptionEn: 'Dec 19 only: Griddled Smashed Potatoes for only €5.', promoCode: 'AVVENTO19', discountType: 'fixed_item_price', discountValue: 5, minOrder: 0, targetProductIds: ['smashed-potatoes'], targetPrice: 5, timeWindow: 'all' },
-          { day: 20, badge: '20 DICEMBRE', title: 'Jalapeno Bites a 2€', titleEn: 'Jalapeno Bites €2', description: 'Solo il 20 Dicembre: Jalapeno Bites filanti a soli 2€!', descriptionEn: 'Dec 20 only: Crispy Jalapeno Bites for just €2!', promoCode: 'AVVENTO20', discountType: 'fixed_item_price', discountValue: 2, minOrder: 0, targetProductIds: ['jalapeno-bites'], targetPrice: 2, timeWindow: 'all' },
-          { day: 21, badge: '21 DICEMBRE', title: 'Nutella Bun OMAGGIO', titleEn: 'FREE Nutella Bun', description: 'Se prendi un Menù Combo ricevi il Bun Nutella in OMAGGIO!', descriptionEn: 'Order any Combo Meal and get a Bun Nutella for FREE!', promoCode: 'AVVENTO21', discountType: 'free_item_with_req', discountValue: 0, minOrder: 0, targetProductIds: ['bun-nutella'], requiredCategory: 'combo', timeWindow: 'all' },
-          { day: 22, badge: '22 DICEMBRE', title: 'Classic a 5€', titleEn: 'Classic Burger €5', description: "Solo il 22 Dicembre: Nip's Classic Smash al prezzo natalizio di 5€.", descriptionEn: "Dec 22 only: Nip's Classic Smash for €5.", promoCode: 'AVVENTO22', discountType: 'fixed_item_price', discountValue: 5, minOrder: 0, targetProductIds: ['nip-classic-smash'], targetPrice: 5, timeWindow: 'all' },
-          { day: 23, badge: '23 DICEMBRE', title: 'Chicken a 6€', titleEn: 'Chicken Burger €6', description: "Antivigilia da Nip: Nip's Smash Chicken in promo a 6€!", descriptionEn: "Pre-Eve deal: Nip's Smash Chicken for €6!", promoCode: 'AVVENTO23', discountType: 'fixed_item_price', discountValue: 6, minOrder: 0, targetProductIds: ['nip-smash-chicken'], targetPrice: 6, timeWindow: 'all' },
-          { day: 24, badge: '24 DIC • A PRANZO', title: 'Tutti i menù a 10€', titleEn: 'All Combos €10 (Lunch)', description: 'Vigilia di Natale A PRANZO (fino alle 16:00): tutti i Menù Combo a soli 10€!', descriptionEn: 'Christmas Eve LUNCH (until 16:00): all Combo Meals for just €10!', promoCode: 'AVVENTO24', discountType: 'combo_all_fixed_price', discountValue: 10, minOrder: 0, targetCategory: 'combo', targetPrice: 10, timeWindow: 'lunch', highlight: true },
-          { day: 25, badge: '25 DIC • SERA', title: 'Vice City Menù a 15€', titleEn: 'Vice City Combo €15 (Dinner)', description: 'Natale SERA (dalle 18:00): il Menu GTA Nip Vice City a soli 15€ invece di 20€!', descriptionEn: 'Christmas NIGHT (from 18:00): GTA Nip Vice City Combo for €15 instead of €20!', promoCode: 'AVVENTO25', discountType: 'fixed_item_price', discountValue: 15, minOrder: 0, targetProductIds: ['menu-gta-nip'], targetPrice: 15, timeWindow: 'evening', highlight: true }
-        ]
+        offers: Array.from({ length: 25 }, (_, idx) => {
+          const day = idx + 1;
+          return {
+            day,
+            badge: `${day} DICEMBRE`,
+            title: 'Sorpresa Segreta',
+            titleEn: 'Secret Surprise',
+            description: `Questa offerta è segreta e si sbloccherà il ${day} Dicembre secondo l'orario italiano del server.`,
+            descriptionEn: `This offer is secret and unlocks on December ${day} (Italian server time).`,
+            promoCode: '',
+            discountType: 'fixed',
+            discountValue: 0,
+            minOrder: 0,
+            targetProductIds: [],
+            targetPrice: 0,
+            timeWindow: 'all',
+            sealed: true
+          };
+        })
       }
     };
 
@@ -8090,7 +8082,17 @@ function ManagementDashboardView({
       };
 
       const handleMgmtLogout = () => {
-        fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
+        fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' })
+          .finally(() => {
+            fetch('/api/config', { credentials: 'same-origin' })
+              .then(r => (r.ok ? r.json() : null))
+              .then(data => {
+                if (data?.success && data.config) {
+                  setSiteConfig(mergeSiteConfig(INITIAL_SITE_CONFIG, data.config));
+                }
+              })
+              .catch(() => {});
+          });
         setMgmtSession(null);
         setOrders([]);
         try {
@@ -8098,6 +8100,7 @@ function ManagementDashboardView({
           sessionStorage.removeItem('nip_auth_token');
           localStorage.removeItem('nip_auth_token');
           localStorage.removeItem('nip_orders_v2');
+          localStorage.removeItem('nip_site_config_v4');
         } catch (e) {}
         const h = (window.location.hash || '').toLowerCase();
         if (h === '#admin' || h === '#gestione' || h.startsWith('#admin')) {
@@ -9599,7 +9602,10 @@ function ManagementDashboardView({
 
       const handleResetSiteConfig = () => {
         if (!window.confirm('Ripristinare tutti i contenuti e le foto del sito ai valori originali?')) return;
-        handleSaveSiteConfig(INITIAL_SITE_CONFIG);
+        handleSaveSiteConfig({
+          ...INITIAL_SITE_CONFIG,
+          adventCalendar: siteConfig?.adventCalendar || INITIAL_SITE_CONFIG.adventCalendar
+        });
         localStorage.removeItem('nip_site_config_v4');
       };
 
@@ -10954,15 +10960,13 @@ function ManagementDashboardView({
                                   </>
                                 ) : (
                                   <>
-                                    <p className={`text-[10px] sm:text-[11px] font-bold leading-tight ${isChristmasDay ? 'text-amber-100' : 'text-zinc-900'}`}>
-                                      {t(offer.title, offer.titleEn)}
+                                    <p className={`text-[10px] sm:text-[11px] font-bold leading-tight ${isChristmasDay ? 'text-amber-100' : 'text-zinc-700'}`}>
+                                      {isChristmasDay
+                                        ? t('Sorpresa di Natale', 'Christmas Surprise')
+                                        : t('Offerta Segreta', 'Secret Deal')}
                                     </p>
                                     <span className={`text-[9px] block mt-0.5 font-medium ${isChristmasDay ? 'text-[#ffee00]' : 'text-zinc-500'}`}>
-                                      {offer.day === 24
-                                        ? t('24 Dic • A Pranzo', 'Dec 24 • Lunch')
-                                        : offer.day === 25
-                                          ? t('25 Dic • Sera (Natale)', 'Dec 25 • Evening')
-                                          : t(`Si sblocca il ${offer.day} Dic`, `Unlocks Dec ${offer.day}`)}
+                                      {t(`Si sblocca il ${offer.day} Dic`, `Unlocks Dec ${offer.day}`)}
                                     </span>
                                   </>
                                 )}
@@ -14544,6 +14548,6 @@ function ManagementDashboardView({
     root.render(<App />);
   </script>
 
-  <script src="/app.compiled.js?v=9b032a4f" defer></script>
+  <script src="/app.compiled.js?v=c105f759" defer></script>
 </body>
 </html>

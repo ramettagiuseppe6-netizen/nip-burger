@@ -27,6 +27,7 @@ export interface AdventOffer {
   targetPrice?: number;
   timeWindow?: AdventTimeWindow;
   highlight?: boolean;
+  sealed?: boolean;
 }
 
 export interface AdventCalendarConfig {
@@ -451,7 +452,12 @@ export function normalizeAdventCalendarConfig(raw: unknown): AdventCalendarConfi
 
   const offers: AdventOffer[] = DEFAULT_ADVENT_OFFERS.map((def) => {
     const found = rawOffers.find((o: any) => Number(o?.day) === def.day);
-    if (!found || typeof found !== 'object') {
+    if (
+      !found ||
+      typeof found !== 'object' ||
+      found.sealed === true ||
+      (!found.promoCode && found.title === 'Sorpresa Segreta')
+    ) {
       return { ...def };
     }
     const rawType = String(found.discountType || def.discountType) as AdventDiscountType;
@@ -523,7 +529,7 @@ export function getServerAdventTimeSnapshot(now: Date = new Date()) {
   };
 }
 
-// Security hardening: public clients never receive promo codes for locked future days
+// Security hardening: public clients never see future offer titles, rewards, conditions, or promo codes until the exact day
 export function redactAdventConfigForPublic(
   rawConfig: unknown,
   now: Date = new Date(),
@@ -539,8 +545,23 @@ export function redactAdventConfigForPublic(
       const unlocked = snap.month === 12 && offer.day <= snap.day;
       if (unlocked) return offer;
       return {
-        ...offer,
+        day: offer.day,
+        badge: `${offer.day} DICEMBRE`,
+        title: 'Sorpresa Segreta',
+        titleEn: 'Secret Surprise',
+        description: `Questa offerta è segreta e si sbloccherà il ${offer.day} Dicembre secondo l'orario italiano del server.`,
+        descriptionEn: `This offer is secret and unlocks on December ${offer.day} (Italian server time).`,
         promoCode: '',
+        discountType: 'fixed',
+        discountValue: 0,
+        minOrder: 0,
+        targetProductIds: [],
+        targetCategory: undefined,
+        requiredCategory: undefined,
+        targetPrice: 0,
+        timeWindow: 'all',
+        highlight: false,
+        sealed: true,
       };
     }),
   };
