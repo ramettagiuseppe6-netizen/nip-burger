@@ -56,7 +56,7 @@
   </script>
 
   <!-- Local Compiled Tailwind CSS & React Vendor Scripts (Zero CDN dependency) -->
-  <link rel="stylesheet" href="/vendor/tailwind.css?v=dd8ae194">
+  <link rel="stylesheet" href="/vendor/tailwind.css?v=9b24551b">
   <script src="/vendor/react.production.min.js"></script>
   <script src="/vendor/react-dom.production.min.js"></script>
   <script src="/vendor/confetti.browser.js"></script>
@@ -9739,12 +9739,12 @@ function ManagementDashboardView({
                   >
                     <span className="flex items-center gap-1.5">
                       {link.isAdvent && (
-                        <img
-                          src="/images/icons/avvento.png"
-                          alt=""
+                        <span
                           aria-hidden="true"
-                          className="w-6 h-6 rounded-lg object-cover border border-[#ffee00]/80 shadow-sm shrink-0"
-                        />
+                          className="bg-red-600 text-white text-[10px] font-display font-black px-1.5 py-0.5 rounded-md shadow-sm border border-red-400/60 leading-none inline-flex items-center justify-center min-w-[22px]"
+                        >
+                          {romeDateInfo.ready ? String(romeDateInfo.day).padStart(2, '0') : '••'}
+                        </span>
                       )}
                       {link.isGta && (
                         <span className="bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#f9af6e] text-white text-[9px] font-black px-1.5 py-0.5 rounded shadow-sm">
@@ -12344,13 +12344,15 @@ function ManagementDashboardView({
                     label: t('Avvento', 'Advent'),
                     isAdvent: true,
                     onTap: () => scrollToSection('avvento'),
-                    renderIcon: () => (
-                      <img
-                        src="/images/icons/avvento.png"
-                        alt=""
+                    renderIcon: (isActive) => (
+                      <span
                         aria-hidden="true"
-                        className="w-[22px] h-[22px] rounded-md object-cover border border-[#ffee00]/70 shadow-sm"
-                      />
+                        className={`w-[22px] h-[20px] rounded-md bg-red-600 text-white shadow-sm inline-flex items-center justify-center font-display font-black text-[11px] leading-none border ${
+                          isActive ? 'border-white/80' : 'border-red-400/70'
+                        }`}
+                      >
+                        {romeDateInfo.ready ? String(romeDateInfo.day).padStart(2, '0') : '••'}
+                      </span>
                     )
                   }] : []),
                   {
@@ -14591,6 +14593,6 @@ function ManagementDashboardView({
     root.render(<App />);
   </script>
 
-  <script src="/app.compiled.js?v=86c56ffa" defer></script>
+  <script src="/app.compiled.js?v=3eaca59d" defer></script>
 </body>
 </html>
