@@ -10,6 +10,51 @@ export function jsonNoStore(data: unknown, status = 200) {
   });
 }
 
+export function resolveSafeOriginBaseUrl(req: Request): string {
+  const configuredAppUrl = (process.env.APP_URL || process.env.NEXT_PUBLIC_APP_URL || '').trim();
+  if (configuredAppUrl) {
+    try {
+      const u = new URL(configuredAppUrl);
+      if (u.protocol === 'https:' || u.protocol === 'http:') {
+        return `${u.protocol}//${u.host}`;
+      }
+    } catch {
+      // ignore invalid env URL
+    }
+  }
+
+  const vercelUrl = process.env.VERCEL_URL?.trim();
+  if (vercelUrl) {
+    return `https://${vercelUrl.replace(/^https?:\/\//i, '').replace(/\/+$/, '')}`;
+  }
+
+  const allowedOriginsRaw = process.env.ALLOWED_ORIGINS || '';
+  const allowedHosts = new Set(
+    allowedOriginsRaw
+      .split(',')
+      .map((s) => {
+        try {
+          return new URL(s.trim()).host.toLowerCase();
+        } catch {
+          return s.trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '').toLowerCase();
+        }
+      })
+      .filter(Boolean)
+  );
+
+  const reqHost = (req.headers.get('host') || '').trim();
+  if (/^[a-z0-9.-]+(:\d{1,5})?$/i.test(reqHost)) {
+    const lowerHost = reqHost.toLowerCase();
+    const isLocal = lowerHost.startsWith('localhost:') || lowerHost === 'localhost' || lowerHost.startsWith('127.0.0.1:') || lowerHost === '127.0.0.1';
+    if (isLocal || allowedHosts.has(lowerHost)) {
+      const proto = isLocal ? 'http' : 'https';
+      return `${proto}://${reqHost}`;
+    }
+  }
+
+  return 'http://localhost:3000';
+}
+
 export async function parseJsonBody(req: Request): Promise<Record<string, any>> {
   try {
     const parsed = await req.json();

@@ -18,12 +18,13 @@ export async function POST(req: NextRequest) {
     return jsonNoStore(res, status);
   }
 
-  const response = NextResponse.json(res, {
+  const { token, ...publicResult } = res;
+  const response = NextResponse.json(publicResult, {
     status: 200,
     headers: { 'Cache-Control': 'no-store' },
   });
-  if (res.token) {
-    response.headers.append('Set-Cookie', buildSessionCookie(res.token, 604800));
+  if (token) {
+    response.headers.append('Set-Cookie', buildSessionCookie(token, 604800));
   }
   return response;
 }

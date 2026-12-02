@@ -1897,7 +1897,6 @@ const STORE_LOCATIONS = [
         query: 'Via vittorio emanuele orlando 44, Catania',
         priceMultiplier: 1.0,
         priceLabel: 'Listino Catania',
-        manager: 'Salvo Catania',
         phone: '+39 095 223344',
     },
     {
@@ -1907,7 +1906,6 @@ const STORE_LOCATIONS = [
         query: "Via Umberto 105A, Sant'Agata li Battiati",
         priceMultiplier: 1.0,
         priceLabel: "Listino S.A. li Battiati",
-        manager: 'Giuseppe Battiati',
         phone: '+39 095 778899',
     },
     {
@@ -1917,7 +1915,6 @@ const STORE_LOCATIONS = [
         query: 'Via Savoia 12, Ortigia, Siracusa',
         priceMultiplier: 1.0,
         priceLabel: 'Listino Ortigia',
-        manager: 'Lucia Siracusa',
         phone: '+39 0931 445566',
         isWip: true,
         wipNote: 'Work in progress per apertura nuova sede, per ora chiuso.'
@@ -1929,7 +1926,6 @@ const STORE_LOCATIONS = [
         query: 'Via Risorgimento 16, Messina',
         priceMultiplier: 1.0,
         priceLabel: 'Listino Messina',
-        manager: 'Antonino Messina',
         phone: '+39 090 334455',
     },
     {
@@ -1939,7 +1935,6 @@ const STORE_LOCATIONS = [
         query: 'Via Don Giovanni Minzoni 11/A, Bologna',
         priceMultiplier: 1.0,
         priceLabel: 'Listino Bologna',
-        manager: 'Andrea Bologna',
         phone: '+39 051 667788',
     },
     {
@@ -1949,7 +1944,6 @@ const STORE_LOCATIONS = [
         query: 'Via Cesare Correnti 23, Milano',
         priceMultiplier: 1.0,
         priceLabel: 'Listino Milano',
-        manager: 'Matteo Milano',
         phone: '+39 02 889900',
     },
 ];
@@ -3279,6 +3273,29 @@ function ManagementLoginView({ onLoginSuccess, onBackToStore }) {
     const handleBackspace = () => {
         setPin(prev => prev.slice(0, -1));
     };
+    React.useEffect(() => {
+        const onKey = (e) => {
+            if (e.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName))
+                return;
+            if (/^[0-9]$/.test(e.key)) {
+                e.preventDefault();
+                handleDigit(e.key);
+            }
+            else if (e.key === 'Backspace') {
+                e.preventDefault();
+                handleBackspace();
+            }
+            else if (e.key === 'Escape') {
+                setPin('');
+            }
+            else if (e.key === 'Enter' && pin.length >= 4 && !isLocked) {
+                e.preventDefault();
+                handleSubmit(e);
+            }
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [pin, isLocked, loginTab, selectedStore]);
     const handleSubmit = async (e) => {
         if (e)
             e.preventDefault();
@@ -3322,7 +3339,6 @@ function ManagementLoginView({ onLoginSuccess, onBackToStore }) {
                 const resolvedStoreId = data.user.storeId === 'santagata' ? 'sant-agata' : data.user.storeId;
                 const userStore = STORE_LOCATIONS.find(s => s.id === resolvedStoreId);
                 onLoginSuccess({
-                    token: data.token,
                     role: data.user.role === 'superadmin' ? 'superadmin' : 'staff',
                     storeId: resolvedStoreId || (loginTab === 'staff' ? selectedStore : 'all'),
                     storeName: userStore ? userStore.name : (resolvedStoreId ? resolvedStoreId : 'Tutte le Sedi'),
@@ -3377,8 +3393,8 @@ function ManagementLoginView({ onLoginSuccess, onBackToStore }) {
                     ")")))),
                 React.createElement("div", { className: "text-[10px] text-zinc-400 mt-1 flex justify-between" },
                     React.createElement("span", null,
-                        "Manager: ",
-                        React.createElement("strong", { className: "text-zinc-300" }, STORE_LOCATIONS.find(s => s.id === selectedStore)?.manager)),
+                        "Sede selezionata: ",
+                        React.createElement("strong", { className: "text-zinc-300" }, STORE_LOCATIONS.find(s => s.id === selectedStore)?.name)),
                     React.createElement("span", { className: "text-zinc-500" }, "Autenticazione protetta server-side")))),
             loginTab === 'superadmin' && (React.createElement("div", { className: "mb-5 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-200" },
                 React.createElement("div", { className: "font-bold flex items-center gap-1.5 text-amber-300 mb-1" },
@@ -3392,9 +3408,9 @@ function ManagementLoginView({ onLoginSuccess, onBackToStore }) {
             error && (React.createElement("div", { className: "text-xs text-red-400 bg-red-950/60 border border-red-500/30 rounded-xl py-2 px-3 mb-4 text-center font-medium animate-pulse" }, error)),
             React.createElement("div", { className: "grid grid-cols-3 gap-2.5 max-w-[240px] mx-auto mb-5" },
                 ['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(d => (React.createElement("button", { key: d, type: "button", disabled: isLocked, onClick: () => handleDigit(d), className: "h-12 rounded-2xl bg-[#181C28] hover:bg-zinc-700 text-lg font-mono font-bold text-white transition-all active:scale-95 border border-zinc-700/60 shadow-sm" }, d))),
-                React.createElement("button", { type: "button", onClick: () => setPin(''), className: "h-12 rounded-2xl bg-[#181C28] hover:bg-zinc-700 text-xs font-bold text-zinc-400 border border-zinc-700/60" }, "C"),
+                React.createElement("button", { type: "button", "aria-label": "Cancella tutto il PIN", onClick: () => setPin(''), className: "h-12 rounded-2xl bg-[#181C28] hover:bg-zinc-700 text-xs font-bold text-zinc-400 border border-zinc-700/60" }, "C"),
                 React.createElement("button", { type: "button", disabled: isLocked, onClick: () => handleDigit('0'), className: "h-12 rounded-2xl bg-[#181C28] hover:bg-zinc-700 text-lg font-mono font-bold text-white transition-all active:scale-95 border border-zinc-700/60 shadow-sm" }, "0"),
-                React.createElement("button", { type: "button", onClick: handleBackspace, className: "h-12 rounded-2xl bg-[#181C28] hover:bg-zinc-700 text-sm font-bold text-zinc-300 border border-zinc-700/60" }, "\u232B")),
+                React.createElement("button", { type: "button", "aria-label": "Cancella ultima cifra", onClick: handleBackspace, className: "h-12 rounded-2xl bg-[#181C28] hover:bg-zinc-700 text-sm font-bold text-zinc-300 border border-zinc-700/60" }, "\u232B")),
             React.createElement("button", { type: "button", disabled: pin.length < 4 || isLocked, onClick: handleSubmit, className: `w-full py-4 rounded-2xl font-display font-black text-xs uppercase tracking-wider transition-all shadow-xl ${pin.length >= 4 && !isLocked
                     ? 'bg-[#ffee00] hover:bg-[#ffe600] text-black shadow-[#ffee00]/25 cursor-pointer transform hover:scale-[1.01] active:scale-95'
                     : 'bg-zinc-800 text-zinc-500 cursor-not-allowed'}` }, loginTab === 'superadmin' ? 'Accedi come Superadmin →' : 'Accedi a KDS Bottega →'),
@@ -5388,11 +5404,6 @@ function App() {
     const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
     const [isPrivacyModalOpen, setIsPrivacyModalOpen] = useState(false);
     const [cookieConsent, setCookieConsent] = useState(() => localStorage.getItem('nip_cookie_consent'));
-    const [discountCode, setDiscountCode] = useState('');
-    const [appliedDiscount, setAppliedDiscount] = useState(0);
-    const [discountError, setDiscountError] = useState('');
-    const [couponLockoutUntil, setCouponLockoutUntil] = useState(0);
-    const [failedCouponAttempts, setFailedCouponAttempts] = useState(0);
     const [activeLocationId, setActiveLocationId] = useState(null);
     const [mapsModalLocation, setMapsModalLocation] = useState(null);
     const cartDropdownRef = useRef(null);
@@ -6062,10 +6073,7 @@ function App() {
             .catch(e => console.log('Offline fallback config', e));
         // B. Carica comande solo per Staff/Admin autenticato
         if (mgmtSession) {
-            const reqHeaders = {};
-            if (mgmtSession.token)
-                reqHeaders['Authorization'] = 'Bearer ' + mgmtSession.token;
-            fetch('/api/orders', { credentials: 'same-origin', headers: reqHeaders })
+            fetch('/api/orders', { credentials: 'same-origin' })
                 .then(res => (res.ok ? res.json() : null))
                 .then(data => {
                 if (data?.success && Array.isArray(data.orders)) {
@@ -6096,66 +6104,68 @@ function App() {
                 .catch(e => console.log('Offline fallback menu', e));
         };
         syncMenuFromBackend();
-        // D. Sottoscrizione SSE Real-Time (con cookie sessione HttpOnly se autenticato)
+        // D. Sottoscrizione SSE Real-Time (solo per Staff/Admin autenticato)
         let eventSource = null;
-        try {
-            eventSource = new EventSource('/api/events', { withCredentials: true });
-            eventSource.onmessage = (event) => {
-                try {
-                    const msg = JSON.parse(event.data);
-                    if (msg.type === 'new_order' && mgmtSession) {
-                        const newOrd = msg.payload;
-                        setOrders(prev => {
-                            if (prev.some(o => o.id === newOrd.id))
-                                return prev;
-                            return [newOrd, ...prev];
-                        });
-                        playNotificationSound();
-                    }
-                    else if (msg.type === 'order_status_updated') {
-                        const { orderId, status } = msg.payload;
-                        setOrders(prev => prev.map(o => o.id === orderId ? { ...o, status } : o));
-                        setActiveOrder(prev => (prev && prev.id === orderId ? { ...prev, status } : prev));
-                    }
-                    else if (msg.type === 'inventory_updated') {
-                        const { storeId, productId, isAvailable } = msg.payload;
-                        setStoreAvailability(prev => ({
-                            ...prev,
-                            [storeId]: {
-                                ...(prev[storeId] || {}),
-                                [productId]: isAvailable
+        if (mgmtSession) {
+            try {
+                eventSource = new EventSource('/api/events', { withCredentials: true });
+                eventSource.onmessage = (event) => {
+                    try {
+                        const msg = JSON.parse(event.data);
+                        if (msg.type === 'new_order' && mgmtSession) {
+                            const newOrd = msg.payload;
+                            setOrders(prev => {
+                                if (prev.some(o => o.id === newOrd.id))
+                                    return prev;
+                                return [newOrd, ...prev];
+                            });
+                            playNotificationSound();
+                        }
+                        else if (msg.type === 'order_status_updated') {
+                            const { orderId, status } = msg.payload;
+                            setOrders(prev => prev.map(o => o.id === orderId ? { ...o, status } : o));
+                            setActiveOrder(prev => (prev && prev.id === orderId ? { ...prev, status } : prev));
+                        }
+                        else if (msg.type === 'inventory_updated') {
+                            const { storeId, productId, isAvailable } = msg.payload;
+                            setStoreAvailability(prev => ({
+                                ...prev,
+                                [storeId]: {
+                                    ...(prev[storeId] || {}),
+                                    [productId]: isAvailable
+                                }
+                            }));
+                        }
+                        else if (msg.type === 'menu_updated') {
+                            syncMenuFromBackend();
+                        }
+                        else if (msg.type === 'config_updated') {
+                            setSiteConfig(prev => mergeSiteConfig(INITIAL_SITE_CONFIG, msg.payload));
+                        }
+                        else if (msg.type === 'stores_updated' && msg.payload?.storePhones) {
+                            setSiteConfig(prev => ({
+                                ...prev,
+                                storePhones: { ...(prev.storePhones || {}), ...msg.payload.storePhones }
+                            }));
+                        }
+                        else if (msg.type === 'instagram_feed_updated') {
+                            if (msg.payload && Array.isArray(msg.payload.posts)) {
+                                setInstagramFeed(msg.payload.posts);
+                                setIsInstagramLive(true);
                             }
-                        }));
-                    }
-                    else if (msg.type === 'menu_updated') {
-                        syncMenuFromBackend();
-                    }
-                    else if (msg.type === 'config_updated') {
-                        setSiteConfig(prev => mergeSiteConfig(INITIAL_SITE_CONFIG, msg.payload));
-                    }
-                    else if (msg.type === 'stores_updated' && msg.payload?.storePhones) {
-                        setSiteConfig(prev => ({
-                            ...prev,
-                            storePhones: { ...(prev.storePhones || {}), ...msg.payload.storePhones }
-                        }));
-                    }
-                    else if (msg.type === 'instagram_feed_updated') {
-                        if (msg.payload && Array.isArray(msg.payload.posts)) {
-                            setInstagramFeed(msg.payload.posts);
-                            setIsInstagramLive(true);
                         }
                     }
-                }
-                catch (err) {
-                    console.warn('SSE parse error:', err);
-                }
-            };
-            eventSource.onerror = () => {
-                // Reconnect gestito automaticamente da EventSource
-            };
-        }
-        catch (e) {
-            console.warn('SSE stream non disponibile:', e);
+                    catch (err) {
+                        console.warn('SSE parse error:', err);
+                    }
+                };
+                eventSource.onerror = () => {
+                    // Reconnect gestito automaticamente da EventSource
+                };
+            }
+            catch (e) {
+                console.warn('SSE stream non disponibile:', e);
+            }
         }
         // E. Sincronizzazione istantanea cross-tab nello stesso browser (BroadcastChannel + localStorage activeOrder)
         let bc = null;
@@ -6209,38 +6219,9 @@ function App() {
         return cart.reduce((sum, item) => sum + (item.unitPrice * item.quantity), 0);
     }, [cart]);
     const deliveryFee = orderType === 'domicilio' ? (subtotal >= 25 ? 0 : 2.50) : 0;
-    const discountAmount = subtotal * appliedDiscount;
-    const totalAmount = Math.max(0, subtotal - discountAmount + deliveryFee);
+    const discountAmount = 0;
+    const totalAmount = Math.max(0, subtotal + deliveryFee);
     const totalCartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
-    const handleApplyCoupon = () => {
-        if (Date.now() < couponLockoutUntil) {
-            const sec = Math.ceil((couponLockoutUntil - Date.now()) / 1000);
-            setDiscountError(`Troppi tentativi falliti. Riprova tra ${sec}s.`);
-            return;
-        }
-        const code = discountCode.trim().toUpperCase();
-        if (code === 'NIP10' || code === 'CRUSH10') {
-            setAppliedDiscount(0.10);
-            setDiscountError('');
-            setFailedCouponAttempts(0);
-        }
-        else if (code === 'BURGER20') {
-            setAppliedDiscount(0.20);
-            setDiscountError('');
-            setFailedCouponAttempts(0);
-        }
-        else {
-            const nextFails = failedCouponAttempts + 1;
-            setFailedCouponAttempts(nextFails);
-            if (nextFails >= 4) {
-                setCouponLockoutUntil(Date.now() + 30000);
-                setDiscountError('Troppi tentativi errati! Inserimento coupon bloccato per 30 secondi.');
-            }
-            else {
-                setDiscountError(`Codice non valido (${4 - nextFails} tentativi rimasti)`);
-            }
-        }
-    };
     const handleAddToCart = (customizedItem) => {
         const itemWithImage = {
             ...customizedItem,
@@ -6407,8 +6388,7 @@ function App() {
         });
         const verifiedSubtotal = verifiedItems.reduce((sum, it) => sum + (it.price * it.quantity), 0);
         const verifiedDeliveryFee = orderType === 'domicilio' ? (verifiedSubtotal >= 25 ? 0 : 2.50) : 0;
-        const verifiedDiscount = verifiedSubtotal * appliedDiscount;
-        const verifiedTotal = Math.max(0, verifiedSubtotal - verifiedDiscount + verifiedDeliveryFee);
+        const verifiedTotal = Math.max(0, verifiedSubtotal + verifiedDeliveryFee);
         setPaymentStep('processing');
         const orderPayload = {
             storeId: currentStore.id,
@@ -6770,15 +6750,21 @@ function App() {
             element.scrollIntoView({ behavior: 'smooth' });
         }
     };
+    const exitMgmtToClient = () => {
+        if (window.location.hash === '#admin' || window.location.hash === '#gestione') {
+            history.replaceState(null, '', window.location.pathname);
+        }
+        setViewMode('client');
+    };
     // VISTE SCHERMATE DEDICATE GESTIONE (SEPARATE DALL'APP CLIENTE)
     if (viewMode === 'admin_login') {
-        return (React.createElement(ManagementLoginView, { onLoginSuccess: handleMgmtLoginSuccess, onBackToStore: () => setViewMode('client') }));
+        return (React.createElement(ManagementLoginView, { onLoginSuccess: handleMgmtLoginSuccess, onBackToStore: exitMgmtToClient }));
     }
     if (viewMode === 'admin_dashboard') {
         if (!mgmtSession) {
-            return (React.createElement(ManagementLoginView, { onLoginSuccess: handleMgmtLoginSuccess, onBackToStore: () => setViewMode('client') }));
+            return (React.createElement(ManagementLoginView, { onLoginSuccess: handleMgmtLoginSuccess, onBackToStore: exitMgmtToClient }));
         }
-        return (React.createElement(ManagementDashboardView, { session: mgmtSession, orders: orders, onUpdateOrderStatus: handleUpdateOrderStatus, onRefundOrder: handleRefundOrder, products: products, storeAvailability: storeAvailability, onToggleStoreProductAvailability: handleToggleStoreProductAvailability, onSaveProduct: handleSaveProduct, onDeleteProduct: handleDeleteProduct, onResetMenu: handleResetMenu, siteConfig: siteConfig, onSaveSiteConfig: handleSaveSiteConfig, onResetSiteConfig: handleResetSiteConfig, soundEnabled: soundEnabled, onToggleSound: () => setSoundEnabled(!soundEnabled), onLogout: handleMgmtLogout, onSwitchToClient: () => setViewMode('client') }));
+        return (React.createElement(ManagementDashboardView, { session: mgmtSession, orders: orders, onUpdateOrderStatus: handleUpdateOrderStatus, onRefundOrder: handleRefundOrder, products: products, storeAvailability: storeAvailability, onToggleStoreProductAvailability: handleToggleStoreProductAvailability, onSaveProduct: handleSaveProduct, onDeleteProduct: handleDeleteProduct, onResetMenu: handleResetMenu, siteConfig: siteConfig, onSaveSiteConfig: handleSaveSiteConfig, onResetSiteConfig: handleResetSiteConfig, soundEnabled: soundEnabled, onToggleSound: () => setSoundEnabled(!soundEnabled), onLogout: handleMgmtLogout, onSwitchToClient: exitMgmtToClient }));
     }
     return (React.createElement(LangContext.Provider, { value: { lang, setLang: toggleLang, t, trLabel } },
         React.createElement("div", { className: "min-h-screen flex flex-col bg-[#0C0E12] text-zinc-100 antialiased font-sans" },
@@ -6853,7 +6839,11 @@ function App() {
                                             totalCartCount,
                                             " ",
                                             totalCartCount === 1 ? t('prodotto', 'item') : t('prodotti', 'items'))),
-                                    React.createElement("button", { onClick: () => setIsCartOpen(false), className: "text-zinc-500 hover:text-zinc-950 hover:bg-stone-200/70 text-xs p-1.5 rounded-lg transition-colors cursor-pointer" }, "\u2715")),
+                                    React.createElement("button", { type: "button", "aria-label": t('Chiudi carrello', 'Close cart'), onClick: (e) => {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            setIsCartOpen(false);
+                                        }, className: "text-zinc-500 hover:text-zinc-950 hover:bg-stone-200/70 text-xs p-2 rounded-lg transition-colors cursor-pointer" }, "\u2715")),
                                 selectedStoreId && (React.createElement("div", { className: "px-4 py-2 bg-[#fdfcf8]/95 border-b border-stone-200/80 flex items-center justify-between text-[11px] text-zinc-700" },
                                     React.createElement("span", null,
                                         "\uD83D\uDCCD ",

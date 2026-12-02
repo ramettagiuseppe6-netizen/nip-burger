@@ -2185,7 +2185,6 @@ const INITIAL_PRODUCTS = [
         query: 'Via vittorio emanuele orlando 44, Catania',
         priceMultiplier: 1.0,
         priceLabel: 'Listino Catania',
-        manager: 'Salvo Catania',
         phone: '+39 095 223344',
       },
       {
@@ -2195,7 +2194,6 @@ const INITIAL_PRODUCTS = [
         query: "Via Umberto 105A, Sant'Agata li Battiati",
         priceMultiplier: 1.0,
         priceLabel: "Listino S.A. li Battiati",
-        manager: 'Giuseppe Battiati',
         phone: '+39 095 778899',
       },
       {
@@ -2205,7 +2203,6 @@ const INITIAL_PRODUCTS = [
         query: 'Via Savoia 12, Ortigia, Siracusa',
         priceMultiplier: 1.0,
         priceLabel: 'Listino Ortigia',
-        manager: 'Lucia Siracusa',
         phone: '+39 0931 445566',
         isWip: true,
         wipNote: 'Work in progress per apertura nuova sede, per ora chiuso.'
@@ -2217,7 +2214,6 @@ const INITIAL_PRODUCTS = [
         query: 'Via Risorgimento 16, Messina',
         priceMultiplier: 1.0,
         priceLabel: 'Listino Messina',
-        manager: 'Antonino Messina',
         phone: '+39 090 334455',
       },
       {
@@ -2227,7 +2223,6 @@ const INITIAL_PRODUCTS = [
         query: 'Via Don Giovanni Minzoni 11/A, Bologna',
         priceMultiplier: 1.0,
         priceLabel: 'Listino Bologna',
-        manager: 'Andrea Bologna',
         phone: '+39 051 667788',
       },
       {
@@ -2237,7 +2232,6 @@ const INITIAL_PRODUCTS = [
         query: 'Via Cesare Correnti 23, Milano',
         priceMultiplier: 1.0,
         priceLabel: 'Listino Milano',
-        manager: 'Matteo Milano',
         phone: '+39 02 889900',
       },
     ];
@@ -3724,6 +3718,26 @@ const INITIAL_PRODUCTS = [
         setPin(prev => prev.slice(0, -1));
       };
 
+      React.useEffect(() => {
+        const onKey = (e) => {
+          if (e.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+          if (/^[0-9]$/.test(e.key)) {
+            e.preventDefault();
+            handleDigit(e.key);
+          } else if (e.key === 'Backspace') {
+            e.preventDefault();
+            handleBackspace();
+          } else if (e.key === 'Escape') {
+            setPin('');
+          } else if (e.key === 'Enter' && pin.length >= 4 && !isLocked) {
+            e.preventDefault();
+            handleSubmit(e);
+          }
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+      }, [pin, isLocked, loginTab, selectedStore]);
+
       const handleSubmit = async (e) => {
         if (e) e.preventDefault();
         if (isLocked || pin.length < 4) return;
@@ -3764,7 +3778,6 @@ const INITIAL_PRODUCTS = [
             const resolvedStoreId = data.user.storeId === 'santagata' ? 'sant-agata' : data.user.storeId;
             const userStore = STORE_LOCATIONS.find(s => s.id === resolvedStoreId);
             onLoginSuccess({
-              token: data.token,
               role: data.user.role === 'superadmin' ? 'superadmin' : 'staff',
               storeId: resolvedStoreId || (loginTab === 'staff' ? selectedStore : 'all'),
               storeName: userStore ? userStore.name : (resolvedStoreId ? resolvedStoreId : 'Tutte le Sedi'),
@@ -3857,7 +3870,7 @@ const INITIAL_PRODUCTS = [
                   ))}
                 </select>
                 <div className="text-[10px] text-zinc-400 mt-1 flex justify-between">
-                  <span>Manager: <strong className="text-zinc-300">{STORE_LOCATIONS.find(s => s.id === selectedStore)?.manager}</strong></span>
+                  <span>Sede selezionata: <strong className="text-zinc-300">{STORE_LOCATIONS.find(s => s.id === selectedStore)?.name}</strong></span>
                   <span className="text-zinc-500">Autenticazione protetta server-side</span>
                 </div>
               </div>
@@ -3913,6 +3926,7 @@ const INITIAL_PRODUCTS = [
               ))}
               <button
                 type="button"
+                aria-label="Cancella tutto il PIN"
                 onClick={() => setPin('')}
                 className="h-12 rounded-2xl bg-[#181C28] hover:bg-zinc-700 text-xs font-bold text-zinc-400 border border-zinc-700/60"
               >
@@ -3928,6 +3942,7 @@ const INITIAL_PRODUCTS = [
               </button>
               <button
                 type="button"
+                aria-label="Cancella ultima cifra"
                 onClick={handleBackspace}
                 className="h-12 rounded-2xl bg-[#181C28] hover:bg-zinc-700 text-sm font-bold text-zinc-300 border border-zinc-700/60"
               >
@@ -7568,11 +7583,6 @@ function ManagementDashboardView({
       const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
       const [isPrivacyModalOpen, setIsPrivacyModalOpen] = useState(false);
       const [cookieConsent, setCookieConsent] = useState(() => localStorage.getItem('nip_cookie_consent'));
-      const [discountCode, setDiscountCode] = useState('');
-      const [appliedDiscount, setAppliedDiscount] = useState(0);
-      const [discountError, setDiscountError] = useState('');
-      const [couponLockoutUntil, setCouponLockoutUntil] = useState(0);
-      const [failedCouponAttempts, setFailedCouponAttempts] = useState(0);
       const [activeLocationId, setActiveLocationId] = useState(null);
       const [mapsModalLocation, setMapsModalLocation] = useState(null);
       const cartDropdownRef = useRef(null);
@@ -8253,9 +8263,7 @@ function ManagementDashboardView({
 
         // B. Carica comande solo per Staff/Admin autenticato
         if (mgmtSession) {
-          const reqHeaders = {};
-          if (mgmtSession.token) reqHeaders['Authorization'] = 'Bearer ' + mgmtSession.token;
-          fetch('/api/orders', { credentials: 'same-origin', headers: reqHeaders })
+          fetch('/api/orders', { credentials: 'same-origin' })
             .then(res => (res.ok ? res.json() : null))
             .then(data => {
               if (data?.success && Array.isArray(data.orders)) {
@@ -8289,10 +8297,11 @@ function ManagementDashboardView({
         };
         syncMenuFromBackend();
 
-        // D. Sottoscrizione SSE Real-Time (con cookie sessione HttpOnly se autenticato)
+        // D. Sottoscrizione SSE Real-Time (solo per Staff/Admin autenticato)
         let eventSource = null;
-        try {
-          eventSource = new EventSource('/api/events', { withCredentials: true });
+        if (mgmtSession) {
+          try {
+            eventSource = new EventSource('/api/events', { withCredentials: true });
 
           eventSource.onmessage = (event) => {
             try {
@@ -8340,8 +8349,9 @@ function ManagementDashboardView({
           eventSource.onerror = () => {
             // Reconnect gestito automaticamente da EventSource
           };
-        } catch (e) {
-          console.warn('SSE stream non disponibile:', e);
+          } catch (e) {
+            console.warn('SSE stream non disponibile:', e);
+          }
         }
 
         // E. Sincronizzazione istantanea cross-tab nello stesso browser (BroadcastChannel + localStorage activeOrder)
@@ -8395,36 +8405,9 @@ function ManagementDashboardView({
       }, [cart]);
 
       const deliveryFee = orderType === 'domicilio' ? (subtotal >= 25 ? 0 : 2.50) : 0;
-      const discountAmount = subtotal * appliedDiscount;
-      const totalAmount = Math.max(0, subtotal - discountAmount + deliveryFee);
+      const discountAmount = 0;
+      const totalAmount = Math.max(0, subtotal + deliveryFee);
       const totalCartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
-
-      const handleApplyCoupon = () => {
-        if (Date.now() < couponLockoutUntil) {
-          const sec = Math.ceil((couponLockoutUntil - Date.now()) / 1000);
-          setDiscountError(`Troppi tentativi falliti. Riprova tra ${sec}s.`);
-          return;
-        }
-        const code = discountCode.trim().toUpperCase();
-        if (code === 'NIP10' || code === 'CRUSH10') {
-          setAppliedDiscount(0.10);
-          setDiscountError('');
-          setFailedCouponAttempts(0);
-        } else if (code === 'BURGER20') {
-          setAppliedDiscount(0.20);
-          setDiscountError('');
-          setFailedCouponAttempts(0);
-        } else {
-          const nextFails = failedCouponAttempts + 1;
-          setFailedCouponAttempts(nextFails);
-          if (nextFails >= 4) {
-            setCouponLockoutUntil(Date.now() + 30000);
-            setDiscountError('Troppi tentativi errati! Inserimento coupon bloccato per 30 secondi.');
-          } else {
-            setDiscountError(`Codice non valido (${4 - nextFails} tentativi rimasti)`);
-          }
-        }
-      };
 
       const handleAddToCart = (customizedItem) => {
         const itemWithImage = {
@@ -8614,8 +8597,7 @@ function ManagementDashboardView({
 
         const verifiedSubtotal = verifiedItems.reduce((sum, it) => sum + (it.price * it.quantity), 0);
         const verifiedDeliveryFee = orderType === 'domicilio' ? (verifiedSubtotal >= 25 ? 0 : 2.50) : 0;
-        const verifiedDiscount = verifiedSubtotal * appliedDiscount;
-        const verifiedTotal = Math.max(0, verifiedSubtotal - verifiedDiscount + verifiedDeliveryFee);
+        const verifiedTotal = Math.max(0, verifiedSubtotal + verifiedDeliveryFee);
 
         setPaymentStep('processing');
 
@@ -8990,12 +8972,19 @@ function ManagementDashboardView({
         }
       };
 
+      const exitMgmtToClient = () => {
+        if (window.location.hash === '#admin' || window.location.hash === '#gestione') {
+          history.replaceState(null, '', window.location.pathname);
+        }
+        setViewMode('client');
+      };
+
       // VISTE SCHERMATE DEDICATE GESTIONE (SEPARATE DALL'APP CLIENTE)
       if (viewMode === 'admin_login') {
         return (
           <ManagementLoginView
             onLoginSuccess={handleMgmtLoginSuccess}
-            onBackToStore={() => setViewMode('client')}
+            onBackToStore={exitMgmtToClient}
           />
         );
       }
@@ -9005,7 +8994,7 @@ function ManagementDashboardView({
           return (
             <ManagementLoginView
               onLoginSuccess={handleMgmtLoginSuccess}
-              onBackToStore={() => setViewMode('client')}
+              onBackToStore={exitMgmtToClient}
             />
           );
         }
@@ -9027,7 +9016,7 @@ function ManagementDashboardView({
             soundEnabled={soundEnabled}
             onToggleSound={() => setSoundEnabled(!soundEnabled)}
             onLogout={handleMgmtLogout}
-            onSwitchToClient={() => setViewMode('client')}
+            onSwitchToClient={exitMgmtToClient}
           />
         );
       }
@@ -9257,8 +9246,14 @@ function ManagementDashboardView({
                           </span>
                         </div>
                         <button 
-                          onClick={() => setIsCartOpen(false)}
-                          className="text-zinc-500 hover:text-zinc-950 hover:bg-stone-200/70 text-xs p-1.5 rounded-lg transition-colors cursor-pointer"
+                          type="button"
+                          aria-label={t('Chiudi carrello', 'Close cart')}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            setIsCartOpen(false);
+                          }}
+                          className="text-zinc-500 hover:text-zinc-950 hover:bg-stone-200/70 text-xs p-2 rounded-lg transition-colors cursor-pointer"
                         >
                           ✕
                         </button>
@@ -13292,6 +13287,6 @@ function ManagementDashboardView({
     root.render(<App />);
   </script>
 
-  <script src="/app.compiled.js?v=fa885c95" defer></script>
+  <script src="/app.compiled.js?v=09f1812a" defer></script>
 </body>
 </html>

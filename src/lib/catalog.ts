@@ -27,14 +27,41 @@ export function isSafeHttpOrRelativeUrl(urlStr: unknown): boolean {
 
 export function redactPublicConfig(cfg: Record<string, any>): Record<string, any> {
   if (!cfg || typeof cfg !== 'object') return {};
-  const safe = JSON.parse(JSON.stringify(cfg));
-  const hasTopToken = Boolean(String(safe.instagram_access_token || '').trim());
-  delete safe.instagram_access_token;
+  const rawIg = cfg.instagram && typeof cfg.instagram === 'object' ? cfg.instagram : null;
+  const hasToken =
+    Boolean(String(cfg.instagram_access_token || '').trim()) ||
+    Boolean(String(rawIg?.accessToken || '').trim());
 
-  if (safe.instagram && typeof safe.instagram === 'object') {
-    const hasNested = Boolean(String(safe.instagram.accessToken || '').trim());
-    delete safe.instagram.accessToken;
-    safe.instagram.hasAccessToken = hasTopToken || hasNested;
+  const safe: Record<string, any> = {};
+  const allowedTopKeys = [
+    'brandName',
+    'logoUrl',
+    'hero',
+    'heroVideoUrl',
+    'heroVideoPoster',
+    'smallSpacesPhoto1',
+    'smallSpacesPhoto2',
+    'smallSpaces',
+    'blackBox',
+    'contacts',
+    'legal',
+    'marquee',
+    'storePhones',
+  ];
+  for (const k of allowedTopKeys) {
+    if (cfg[k] !== undefined) {
+      safe[k] = JSON.parse(JSON.stringify(cfg[k]));
+    }
+  }
+  if (rawIg) {
+    safe.instagram = {
+      handle: rawIg.handle,
+      link: rawIg.link,
+      buttonText: rawIg.buttonText,
+      posts: Array.isArray(rawIg.posts) ? JSON.parse(JSON.stringify(rawIg.posts)) : [],
+      lastSync: rawIg.lastSync ?? null,
+      hasAccessToken: hasToken,
+    };
   }
   return safe;
 }

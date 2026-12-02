@@ -183,7 +183,7 @@ export async function createOrder(params: Record<string, any>, originBaseUrl?: s
     return { error: openCheck.errorMessage || 'Sede attualmente chiusa.' };
   }
 
-  const custName = String(params.customerName || '').trim();
+  const custName = String(params.customerName || '').replace(/[<>]/g, '').trim().slice(0, 80);
   const emailCheck = await validateEmailAddress(params.customerEmail);
   const phoneCheck = validatePhoneNumber(params.customerPhone);
   if (!custName) return { error: 'Nome cliente obbligatorio' };
@@ -192,9 +192,9 @@ export async function createOrder(params: Record<string, any>, originBaseUrl?: s
   if (!phoneCheck.valid) return { error: phoneCheck.error };
   const custPhone = phoneCheck.normalized;
 
-  const address = orderType === 'domicilio' ? String(params.address || '').trim() : null;
-  const cap = orderType === 'domicilio' ? String(params.deliveryCap || '').trim() : null;
-  const extra = orderType === 'domicilio' ? String(params.deliveryExtra || '').trim() : null;
+  const address = orderType === 'domicilio' ? String(params.address || '').replace(/[<>]/g, '').trim().slice(0, 180) : null;
+  const cap = orderType === 'domicilio' ? String(params.deliveryCap || '').replace(/[^\d]/g, '').trim().slice(0, 5) : null;
+  const extra = orderType === 'domicilio' ? String(params.deliveryExtra || '').replace(/[<>]/g, '').trim().slice(0, 80) : null;
 
   if (orderType === 'domicilio') {
     if (!address) return { error: 'Indirizzo di consegna obbligatorio' };

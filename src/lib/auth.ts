@@ -3,13 +3,13 @@ import { NextRequest } from 'next/server';
 import {
   ensureDbReady,
   getMemoryState,
-  getPinPepper,
   getPool,
   hashPinPbkdf2,
   secureCompare,
   USER_SEED_DEFINITIONS,
   verifyPinHash,
 } from './db';
+import { checkRateLimit, clearRateLimit, consumeRateLimit } from './rate-limit';
 import { normalizeStoreId } from './store-schedules';
 
 export interface AuthUser {
@@ -20,34 +20,31 @@ export interface AuthUser {
   storeId: string | null;
 }
 
-interface LoginAttemptRecord {
-  count: number;
-  firstAt: number;
-  lockedUntil: number;
-}
-
 const MAX_LOGIN_FAILURES = 6;
 const LOGIN_WINDOW_SECS = 300;
 const LOGIN_LOCKOUT_SECS = 120;
+const GLOBAL_LOGIN_MAX_FAILURES = 24;
+const GLOBAL_LOGIN_LOCKOUT_SECS = 60;
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 declare global {
   // eslint-disable-next-line no-var
-  var __nipLoginAttempts: Map<string, LoginAttemptRecord> | undefined;
-}
-
-function getAttemptStore(): Map<string, LoginAttemptRecord> {
-  if (!globalThis.__nipLoginAttempts) {
-    globalThis.__nipLoginAttempts = new Map();
-  }
-  return globalThis.__nipLoginAttempts;
+  var __nipEphemeralSessionSecret: string | undefined;
 }
 
 function getSessionSecret(): string {
-  return (
-    process.env.NIP_SESSION_SECRET?.trim() ||
-    `${getPinPepper()}:session_signing_key_v1`
-  );
+  const configured = process.env.NIP_SESSION_SECRET?.trim();
+  if (configured && configured.length >= 16) return configured;
+
+  if (!globalThis.__nipEphemeralSessionSecret) {
+    if (process.env.NODE_ENV === 'production') {
+      console.warn(
+        '[SECURITY] NIP_SESSION_SECRET non impostato: uso una chiave casuale temporanea di processo. Imposta NIP_SESSION_SECRET nelle variabili d ambiente.'
+      );
+    }
+    globalThis.__nipEphemeralSessionSecret = crypto.randomBytes(32).toString('hex');
+  }
+  return globalThis.__nipEphemeralSessionSecret;
 }
 
 interface TokenPayload {
@@ -107,11 +104,23 @@ export function extractAuthToken(req: NextRequest | Request): string | null {
 }
 
 export function getClientIp(req: NextRequest | Request): string {
+  // Prefer platform-set single-IP headers that cannot be appended to by the caller
+  const platformIp =
+    req.headers.get('cf-connecting-ip') ||
+    req.headers.get('x-vercel-forwarded-for')?.split(',')[0] ||
+    req.headers.get('x-real-ip');
+  if (platformIp?.trim()) {
+    return platformIp.trim().slice(0, 64);
+  }
   const fwd = req.headers.get('x-forwarded-for');
   if (fwd) {
-    return fwd.split(',')[0].trim() || 'unknown';
+    // Rightmost address is appended by the nearest trusted reverse proxy
+    const parts = fwd.split(',').map((s) => s.trim()).filter(Boolean);
+    if (parts.length > 0) {
+      return parts[parts.length - 1].slice(0, 64);
+    }
   }
-  return req.headers.get('x-real-ip')?.trim() || 'unknown';
+  return 'unknown';
 }
 
 export function buildSessionCookie(token: string, maxAgeSecs = 604800): string {
@@ -155,14 +164,24 @@ export async function loginUser(
     return { error: 'PIN obbligatorio' };
   }
 
-  const ipKey = clientIp || 'unknown';
-  const nowSecs = Math.floor(Date.now() / 1000);
-  const attempts = getAttemptStore();
-  const existingAttempt = attempts.get(ipKey);
-  if (existingAttempt && existingAttempt.lockedUntil > nowSecs) {
-    const waitSecs = existingAttempt.lockedUntil - nowSecs;
+  const ipKey = `login:ip:${clientIp || 'unknown'}`;
+  const targetScope = loginTab === 'superadmin' ? 'superadmin' : normalizeStoreId(requestedStoreId) || 'staff';
+  const globalKey = `login:scope:${targetScope}`;
+
+  const [ipCheck, globalCheck] = await Promise.all([
+    checkRateLimit(ipKey, MAX_LOGIN_FAILURES, LOGIN_WINDOW_SECS),
+    checkRateLimit(globalKey, GLOBAL_LOGIN_MAX_FAILURES, LOGIN_WINDOW_SECS),
+  ]);
+
+  if (!ipCheck.allowed) {
     return {
-      error: `Troppi tentativi falliti. Riprova tra ${waitSecs} secondi.`,
+      error: `Troppi tentativi falliti. Riprova tra ${ipCheck.retryAfterSecs} secondi.`,
+      rateLimited: true,
+    };
+  }
+  if (!globalCheck.allowed) {
+    return {
+      error: `Accessi temporaneamente bloccati per sicurezza. Riprova tra ${globalCheck.retryAfterSecs} secondi.`,
       rateLimited: true,
     };
   }
@@ -247,19 +266,21 @@ export async function loginUser(
   }
 
   if (!matchedUser) {
-    const prev = attempts.get(ipKey);
-    const rec: LoginAttemptRecord =
-      !prev || nowSecs - prev.firstAt > LOGIN_WINDOW_SECS
-        ? { count: 1, firstAt: nowSecs, lockedUntil: 0 }
-        : { ...prev, count: prev.count + 1 };
-    if (rec.count >= MAX_LOGIN_FAILURES) {
-      rec.lockedUntil = nowSecs + LOGIN_LOCKOUT_SECS;
+    const [ipRes, scopeRes] = await Promise.all([
+      consumeRateLimit(ipKey, MAX_LOGIN_FAILURES, LOGIN_WINDOW_SECS, LOGIN_LOCKOUT_SECS),
+      consumeRateLimit(globalKey, GLOBAL_LOGIN_MAX_FAILURES, LOGIN_WINDOW_SECS, GLOBAL_LOGIN_LOCKOUT_SECS),
+    ]);
+    if (!ipRes.allowed || !scopeRes.allowed) {
+      const wait = !ipRes.allowed ? ipRes.retryAfterSecs : (!scopeRes.allowed ? scopeRes.retryAfterSecs : LOGIN_LOCKOUT_SECS);
+      return {
+        error: `Troppi tentativi falliti. Riprova tra ${wait} secondi.`,
+        rateLimited: true,
+      };
     }
-    attempts.set(ipKey, rec);
     return { error: 'PIN non valido' };
   }
 
-  attempts.delete(ipKey);
+  await Promise.all([clearRateLimit(ipKey), clearRateLimit(globalKey)]);
 
   // Transparent PBKDF2 upgrade for legacy SHA-256 hashes
   if (!matchedUser.pinHash.startsWith('pbkdf2_sha256$')) {

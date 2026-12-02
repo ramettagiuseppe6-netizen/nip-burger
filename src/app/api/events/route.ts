@@ -1,9 +1,17 @@
 import { NextRequest } from 'next/server';
+import { authenticateRequest } from '@/lib/auth';
+import { jsonNoStore } from '@/lib/api-helpers';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
-  const storeId = req.nextUrl.searchParams.get('store_id') || 'all';
+  const user = await authenticateRequest(req);
+  if (!user) {
+    return jsonNoStore({ error: 'Autenticazione staff richiesta' }, 401);
+  }
+  const storeId = user.role === 'superadmin'
+    ? (req.nextUrl.searchParams.get('store_id') || 'all')
+    : (user.storeId || 'unknown');
   const encoder = new TextEncoder();
 
   const stream = new ReadableStream({

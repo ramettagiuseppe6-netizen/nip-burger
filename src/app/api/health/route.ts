@@ -16,12 +16,12 @@ export async function GET() {
       emailConfigured: isEmailConfigured(),
       timestamp: new Date().toISOString(),
     });
-  } catch (err) {
+  } catch {
     return jsonNoStore(
       {
         ok: false,
         storageMode: getStorageMode(),
-        error: err instanceof Error ? err.message : 'Database connection error',
+        error: 'Database unavailable',
       },
       500
     );

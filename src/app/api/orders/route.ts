@@ -1,7 +1,8 @@
 import { NextRequest } from 'next/server';
-import { authenticateRequest } from '@/lib/auth';
-import { jsonNoStore, parseJsonBody } from '@/lib/api-helpers';
+import { authenticateRequest, getClientIp } from '@/lib/auth';
+import { jsonNoStore, parseJsonBody, resolveSafeOriginBaseUrl } from '@/lib/api-helpers';
 import { createOrder, getOrders, updateOrderStatus } from '@/lib/orders-service';
+import { consumeRateLimit } from '@/lib/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,10 +19,16 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const clientIp = getClientIp(req);
+  const rl = await consumeRateLimit(`orders:create:${clientIp}`, 15, 600, 300);
+  if (!rl.allowed) {
+    return jsonNoStore(
+      { error: `Troppe richieste in breve tempo. Riprova tra ${rl.retryAfterSecs} secondi.` },
+      429
+    );
+  }
   const body = await parseJsonBody(req);
-  const proto = req.headers.get('x-forwarded-proto') || 'http';
-  const host = req.headers.get('host');
-  const originBaseUrl = host ? `${proto}://${host}` : undefined;
+  const originBaseUrl = resolveSafeOriginBaseUrl(req);
   const res = await createOrder(body, originBaseUrl);
   return jsonNoStore(res, 'error' in res ? 400 : 201);
 }

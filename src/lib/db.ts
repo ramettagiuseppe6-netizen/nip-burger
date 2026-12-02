@@ -376,6 +376,13 @@ async function seedPostgresSchemaAndData(client: PoolClient): Promise<void> {
       status TEXT NOT NULL DEFAULT 'new',
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+
+    CREATE TABLE IF NOT EXISTS rate_limits (
+      bucket_key TEXT PRIMARY KEY,
+      count INTEGER NOT NULL DEFAULT 1,
+      window_start TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      locked_until TIMESTAMPTZ
+    );
   `);
 
   // Seed / sync stores idempotently (keeps price_label & price_tier aligned across deploys)
