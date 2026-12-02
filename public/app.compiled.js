@@ -7361,7 +7361,7 @@ function App() {
                                 ? (isScrolled ? 'text-red-700 hover:text-red-900 font-extrabold' : 'text-[#ffee00] hover:text-amber-200 font-extrabold')
                                 : (isScrolled ? 'text-zinc-800 hover:text-black' : 'text-zinc-200 hover:text-white')}` },
                         React.createElement("span", { className: "flex items-center gap-1.5" },
-                            link.isAdvent && (React.createElement("span", { "aria-hidden": "true", className: "bg-red-600 text-white text-[10px] font-display font-black px-1.5 py-0.5 rounded-md shadow-sm border border-red-400/60 leading-none inline-flex items-center justify-center min-w-[22px]" }, romeDateInfo.ready ? String(romeDateInfo.day).padStart(2, '0') : '••')),
+                            link.isAdvent && (React.createElement("span", { "aria-hidden": "true", className: "bg-red-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded shadow-sm" }, romeDateInfo.ready ? String(romeDateInfo.day).padStart(2, '0') : '••')),
                             link.isGta && (React.createElement("span", { className: "bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#f9af6e] text-white text-[9px] font-black px-1.5 py-0.5 rounded shadow-sm" }, "VI")),
                             React.createElement("span", null, link.name)),
                         React.createElement("span", { className: `absolute bottom-0 left-0 w-0 h-0.5 transition-all duration-300 group-hover:w-full ${link.isGta ? 'bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#f9af6e]' : link.isAdvent ? 'bg-red-500' : 'bg-[#ffee00]'}` }))))),
@@ -8427,7 +8427,7 @@ function App() {
                             label: t('Avvento', 'Advent'),
                             isAdvent: true,
                             onTap: () => scrollToSection('avvento'),
-                            renderIcon: (isActive) => (React.createElement("span", { "aria-hidden": "true", className: `w-[22px] h-[20px] rounded-md bg-red-600 text-white shadow-sm inline-flex items-center justify-center font-display font-black text-[11px] leading-none border ${isActive ? 'border-white/80' : 'border-red-400/70'}` }, romeDateInfo.ready ? String(romeDateInfo.day).padStart(2, '0') : '••'))
+                            renderIcon: () => (React.createElement("span", { "aria-hidden": "true", className: "bg-red-600 text-white text-[10px] font-display font-black px-1.5 py-0.5 rounded shadow-sm tracking-tighter leading-none" }, romeDateInfo.ready ? String(romeDateInfo.day).padStart(2, '0') : '••'))
                         }] : []),
                     {
                         id: 'novita',
