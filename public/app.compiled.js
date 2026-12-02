@@ -5733,6 +5733,7 @@ function App() {
     const [activeLocationId, setActiveLocationId] = useState(null);
     const [mapsModalLocation, setMapsModalLocation] = useState(null);
     const cartDropdownRef = useRef(null);
+    const adventCarouselRef = useRef(null);
     // Sessione di Gestione Multi-Sede & Superadmin RBAC (token gestito via cookie HttpOnly server-side, mai salvato su Web Storage)
     const [mgmtSession, setMgmtSession] = useState(null);
     // Ripristina eventuale sessione gestionale valida da cookie HttpOnly su /api/auth/me
@@ -6597,6 +6598,40 @@ function App() {
             return null;
         return adventConfig.offers.find(o => o.day === romeDateInfo.day) || null;
     }, [adventConfig, romeDateInfo.ready, romeDateInfo.month, romeDateInfo.day]);
+    const getAdventOfferMedia = (offer) => {
+        if (!offer)
+            return { image: '/images/icons/avvento.png', isDrink: false };
+        const targetId = Array.isArray(offer.targetProductIds) ? offer.targetProductIds[0] : null;
+        const prodById = targetId
+            ? (products.find(p => p.id === targetId) || INITIAL_PRODUCTS.find(p => p.id === targetId))
+            : null;
+        const prod = prodById || (offer.targetCategory
+            ? (products.find(p => p.category === offer.targetCategory) || INITIAL_PRODUCTS.find(p => p.category === offer.targetCategory))
+            : null);
+        if (prod && prod.image) {
+            return { image: prod.image, isDrink: prod.category === 'drinks' };
+        }
+        return {
+            image: (offer.targetCategory && CATEGORY_MASCOT_MAP?.[offer.targetCategory]) || '/images/icons/avvento.png',
+            isDrink: false
+        };
+    };
+    const centerAdventDayCard = (dayNum, behavior = 'smooth') => {
+        const container = adventCarouselRef.current;
+        if (!container || !dayNum)
+            return;
+        const card = container.querySelector(`[data-advent-day="${dayNum}"]`);
+        if (!card)
+            return;
+        const targetLeft = Math.max(0, card.offsetLeft - container.clientWidth / 2 + card.clientWidth / 2);
+        container.scrollTo({ left: targetLeft, behavior });
+    };
+    useEffect(() => {
+        if (!romeDateInfo.ready || romeDateInfo.month !== 12)
+            return;
+        const timer = setTimeout(() => centerAdventDayCard(romeDateInfo.day, 'auto'), 80);
+        return () => clearTimeout(timer);
+    }, [romeDateInfo.ready, romeDateInfo.month, romeDateInfo.day]);
     // Validazione live lato SERVER del codice Avvento (anti-manomissione orario / prezzi / condizioni)
     useEffect(() => {
         const clean = String(promoCode || '').trim().toUpperCase();
@@ -7717,7 +7752,7 @@ function App() {
                                             React.createElement("svg", { className: "w-4 h-4", fill: "none", stroke: "currentColor", strokeWidth: "2.2", viewBox: "0 0 24 24", "aria-hidden": "true" },
                                                 React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", d: "M4 7h9m4 0h3M15 7a2 2 0 11-4 0 2 2 0 014 0zM4 17h3m4 0h9M9 17a2 2 0 11-4 0 2 2 0 014 0zM10 12h10M4 12h2M8 12a2 2 0 11-4 0 2 2 0 014 0z" })))))))));
                         })))),
-                adventConfig.enabled && (React.createElement("section", { id: "avvento", className: "scroll-mt-24 pt-12 sm:pt-16 pb-28 sm:pb-36 bg-gradient-to-b from-[#FFFBE6] via-[#FFF6D6] to-[#FCECC8] text-zinc-900 relative overflow-hidden" },
+                adventConfig.enabled && (React.createElement("section", { id: "avvento", className: "scroll-mt-24 pt-10 sm:pt-14 pb-24 sm:pb-32 bg-gradient-to-b from-[#FFFBE6] via-[#FFF6D6] to-[#FCECC8] text-zinc-900 relative overflow-hidden" },
                     React.createElement("div", { className: "absolute inset-0 bg-[radial-gradient(#ffee00_1.5px,transparent_1.5px)] [background-size:26px_26px] opacity-30 pointer-events-none" }),
                     React.createElement("div", { className: "absolute -top-20 left-1/4 w-96 h-96 bg-[#ffee00]/20 rounded-full blur-3xl pointer-events-none" }),
                     React.createElement("div", { className: "absolute top-1/3 right-1/5 w-80 h-80 bg-red-500/10 rounded-full blur-3xl pointer-events-none" }),
@@ -7759,103 +7794,125 @@ function App() {
                                     React.createElement("span", null, t(adventConfig.eyebrow, 'DECEMBER SPECIAL • DEC 1 – 25')))),
                             React.createElement("h2", { className: "font-display font-black text-3xl sm:text-5xl text-zinc-950 tracking-tight uppercase" }, t(adventConfig.title, 'Nip Advent Calendar')),
                             React.createElement("p", { className: "text-zinc-700 text-xs sm:text-base mt-3 leading-relaxed font-medium" }, t(adventConfig.subtitle, 'Every day until Christmas Day (Dec 25), unlock an exclusive smash promo synced to official Italian server time.'))),
-                        todayAdventOffer ? (React.createElement("div", { className: "relative overflow-hidden bg-gradient-to-br from-[#12141E] via-[#1c1216] to-[#12141E] border-2 border-[#ffee00] rounded-3xl p-5 sm:p-7 shadow-[0_20px_50px_rgba(18,20,30,0.22)] text-white" },
-                            React.createElement("div", { className: "absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-red-600 via-[#ffee00] to-red-600" }),
-                            React.createElement("div", { className: "absolute -right-8 -top-8 w-44 h-44 bg-red-600/15 rounded-full blur-2xl pointer-events-none" }),
-                            React.createElement("div", { className: "absolute -left-8 -bottom-8 w-44 h-44 bg-[#ffee00]/15 rounded-full blur-2xl pointer-events-none" }),
-                            React.createElement("div", { className: "relative z-10 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-5" },
-                                React.createElement("div", { className: "flex items-start gap-4 flex-1 min-w-0" },
-                                    React.createElement("div", { className: "relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#ffee00] text-zinc-950 flex flex-col items-center justify-center shrink-0 shadow-lg" },
-                                        React.createElement("span", { className: "text-[10px] font-black uppercase tracking-widest leading-none" }, "DIC"),
-                                        React.createElement("span", { className: "font-display font-black text-3xl sm:text-4xl leading-none mt-0.5" }, String(todayAdventOffer.day).padStart(2, '0')),
-                                        React.createElement("span", { className: "absolute -top-2 -right-2 bg-red-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full border border-[#12141E] shadow" }, "\u2605")),
-                                    React.createElement("div", { className: "min-w-0 flex-1 space-y-1.5" },
-                                        React.createElement("div", { className: "flex flex-wrap items-center gap-2" },
-                                            React.createElement("span", { className: "text-[10px] font-black uppercase tracking-wider bg-red-600 text-white px-2.5 py-0.5 rounded-full" }, t('OFFERTA ATTIVA OGGI', 'TODAY’S LIVE OFFER')),
-                                            todayAdventOffer.timeWindow === 'lunch' && (React.createElement("span", { className: "text-[10px] font-black uppercase bg-[#ffee00] text-zinc-950 px-2.5 py-0.5 rounded-full" }, t('Solo a Pranzo (fino alle 16:00)', 'Lunch Only (until 16:00)'))),
-                                            todayAdventOffer.timeWindow === 'evening' && (React.createElement("span", { className: "text-[10px] font-black uppercase bg-red-500 text-white px-2.5 py-0.5 rounded-full" }, t('Solo la Sera (dalle 18:00)', 'Evening Only (from 18:00)')))),
-                                        React.createElement("h3", { className: "font-display font-black text-xl sm:text-2xl text-white" }, t(todayAdventOffer.title, todayAdventOffer.titleEn)),
-                                        React.createElement("p", { className: "text-xs sm:text-sm text-zinc-300 leading-relaxed" }, t(todayAdventOffer.description, todayAdventOffer.descriptionEn)))),
-                                React.createElement("div", { className: "flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0" },
-                                    React.createElement("button", { type: "button", onClick: () => {
-                                            handleApplyPromoCode(todayAdventOffer.promoCode);
-                                            const targetId = Array.isArray(todayAdventOffer.targetProductIds) ? todayAdventOffer.targetProductIds[0] : null;
-                                            const targetProd = targetId ? products.find(p => p.id === targetId) : null;
-                                            const alreadyInCart = targetId ? cart.some(c => c.productId === targetId) : false;
-                                            if (!selectedStoreId) {
-                                                if (targetProd)
-                                                    setPendingProduct(targetProd);
-                                                setIsLocationModalOpen(true);
-                                            }
-                                            else if (targetProd && !alreadyInCart && isProductAvailableAtStore(targetProd.id, selectedStoreId)) {
-                                                if (isProductCustomizable(targetProd)) {
-                                                    setSelectedProduct(targetProd);
+                        todayAdventOffer ? (() => {
+                            const spotlightMedia = getAdventOfferMedia(todayAdventOffer);
+                            return (React.createElement("div", { className: "relative overflow-hidden bg-gradient-to-br from-[#12141E] via-[#1c1216] to-[#12141E] border-2 border-[#ffee00] rounded-3xl p-5 sm:p-6 shadow-[0_20px_50px_rgba(18,20,30,0.22)] text-white" },
+                                React.createElement("div", { className: "absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-red-600 via-[#ffee00] to-red-600" }),
+                                React.createElement("div", { className: "absolute -right-8 -top-8 w-44 h-44 bg-red-600/15 rounded-full blur-2xl pointer-events-none" }),
+                                React.createElement("div", { className: "absolute -left-8 -bottom-8 w-44 h-44 bg-[#ffee00]/15 rounded-full blur-2xl pointer-events-none" }),
+                                React.createElement("div", { className: "relative z-10 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-5" },
+                                    React.createElement("div", { className: "flex flex-col sm:flex-row items-center sm:items-center gap-4 sm:gap-5 flex-1 min-w-0 text-center sm:text-left" },
+                                        React.createElement("div", { className: "relative shrink-0 w-28 h-28 sm:w-32 sm:h-32 p-1.5 rounded-2xl bg-gradient-to-br from-red-600 via-[#ffee00] to-red-600 shadow-[0_12px_28px_rgba(220,38,38,0.38)]" },
+                                            React.createElement("svg", { viewBox: "0 0 36 36", className: "w-8 h-8 absolute -top-3 -right-3 z-20 drop-shadow-md pointer-events-none", "aria-hidden": "true" },
+                                                React.createElement("path", { d: "M18 16 C10 10, 6 18, 12 22 C15 20, 17 18, 18 16 Z", fill: "#15803d", stroke: "#18181b", strokeWidth: "1.2" }),
+                                                React.createElement("path", { d: "M18 16 C22 6, 30 10, 26 17 C23 17, 20 17, 18 16 Z", fill: "#16a34a", stroke: "#18181b", strokeWidth: "1.2" }),
+                                                React.createElement("circle", { cx: "17", cy: "17", r: "3.2", fill: "#dc2626", stroke: "#18181b", strokeWidth: "1" }),
+                                                React.createElement("circle", { cx: "22", cy: "19.5", r: "2.7", fill: "#dc2626", stroke: "#18181b", strokeWidth: "1" }),
+                                                React.createElement("path", { d: "M8 6 L9.3 9 L12.5 9.5 L10 11.6 L10.7 14.8 L8 13.1 L5.3 14.8 L6 11.6 L3.5 9.5 L6.7 9 Z", fill: "#ffee00", stroke: "#18181b", strokeWidth: "0.9" })),
+                                            React.createElement("div", { className: "relative w-full h-full rounded-[13px] overflow-hidden bg-zinc-950 border border-black/40" },
+                                                React.createElement("img", { src: spotlightMedia.image, alt: t(todayAdventOffer.title, todayAdventOffer.titleEn), className: `w-full h-full ${spotlightMedia.isDrink ? 'object-contain p-2' : 'object-cover'}` }),
+                                                React.createElement("div", { className: "absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-black/70 to-transparent pointer-events-none" }),
+                                                React.createElement("span", { className: "absolute top-1.5 left-1.5 bg-[#ffee00] text-zinc-950 px-1.5 py-0.5 rounded-md text-[10px] font-display font-black uppercase leading-none shadow border border-black/20" },
+                                                    "DIC ",
+                                                    String(todayAdventOffer.day).padStart(2, '0')))),
+                                        React.createElement("div", { className: "min-w-0 flex-1 space-y-1.5" },
+                                            React.createElement("div", { className: "flex flex-wrap items-center justify-center sm:justify-start gap-2" },
+                                                React.createElement("span", { className: "text-[10px] font-black uppercase tracking-wider bg-red-600 text-white px-2.5 py-0.5 rounded-full" }, t('OFFERTA ATTIVA OGGI', 'TODAY’S LIVE OFFER')),
+                                                todayAdventOffer.timeWindow === 'lunch' && (React.createElement("span", { className: "text-[10px] font-black uppercase bg-[#ffee00] text-zinc-950 px-2.5 py-0.5 rounded-full" }, t('Solo a Pranzo (fino alle 16:00)', 'Lunch Only (until 16:00)'))),
+                                                todayAdventOffer.timeWindow === 'evening' && (React.createElement("span", { className: "text-[10px] font-black uppercase bg-red-500 text-white px-2.5 py-0.5 rounded-full" }, t('Solo la Sera (dalle 18:00)', 'Evening Only (from 18:00)')))),
+                                            React.createElement("h3", { className: "font-display font-black text-2xl sm:text-3xl text-white leading-tight" }, t(todayAdventOffer.title, todayAdventOffer.titleEn)),
+                                            React.createElement("p", { className: "text-xs sm:text-sm text-zinc-300 leading-relaxed" }, t(todayAdventOffer.description, todayAdventOffer.descriptionEn)))),
+                                    React.createElement("div", { className: "flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0" },
+                                        React.createElement("button", { type: "button", onClick: () => {
+                                                handleApplyPromoCode(todayAdventOffer.promoCode);
+                                                const targetId = Array.isArray(todayAdventOffer.targetProductIds) ? todayAdventOffer.targetProductIds[0] : null;
+                                                const targetProd = targetId ? products.find(p => p.id === targetId) : null;
+                                                const alreadyInCart = targetId ? cart.some(c => c.productId === targetId) : false;
+                                                if (!selectedStoreId) {
+                                                    if (targetProd)
+                                                        setPendingProduct(targetProd);
+                                                    setIsLocationModalOpen(true);
                                                 }
-                                                else {
-                                                    handleQuickAddToCart(targetProd);
+                                                else if (targetProd && !alreadyInCart && isProductAvailableAtStore(targetProd.id, selectedStoreId)) {
+                                                    if (isProductCustomizable(targetProd)) {
+                                                        setSelectedProduct(targetProd);
+                                                    }
+                                                    else {
+                                                        handleQuickAddToCart(targetProd);
+                                                        setIsCartOpen(true);
+                                                    }
+                                                }
+                                                else if (cart.length > 0) {
                                                     setIsCartOpen(true);
                                                 }
-                                            }
-                                            else if (cart.length > 0) {
-                                                setIsCartOpen(true);
-                                            }
-                                            else {
-                                                scrollToSection('menu');
-                                            }
-                                        }, className: `px-6 py-4 rounded-2xl font-display font-black text-xs sm:text-sm transition-all transform active:scale-95 cursor-pointer flex items-center justify-center gap-2 shadow-xl ${promoCode === todayAdventOffer.promoCode
-                                            ? 'bg-emerald-500 text-zinc-950 hover:bg-emerald-400'
-                                            : 'bg-[#ffee00] text-zinc-950 hover:bg-[#ffe600]'}` },
-                                        React.createElement("span", null, promoCode === todayAdventOffer.promoCode
-                                            ? (cart.length > 0 ? t('✓ Offerta Attiva • Vai al Carrello →', '✓ Deal Active • Open Cart →') : t('✓ Offerta Attiva • Ordina Ora →', '✓ Deal Active • Order Now →'))
-                                            : t('Attiva Offerta di Oggi →', 'Activate Today’s Deal →'))))))) : (React.createElement("div", { className: "bg-white/90 border border-amber-200 rounded-3xl p-5 text-center text-xs sm:text-sm text-zinc-700 shadow-sm" }, !romeDateInfo.ready
+                                                else {
+                                                    scrollToSection('menu');
+                                                }
+                                            }, className: `px-6 py-4 rounded-2xl font-display font-black text-xs sm:text-sm transition-all transform active:scale-95 cursor-pointer flex items-center justify-center gap-2 shadow-xl ${promoCode === todayAdventOffer.promoCode
+                                                ? 'bg-emerald-500 text-zinc-950 hover:bg-emerald-400'
+                                                : 'bg-[#ffee00] text-zinc-950 hover:bg-[#ffe600]'}` },
+                                            React.createElement("span", null, promoCode === todayAdventOffer.promoCode
+                                                ? (cart.length > 0 ? t('✓ Offerta Attiva • Vai al Carrello →', '✓ Deal Active • Open Cart →') : t('✓ Offerta Attiva • Ordina Ora →', '✓ Deal Active • Order Now →'))
+                                                : t('Attiva Offerta di Oggi →', 'Activate Today’s Deal →')))))));
+                        })() : (React.createElement("div", { className: "bg-white/90 border border-amber-200 rounded-3xl p-5 text-center text-xs sm:text-sm text-zinc-700 shadow-sm" }, !romeDateInfo.ready
                             ? t('Sincronizzazione calendario con orario ufficiale del server...', 'Syncing calendar with official server time...')
                             : t("Il Calendario dell'Avvento di Nip è attivo ogni giorno dall'1 al 25 Dicembre secondo l'orario italiano del server.", 'The NIP Advent Calendar unlocks daily offers from December 1 to 25 (Italian server time).'))),
                         adventNotice && (React.createElement("div", { className: "bg-[#12141E] border border-[#ffee00]/70 text-[#ffee00] text-xs font-bold px-4 py-2.5 rounded-2xl text-center max-w-xl mx-auto shadow-md" }, adventNotice)),
-                        React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 sm:gap-3.5" }, adventConfig.offers.map((offer) => {
-                            const isDec = romeDateInfo.ready && romeDateInfo.month === 12;
-                            const isToday = isDec && offer.day === romeDateInfo.day;
-                            const isPast = isDec && offer.day < romeDateInfo.day;
-                            const isUnlocked = isToday || isPast;
-                            const isApplied = isToday && promoCode === offer.promoCode;
-                            const isChristmasDay = offer.day === 25;
-                            return (React.createElement("button", { key: offer.day, type: "button", "aria-disabled": isPast || !isUnlocked ? 'true' : undefined, onClick: () => {
-                                    if (isPast) {
-                                        const msg = t(`L'offerta del ${offer.day} Dicembre è scaduta e non è più utilizzabile.`, `December ${offer.day} deal has expired and is no longer available.`);
-                                        setAdventNotice(msg);
-                                        showClientToast(msg);
-                                        return;
-                                    }
-                                    if (!isToday) {
-                                        const msg = t(`La casella #${String(offer.day).padStart(2, '0')} si sblocca il ${offer.day} Dicembre (orario italiano server)!`, `Door #${String(offer.day).padStart(2, '0')} unlocks on December ${offer.day} (server time)!`);
-                                        setAdventNotice(msg);
-                                        showClientToast(msg);
-                                        return;
-                                    }
-                                    setAdventNotice('');
-                                    setSelectedAdventOffer(offer);
-                                }, className: `relative rounded-2xl p-3 sm:p-4 text-left transition-all duration-200 flex flex-col justify-between min-h-[120px] sm:min-h-[134px] border overflow-hidden ${isToday
-                                    ? 'bg-gradient-to-br from-[#12141E] via-[#1c1217] to-[#12141E] border-2 border-[#ffee00] ring-4 ring-[#ffee00]/30 shadow-xl text-white hover:scale-[1.03] cursor-pointer active:scale-95'
-                                    : isPast
-                                        ? 'bg-white/60 border-zinc-200/80 text-zinc-500 cursor-not-allowed opacity-75'
-                                        : isChristmasDay
-                                            ? 'bg-gradient-to-br from-[#1b1116] via-[#2c1219] to-[#12141E] border-2 border-[#ffee00]/90 hover:border-[#ffee00] shadow-lg text-white cursor-pointer active:scale-95'
-                                            : 'bg-white/95 border-amber-200/90 hover:border-[#ffee00] hover:shadow-md text-zinc-900 shadow-sm cursor-pointer active:scale-95'}` },
-                                (isToday || isChristmasDay) ? (React.createElement("div", { className: "absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-red-600 via-[#ffee00] to-red-600" })) : !isPast ? (React.createElement("div", { className: "absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-red-500/75 via-[#ffee00]/90 to-red-500/75" })) : null,
-                                React.createElement("div", { className: "flex items-start justify-between gap-1 pt-0.5" },
-                                    React.createElement("span", { className: `font-display font-black text-xl sm:text-2xl leading-none ${isToday || isChristmasDay
-                                            ? 'text-[#ffee00]'
-                                            : isPast
-                                                ? 'text-zinc-400'
-                                                : 'text-red-700'}` }, String(offer.day).padStart(2, '0')),
-                                    isToday ? (React.createElement("span", { className: `text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${isApplied ? 'bg-emerald-500 text-zinc-950' : 'bg-[#ffee00] text-zinc-950 animate-pulse'}` }, isApplied ? t('ATTIVO', 'ACTIVE') : t('OGGI', 'TODAY'))) : isPast ? (React.createElement("span", { className: "text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-zinc-200 text-zinc-500" }, t('Scaduta', 'Expired'))) : isChristmasDay ? (React.createElement(NipIcon, { name: "admin", className: "w-4 h-4" })) : (React.createElement(NipIcon, { name: "lucchetto", className: "w-4 h-4 opacity-90" }))),
-                                React.createElement("div", { className: "mt-2" }, isUnlocked ? (React.createElement(React.Fragment, null,
-                                    React.createElement("p", { className: `text-[11px] sm:text-xs font-bold leading-snug line-clamp-2 ${isToday ? 'text-white' : 'text-zinc-500 line-through'}` }, t(offer.title, offer.titleEn)),
-                                    isToday && (React.createElement("span", { className: "text-[9px] font-bold text-[#ffee00] block mt-1" }, isApplied ? t('✓ Attiva nel carrello', '✓ Active in cart') : t('Tocca per attivare →', 'Tap to activate →'))))) : (React.createElement(React.Fragment, null,
-                                    React.createElement("p", { className: `text-[10px] sm:text-[11px] font-bold leading-tight ${isChristmasDay ? 'text-amber-100' : 'text-zinc-700'}` }, isChristmasDay
-                                        ? t('Sorpresa di Natale', 'Christmas Surprise')
-                                        : t('Offerta Segreta', 'Secret Deal')),
-                                    React.createElement("span", { className: `text-[9px] block mt-0.5 font-medium ${isChristmasDay ? 'text-[#ffee00]' : 'text-zinc-500'}` }, t(`Si sblocca il ${offer.day} Dic`, `Unlocks Dec ${offer.day}`)))))));
-                        }))),
+                        React.createElement("div", { className: "space-y-3" },
+                            React.createElement("div", { className: "flex items-center justify-between gap-3" },
+                                React.createElement("div", { className: "flex items-center gap-2 flex-wrap" },
+                                    React.createElement("span", { className: "text-[11px] font-display font-black uppercase tracking-wider text-zinc-800 bg-white/80 border border-amber-300/80 px-3 py-1 rounded-full shadow-sm" }, t('1 – 25 Dicembre', 'Dec 1 – 25')),
+                                    todayAdventOffer && (React.createElement("button", { type: "button", onClick: () => centerAdventDayCard(todayAdventOffer.day, 'smooth'), className: "text-[11px] font-bold bg-[#12141E] text-[#ffee00] hover:bg-zinc-900 px-3 py-1 rounded-full border border-[#ffee00]/40 shadow-sm cursor-pointer transition-colors" }, t(`Oggi (${String(todayAdventOffer.day).padStart(2, '0')} Dic)`, `Today (Dec ${String(todayAdventOffer.day).padStart(2, '0')})`))),
+                                    React.createElement("span", { className: "hidden sm:inline text-xs font-medium text-zinc-600" }, t('Scorri le caselle del calendario', 'Swipe through the calendar'))),
+                                React.createElement("div", { className: "flex items-center gap-1.5 shrink-0" },
+                                    React.createElement("button", { type: "button", "aria-label": t('Scorri caselle indietro', 'Scroll calendar left'), onClick: () => adventCarouselRef.current?.scrollBy({ left: -290, behavior: 'smooth' }), className: "w-9 h-9 rounded-full bg-white/95 hover:bg-[#ffee00] text-zinc-950 border border-amber-300/90 shadow-sm flex items-center justify-center font-black text-base transition-colors cursor-pointer active:scale-90" }, "\u2039"),
+                                    React.createElement("button", { type: "button", "aria-label": t('Scorri caselle avanti', 'Scroll calendar right'), onClick: () => adventCarouselRef.current?.scrollBy({ left: 290, behavior: 'smooth' }), className: "w-9 h-9 rounded-full bg-white/95 hover:bg-[#ffee00] text-zinc-950 border border-amber-300/90 shadow-sm flex items-center justify-center font-black text-base transition-colors cursor-pointer active:scale-90" }, "\u203A"))),
+                            React.createElement("div", { ref: adventCarouselRef, className: "flex gap-2.5 sm:gap-3.5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3 pt-1 px-0.5 no-scrollbar" }, adventConfig.offers.map((offer) => {
+                                const isDec = romeDateInfo.ready && romeDateInfo.month === 12;
+                                const isToday = isDec && offer.day === romeDateInfo.day;
+                                const isPast = isDec && offer.day < romeDateInfo.day;
+                                const isUnlocked = isToday || isPast;
+                                const isApplied = isToday && promoCode === offer.promoCode;
+                                const isChristmasDay = offer.day === 25;
+                                return (React.createElement("button", { key: offer.day, "data-advent-day": offer.day, type: "button", "aria-disabled": isPast || !isUnlocked ? 'true' : undefined, onClick: () => {
+                                        if (isPast) {
+                                            const msg = t(`L'offerta del ${offer.day} Dicembre è scaduta e non è più utilizzabile.`, `December ${offer.day} deal has expired and is no longer available.`);
+                                            setAdventNotice(msg);
+                                            showClientToast(msg);
+                                            return;
+                                        }
+                                        if (!isToday) {
+                                            const msg = t(`La casella #${String(offer.day).padStart(2, '0')} si sblocca il ${offer.day} Dicembre (orario italiano server)!`, `Door #${String(offer.day).padStart(2, '0')} unlocks on December ${offer.day} (server time)!`);
+                                            setAdventNotice(msg);
+                                            showClientToast(msg);
+                                            return;
+                                        }
+                                        setAdventNotice('');
+                                        setSelectedAdventOffer(offer);
+                                    }, className: `relative shrink-0 w-[134px] sm:w-[154px] snap-center rounded-2xl p-3 sm:p-4 text-left transition-all duration-200 flex flex-col justify-between min-h-[126px] sm:min-h-[138px] border overflow-hidden ${isToday
+                                        ? 'bg-gradient-to-br from-[#12141E] via-[#1c1217] to-[#12141E] border-2 border-[#ffee00] ring-4 ring-[#ffee00]/30 shadow-xl text-white hover:scale-[1.03] cursor-pointer active:scale-95'
+                                        : isPast
+                                            ? 'bg-white/60 border-zinc-200/80 text-zinc-500 cursor-not-allowed opacity-75'
+                                            : isChristmasDay
+                                                ? 'bg-gradient-to-br from-[#1b1116] via-[#2c1219] to-[#12141E] border-2 border-[#ffee00]/90 hover:border-[#ffee00] shadow-lg text-white cursor-pointer active:scale-95'
+                                                : 'bg-white/95 border-amber-200/90 hover:border-[#ffee00] hover:shadow-md text-zinc-900 shadow-sm cursor-pointer active:scale-95'}` },
+                                    (isToday || isChristmasDay) ? (React.createElement("div", { className: "absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-red-600 via-[#ffee00] to-red-600" })) : !isPast ? (React.createElement("div", { className: "absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-red-500/75 via-[#ffee00]/90 to-red-500/75" })) : null,
+                                    React.createElement("div", { className: "flex items-start justify-between gap-1 pt-0.5" },
+                                        React.createElement("span", { className: `font-display font-black text-xl sm:text-2xl leading-none ${isToday || isChristmasDay
+                                                ? 'text-[#ffee00]'
+                                                : isPast
+                                                    ? 'text-zinc-400'
+                                                    : 'text-red-700'}` }, String(offer.day).padStart(2, '0')),
+                                        isToday ? (React.createElement("span", { className: `text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${isApplied ? 'bg-emerald-500 text-zinc-950' : 'bg-[#ffee00] text-zinc-950 animate-pulse'}` }, isApplied ? t('ATTIVO', 'ACTIVE') : t('OGGI', 'TODAY'))) : isPast ? (React.createElement("span", { className: "text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-zinc-200 text-zinc-500" }, t('Scaduta', 'Expired'))) : isChristmasDay ? (React.createElement(NipIcon, { name: "admin", className: "w-4 h-4" })) : (React.createElement(NipIcon, { name: "lucchetto", className: "w-4 h-4 opacity-90" }))),
+                                    React.createElement("div", { className: "mt-2" }, isUnlocked ? (React.createElement(React.Fragment, null,
+                                        React.createElement("p", { className: `text-[11px] sm:text-xs font-bold leading-snug line-clamp-2 ${isToday ? 'text-white' : 'text-zinc-500 line-through'}` }, t(offer.title, offer.titleEn)),
+                                        isToday && (React.createElement("span", { className: "text-[9px] font-bold text-[#ffee00] block mt-1" }, isApplied ? t('✓ Attiva nel carrello', '✓ Active in cart') : t('Tocca per attivare →', 'Tap to activate →'))))) : (React.createElement(React.Fragment, null,
+                                        React.createElement("p", { className: `text-[10px] sm:text-[11px] font-bold leading-tight ${isChristmasDay ? 'text-amber-100' : 'text-zinc-700'}` }, isChristmasDay
+                                            ? t('Sorpresa di Natale', 'Christmas Surprise')
+                                            : t('Offerta Segreta', 'Secret Deal')),
+                                        React.createElement("span", { className: `text-[9px] block mt-0.5 font-medium ${isChristmasDay ? 'text-[#ffee00]' : 'text-zinc-500'}` }, t(`Si sblocca il ${offer.day} Dic`, `Unlocks Dec ${offer.day}`)))))));
+                            })),
+                            React.createElement("p", { className: "sm:hidden text-center text-[10px] font-bold text-zinc-600" }, t('← Scorri orizzontalmente tutti i 25 giorni →', '← Swipe horizontally for all 25 days →')))),
                     React.createElement("div", { className: "absolute bottom-0 inset-x-0 h-28 sm:h-36 pointer-events-none select-none z-0 bg-gradient-to-b from-transparent via-[#3d2536]/55 to-[#182a36]", "aria-hidden": "true" },
                         React.createElement("svg", { viewBox: "0 0 1440 120", className: "w-full h-full opacity-95", preserveAspectRatio: "none" },
                             React.createElement("defs", null,
@@ -8167,20 +8224,24 @@ function App() {
                     React.createElement("div", { className: "relative overflow-hidden bg-gradient-to-br from-[#12141E] via-[#1c1218] to-[#12141E] mobile-liquid-glass-modal border-2 border-[#ffee00]/80 rounded-3xl max-w-md w-full p-6 shadow-2xl z-10 text-white space-y-5 animate-in fade-in zoom-in-95 duration-200" },
                         React.createElement("div", { className: "absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-red-600 via-[#ffee00] to-red-600" }),
                         React.createElement("button", { type: "button", onClick: () => setSelectedAdventOffer(null), "aria-label": t('Chiudi modale Avvento', 'Close Advent modal'), className: "absolute top-4 right-4 bg-black/60 hover:bg-black text-white w-8 h-8 rounded-full flex items-center justify-center border border-white/15 cursor-pointer" }, "\u2715"),
-                        React.createElement("div", { className: "flex items-center gap-3.5 pr-8" },
-                            React.createElement("div", { className: "w-14 h-14 rounded-2xl bg-[#ffee00] text-zinc-950 flex flex-col items-center justify-center shrink-0 shadow-md" },
-                                React.createElement("span", { className: "text-[9px] font-black uppercase leading-none" }, "DIC"),
-                                React.createElement("span", { className: "font-display font-black text-2xl leading-none mt-0.5" }, String(selectedAdventOffer.day).padStart(2, '0'))),
-                            React.createElement("div", null,
-                                React.createElement("div", { className: "flex flex-wrap items-center gap-1.5 mb-1" },
-                                    React.createElement("span", { className: `text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full inline-block ${isTodayModal ? 'bg-red-600 text-white' : 'bg-zinc-800 text-zinc-300'}` }, isTodayModal ? t('Offerta di Oggi', 'Today’s Deal') : t(`Offerta del ${selectedAdventOffer.day} Dicembre`, `Dec ${selectedAdventOffer.day} Deal`)),
-                                    selectedAdventOffer.timeWindow === 'lunch' && (React.createElement("span", { className: "text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30" },
-                                        "\u2600\uFE0F ",
-                                        t('Solo a Pranzo (<16:00)', 'Lunch Only (<16:00)'))),
-                                    selectedAdventOffer.timeWindow === 'evening' && (React.createElement("span", { className: "text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-indigo-500/25 text-indigo-200 border border-indigo-400/30" },
-                                        "\uD83C\uDF19 ",
-                                        t('Solo la Sera (>=18:00)', 'Evening Only (>=18:00)')))),
-                                React.createElement("h3", { className: "font-display font-black text-xl text-white leading-tight" }, t(selectedAdventOffer.title, selectedAdventOffer.titleEn)))),
+                        (() => {
+                            const modalMedia = getAdventOfferMedia(selectedAdventOffer);
+                            return (React.createElement("div", { className: "flex items-center gap-3.5 pr-8" },
+                                React.createElement("div", { className: "relative shrink-0 w-16 h-16 p-1 rounded-2xl bg-gradient-to-br from-red-600 via-[#ffee00] to-red-600 shadow-lg" },
+                                    React.createElement("div", { className: "w-full h-full rounded-[11px] overflow-hidden bg-zinc-950 relative" },
+                                        React.createElement("img", { src: modalMedia.image, alt: t(selectedAdventOffer.title, selectedAdventOffer.titleEn), className: `w-full h-full ${modalMedia.isDrink ? 'object-contain p-1' : 'object-cover'}` }),
+                                        React.createElement("span", { className: "absolute top-1 left-1 bg-[#ffee00] text-zinc-950 px-1 py-0.5 rounded text-[8px] font-black leading-none" }, String(selectedAdventOffer.day).padStart(2, '0')))),
+                                React.createElement("div", null,
+                                    React.createElement("div", { className: "flex flex-wrap items-center gap-1.5 mb-1" },
+                                        React.createElement("span", { className: `text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full inline-block ${isTodayModal ? 'bg-red-600 text-white' : 'bg-zinc-800 text-zinc-300'}` }, isTodayModal ? t('Offerta di Oggi', 'Today’s Deal') : t(`Offerta del ${selectedAdventOffer.day} Dicembre`, `Dec ${selectedAdventOffer.day} Deal`)),
+                                        selectedAdventOffer.timeWindow === 'lunch' && (React.createElement("span", { className: "text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30" },
+                                            "\u2600\uFE0F ",
+                                            t('Solo a Pranzo (<16:00)', 'Lunch Only (<16:00)'))),
+                                        selectedAdventOffer.timeWindow === 'evening' && (React.createElement("span", { className: "text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-indigo-500/25 text-indigo-200 border border-indigo-400/30" },
+                                            "\uD83C\uDF19 ",
+                                            t('Solo la Sera (>=18:00)', 'Evening Only (>=18:00)')))),
+                                    React.createElement("h3", { className: "font-display font-black text-xl text-white leading-tight" }, t(selectedAdventOffer.title, selectedAdventOffer.titleEn)))));
+                        })(),
                         React.createElement("p", { className: "text-xs sm:text-sm text-zinc-300 leading-relaxed bg-black/35 border border-zinc-800 rounded-2xl p-3.5" },
                             t(selectedAdventOffer.description, selectedAdventOffer.descriptionEn),
                             selectedAdventOffer.minOrder > 0 && (React.createElement("span", { className: "block mt-2 text-xs font-bold text-[#ffee00]" }, t(`Ordine minimo: €${Number(selectedAdventOffer.minOrder).toFixed(2)}`, `Minimum order: €${Number(selectedAdventOffer.minOrder).toFixed(2)}`)))),
