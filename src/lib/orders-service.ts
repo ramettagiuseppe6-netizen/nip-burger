@@ -4,7 +4,7 @@ import { AuthUser } from './auth';
 import { ensureDbReady, getMemoryState, getPool, MemoryOrderRow, secureCompare, withPgTransaction } from './db';
 import { sendOrderConfirmationEmail } from './email';
 import { getRawSiteConfig } from './catalog';
-import { resolveActiveAdventOffer } from './advent';
+import { AdventEvaluatedCartItem, resolveActiveAdventOffer } from './advent';
 import { getStripeClient } from './stripe';
 import {
   applyStoreMultiplier,
@@ -150,6 +150,231 @@ export async function getSlotAvailability(storeId: string) {
   };
 }
 
+async function verifyAndPriceCartItems(
+  sid: string,
+  rawItems: any[],
+  mode: 'postgres' | 'memory'
+): Promise<
+  | {
+      error: string;
+    }
+  | {
+      verifiedItems: any[];
+      adventItems: AdventEvaluatedCartItem[];
+      subtotal: number;
+    }
+> {
+  const mult = STORE_MULTIPLIERS[sid] ?? 1.0;
+  const unavail: string[] = [];
+  const verifiedItems: any[] = [];
+  const adventItems: AdventEvaluatedCartItem[] = [];
+  let subtotal = 0;
+
+  let productLookupById: Record<string, any> = {};
+  let productLookupByName: Record<string, any> = {};
+  let storePriceOverrides: Record<string, number> = {};
+  let storeAvailability: Record<string, boolean> = {};
+
+  if (mode === 'postgres') {
+    const pool = getPool()!;
+    const [prodRes, priceRes, invRes] = await Promise.all([
+      pool.query<Record<string, any>>('SELECT * FROM products'),
+      pool.query<{ product_id: string; price: number }>(
+        'SELECT product_id, price FROM store_product_prices WHERE store_id = $1',
+        [sid]
+      ),
+      pool.query<{ product_id: string; is_available: number }>(
+        'SELECT product_id, is_available FROM store_inventory WHERE store_id = $1',
+        [sid]
+      ),
+    ]);
+    for (const r of prodRes.rows) {
+      productLookupById[r.id] = r;
+      productLookupByName[String(r.name || '')] = r;
+    }
+    for (const r of priceRes.rows) {
+      storePriceOverrides[r.product_id] = Number(r.price);
+    }
+    for (const r of invRes.rows) {
+      storeAvailability[r.product_id] = Number(r.is_available) === 1;
+    }
+  } else {
+    const mem = getMemoryState();
+    for (const p of mem.products) {
+      productLookupById[p.id] = p;
+      productLookupByName[String(p.name || '')] = p;
+      const sp = mem.storePrices[p.id]?.[sid];
+      if (sp) storePriceOverrides[p.id] = Number(sp);
+    }
+    storeAvailability = { ...(mem.storeInventory[sid] || {}) };
+  }
+
+  for (const item of rawItems) {
+    const pid = String(item?.id || item?.productId || '').trim();
+    const pRow = (pid ? productLookupById[pid] : null) || productLookupByName[String(item?.name || '')];
+    if (!pRow) {
+      return { error: `Prodotto non trovato nel catalogo: ${String(item?.name || pid).slice(0, 60)}` };
+    }
+
+    const resolvedPid = String(pRow.id);
+    const pName = String(pRow.name);
+    if (resolvedPid in storeAvailability && !storeAvailability[resolvedPid]) {
+      unavail.push(pName);
+    }
+
+    const qty = Math.min(Math.max(Number.parseInt(String(item?.quantity || 1), 10) || 1, 1), 20);
+    const extras: string[] = Array.isArray(item?.extras) ? item.extras.slice(0, 12).map(String) : [];
+    const baseRawPrice = Number(pRow.base_price ?? pRow.price ?? pRow.basePrice ?? 0);
+    const baseP =
+      resolvedPid in storePriceOverrides
+        ? storePriceOverrides[resolvedPid]
+        : applyStoreMultiplier(baseRawPrice, mult);
+
+    const category = String(pRow.category || '');
+    const isCombo = category === 'combo';
+    const hasBurgerOpts = isCombo || category === 'burgers';
+
+    const friesLabel = isCombo ? String(item?.friesOption || '') : '';
+    const friesP =
+      isCombo && friesLabel && friesLabel in MENU_FRIES_OPTIONS
+        ? applyStoreMultiplier(MENU_FRIES_OPTIONS[friesLabel], mult)
+        : 0;
+
+    const drinkLabel = isCombo ? String(item?.drinkOption || '') : '';
+    const drinkP =
+      isCombo && drinkLabel && drinkLabel in MENU_DRINK_OPTIONS
+        ? applyStoreMultiplier(MENU_DRINK_OPTIONS[drinkLabel], mult)
+        : 0;
+
+    const sizeOpts: Array<{ label: string; priceDelta?: number }> = Array.isArray(pRow.sizeOptions)
+      ? pRow.sizeOptions
+      : parseJsonSafe(pRow.size_options_json, []);
+    const matchedSize = sizeOpts.find((s) => s.label === item?.size);
+    const sizeP = matchedSize ? applyStoreMultiplier(Number(matchedSize.priceDelta || 0), mult) : 0;
+
+    const dietLabel = hasBurgerOpts ? String(item?.dietOption || '') : '';
+    const dietP =
+      hasBurgerOpts && dietLabel && dietLabel in BURGER_DIET_OPTIONS
+        ? applyStoreMultiplier(BURGER_DIET_OPTIONS[dietLabel], mult)
+        : 0;
+
+    const dbExtras: Array<{ name: string; price?: number }> = Array.isArray(pRow.extraToppings)
+      ? pRow.extraToppings
+      : parseJsonSafe(pRow.extra_toppings_json, []);
+
+    let extrasCost = 0;
+    for (const extraName of extras) {
+      const found = dbExtras.find((ex) => ex.name === extraName);
+      if (found) {
+        extrasCost += applyStoreMultiplier(Number(found.price || 0), mult);
+      } else if (hasBurgerOpts && extraName in BURGER_EXTRAS) {
+        extrasCost += applyStoreMultiplier(BURGER_EXTRAS[extraName], mult);
+      }
+    }
+
+    const unitPrice = Math.round((baseP + friesP + drinkP + sizeP + dietP + extrasCost) * 100) / 100;
+    const lineTotal = Math.round(unitPrice * qty * 100) / 100;
+    subtotal = Math.round((subtotal + lineTotal) * 100) / 100;
+
+    verifiedItems.push({
+      id: resolvedPid,
+      name: pName,
+      price: unitPrice,
+      quantity: qty,
+      friesOption: isCombo ? item?.friesOption || 'Classiche' : null,
+      drinkOption: isCombo
+        ? item?.drinkOption && String(item.drinkOption) in MENU_DRINK_OPTIONS
+          ? item.drinkOption
+          : 'Coca Cola'
+        : null,
+      size: item?.size ?? null,
+      dietOption: hasBurgerOpts ? item?.dietOption || 'Classico' : null,
+      extras,
+      removed: Array.isArray(item?.removed) ? item.removed.slice(0, 10).map(String) : [],
+      notes: String(item?.notes || '').slice(0, 150),
+    });
+
+    adventItems.push({
+      id: resolvedPid,
+      name: pName,
+      category,
+      basePrice: baseP,
+      unitPrice,
+      quantity: qty,
+    });
+  }
+
+  if (unavail.length > 0) {
+    return { error: `I seguenti prodotti sono esauriti presso questa sede: ${unavail.join(', ')}` };
+  }
+
+  return { verifiedItems, adventItems, subtotal };
+}
+
+export async function validateAdventPromoServer(params: Record<string, any>) {
+  const sid = normalizeStoreId(params?.storeId) || 'catania';
+  const orderType: 'asporto' | 'domicilio' = params?.orderType === 'domicilio' ? 'domicilio' : 'asporto';
+  const scheduledSlot = params?.scheduledSlot ? String(params.scheduledSlot).trim() : null;
+  const promoCode = String(params?.promoCode || '').trim().toUpperCase();
+  const rawItems = Array.isArray(params?.items) ? params.items : [];
+
+  const mode = await ensureDbReady();
+  let subtotal = 0;
+  let adventItems: AdventEvaluatedCartItem[] = [];
+  if (rawItems.length > 0) {
+    const priced = await verifyAndPriceCartItems(sid, rawItems, mode);
+    if ('error' in priced) {
+      return { valid: false, error: priced.error, subtotal: 0, discount: 0, freeDelivery: false, deliveryFee: 0, total: 0 };
+    }
+    subtotal = priced.subtotal;
+    adventItems = priced.adventItems;
+  }
+
+  const now = new Date();
+  const rawCfg = await getRawSiteConfig();
+  const promoRes = resolveActiveAdventOffer(
+    rawCfg.adventCalendar,
+    promoCode,
+    adventItems,
+    subtotal,
+    orderType,
+    scheduledSlot,
+    now
+  );
+
+  const deliveryFee =
+    promoRes.applied && promoRes.freeDelivery
+      ? 0.0
+      : orderType === 'domicilio'
+        ? subtotal >= 25.0
+          ? 0.0
+          : 2.5
+        : 0.0;
+
+  if (!promoRes.applied) {
+    return {
+      valid: false,
+      error: promoRes.error,
+      subtotal,
+      discount: 0,
+      freeDelivery: false,
+      deliveryFee,
+      total: Math.max(0, Math.round((subtotal + deliveryFee) * 100) / 100),
+    };
+  }
+
+  const total = Math.max(0, Math.round((subtotal - promoRes.discount + deliveryFee) * 100) / 100);
+  return {
+    valid: true,
+    offer: promoRes.offer,
+    subtotal,
+    discount: promoRes.discount,
+    freeDelivery: promoRes.freeDelivery,
+    deliveryFee,
+    total,
+  };
+}
+
 export async function createOrder(params: Record<string, any>, originBaseUrl?: string) {
   const sid = normalizeStoreId(params?.storeId);
   if (!sid) return { error: 'Sede non valida' };
@@ -257,147 +482,27 @@ export async function createOrder(params: Record<string, any>, originBaseUrl?: s
   const rawItems = Array.isArray(params.items) ? params.items : [];
   if (rawItems.length === 0) return { error: 'Carrello vuoto' };
 
-  const mult = STORE_MULTIPLIERS[sid] ?? 1.0;
-  const unavail: string[] = [];
-  const verifiedItems: any[] = [];
-  let subtotal = 0;
-
-  // Lookup catalog & store inventory/prices
-  let productLookupById: Record<string, any> = {};
-  let productLookupByName: Record<string, any> = {};
-  let storePriceOverrides: Record<string, number> = {};
-  let storeAvailability: Record<string, boolean> = {};
-
-  if (mode === 'postgres') {
-    const pool = getPool()!;
-    const [prodRes, priceRes, invRes] = await Promise.all([
-      pool.query<Record<string, any>>('SELECT * FROM products'),
-      pool.query<{ product_id: string; price: number }>(
-        'SELECT product_id, price FROM store_product_prices WHERE store_id = $1',
-        [sid]
-      ),
-      pool.query<{ product_id: string; is_available: number }>(
-        'SELECT product_id, is_available FROM store_inventory WHERE store_id = $1',
-        [sid]
-      ),
-    ]);
-    for (const r of prodRes.rows) {
-      productLookupById[r.id] = r;
-      productLookupByName[String(r.name || '')] = r;
-    }
-    for (const r of priceRes.rows) {
-      storePriceOverrides[r.product_id] = Number(r.price);
-    }
-    for (const r of invRes.rows) {
-      storeAvailability[r.product_id] = Number(r.is_available) === 1;
-    }
-  } else {
-    const mem = getMemoryState();
-    for (const p of mem.products) {
-      productLookupById[p.id] = p;
-      productLookupByName[String(p.name || '')] = p;
-      const sp = mem.storePrices[p.id]?.[sid];
-      if (sp) storePriceOverrides[p.id] = Number(sp);
-    }
-    storeAvailability = { ...(mem.storeInventory[sid] || {}) };
+  const pricedCart = await verifyAndPriceCartItems(sid, rawItems, mode);
+  if ('error' in pricedCart) {
+    return { error: pricedCart.error };
   }
+  const { verifiedItems, adventItems, subtotal } = pricedCart;
 
-  for (const item of rawItems) {
-    const pid = String(item?.id || '').trim();
-    const pRow = (pid ? productLookupById[pid] : null) || productLookupByName[String(item?.name || '')];
-    if (!pRow) {
-      return { error: `Prodotto non trovato nel catalogo: ${String(item?.name || pid).slice(0, 60)}` };
-    }
-
-    const resolvedPid = String(pRow.id);
-    const pName = String(pRow.name);
-    if (resolvedPid in storeAvailability && !storeAvailability[resolvedPid]) {
-      unavail.push(pName);
-    }
-
-    const qty = Math.min(Math.max(Number.parseInt(String(item?.quantity || 1), 10) || 1, 1), 20);
-    const extras: string[] = Array.isArray(item?.extras) ? item.extras.slice(0, 12).map(String) : [];
-    const baseRawPrice = Number(pRow.base_price ?? pRow.price ?? pRow.basePrice ?? 0);
-    const baseP =
-      resolvedPid in storePriceOverrides
-        ? storePriceOverrides[resolvedPid]
-        : applyStoreMultiplier(baseRawPrice, mult);
-
-    const category = String(pRow.category || '');
-    const isCombo = category === 'combo';
-    const hasBurgerOpts = isCombo || category === 'burgers';
-
-    const friesLabel = isCombo ? String(item?.friesOption || '') : '';
-    const friesP =
-      isCombo && friesLabel && friesLabel in MENU_FRIES_OPTIONS
-        ? applyStoreMultiplier(MENU_FRIES_OPTIONS[friesLabel], mult)
-        : 0;
-
-    const drinkLabel = isCombo ? String(item?.drinkOption || '') : '';
-    const drinkP =
-      isCombo && drinkLabel && drinkLabel in MENU_DRINK_OPTIONS
-        ? applyStoreMultiplier(MENU_DRINK_OPTIONS[drinkLabel], mult)
-        : 0;
-
-    const sizeOpts: Array<{ label: string; priceDelta?: number }> = Array.isArray(pRow.sizeOptions)
-      ? pRow.sizeOptions
-      : parseJsonSafe(pRow.size_options_json, []);
-    const matchedSize = sizeOpts.find((s) => s.label === item?.size);
-    const sizeP = matchedSize ? applyStoreMultiplier(Number(matchedSize.priceDelta || 0), mult) : 0;
-
-    const dietLabel = hasBurgerOpts ? String(item?.dietOption || '') : '';
-    const dietP =
-      hasBurgerOpts && dietLabel && dietLabel in BURGER_DIET_OPTIONS
-        ? applyStoreMultiplier(BURGER_DIET_OPTIONS[dietLabel], mult)
-        : 0;
-
-    const dbExtras: Array<{ name: string; price?: number }> = Array.isArray(pRow.extraToppings)
-      ? pRow.extraToppings
-      : parseJsonSafe(pRow.extra_toppings_json, []);
-
-    let extrasCost = 0;
-    for (const extraName of extras) {
-      const found = dbExtras.find((ex) => ex.name === extraName);
-      if (found) {
-        extrasCost += applyStoreMultiplier(Number(found.price || 0), mult);
-      } else if (hasBurgerOpts && extraName in BURGER_EXTRAS) {
-        extrasCost += applyStoreMultiplier(BURGER_EXTRAS[extraName], mult);
-      }
-    }
-
-    const unitPrice = Math.round((baseP + friesP + drinkP + sizeP + dietP + extrasCost) * 100) / 100;
-    const lineTotal = Math.round(unitPrice * qty * 100) / 100;
-    subtotal = Math.round((subtotal + lineTotal) * 100) / 100;
-
-    verifiedItems.push({
-      id: resolvedPid,
-      name: pName,
-      price: unitPrice,
-      quantity: qty,
-      friesOption: isCombo ? item?.friesOption || 'Classiche' : null,
-      drinkOption: isCombo
-        ? item?.drinkOption && String(item.drinkOption) in MENU_DRINK_OPTIONS
-          ? item.drinkOption
-          : 'Coca Cola'
-        : null,
-      size: item?.size ?? null,
-      dietOption: hasBurgerOpts ? item?.dietOption || 'Classico' : null,
-      extras,
-      removed: Array.isArray(item?.removed) ? item.removed.slice(0, 10).map(String) : [],
-      notes: String(item?.notes || '').slice(0, 150),
-    });
-  }
-
-  if (unavail.length > 0) {
-    return { error: `I seguenti prodotti sono esauriti presso questa sede: ${unavail.join(', ')}` };
-  }
-
+  const normalizedSlot = isScheduled ? normalizeSlotLabel(params.scheduledSlot) : null;
   const promoCode = String(params.promoCode || '').trim().toUpperCase();
   let discount = 0;
   let freeDeliveryFromPromo = false;
   if (promoCode) {
     const rawCfg = await getRawSiteConfig();
-    const promoRes = resolveActiveAdventOffer(rawCfg.adventCalendar, promoCode, subtotal, orderType, now);
+    const promoRes = resolveActiveAdventOffer(
+      rawCfg.adventCalendar,
+      promoCode,
+      adventItems,
+      subtotal,
+      orderType,
+      normalizedSlot,
+      now
+    );
     if (!promoRes.applied) {
       return { error: promoRes.error };
     }
@@ -413,7 +518,6 @@ export async function createOrder(params: Record<string, any>, originBaseUrl?: s
   const total = Math.max(0, Math.round((subtotal - discount + deliveryFee) * 100) / 100);
   const orderId = `NIP-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
   const trackingToken = crypto.randomBytes(16).toString('hex');
-  const normalizedSlot = isScheduled ? normalizeSlotLabel(params.scheduledSlot) : null;
   const romeToday = getRomeNow(now).dateStr;
   const createdAtIso = now.toISOString();
 

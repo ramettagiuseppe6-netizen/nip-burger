@@ -437,6 +437,44 @@ async function seedPostgresSchemaAndData(client: PoolClient): Promise<void> {
         ]
       );
     }
+  } else {
+    const jb = INITIAL_PRODUCTS_SEED.find((p) => p.id === 'jalapeno-bites');
+    if (jb) {
+      await client.query(
+        `INSERT INTO products (
+          id, name, tagline, category, description, base_price, image, is_spicy, is_popular, sort_order,
+          badge, badge_color, calories, available, removable_ingredients_json, extra_toppings_json,
+          size_options_json, allergens_json, haccp_note, is_gta, patty_lock
+        ) VALUES (
+          $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
+          $11, $12, $13, $14, $15, $16,
+          $17, $18, $19, $20, $21
+        ) ON CONFLICT (id) DO NOTHING`,
+        [
+          jb.id,
+          String(jb.name || ''),
+          String(jb.tagline || ''),
+          String(jb.category || 'sides'),
+          String(jb.description || ''),
+          Number(jb.price ?? 4.5),
+          String(jb.image || ''),
+          0,
+          0,
+          25,
+          String(jb.badge || ''),
+          String(jb.badgeColor || ''),
+          '',
+          1,
+          JSON.stringify(jb.removableIngredients || []),
+          JSON.stringify(jb.extraToppings || []),
+          JSON.stringify(jb.sizeOptions || []),
+          JSON.stringify(jb.allergens || []),
+          String(jb.haccpNote || ''),
+          0,
+          null,
+        ]
+      );
+    }
   }
 
   // Seed site_config if missing

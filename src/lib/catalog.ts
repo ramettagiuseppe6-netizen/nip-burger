@@ -3,7 +3,7 @@ import { ensureDbReady, getMemoryState, getPool, withPgTransaction } from './db'
 import { DEFAULT_INSTAGRAM_POSTS } from './default-data';
 import { getStripeClient } from './stripe';
 import { normalizeStoreId } from './store-schedules';
-import { normalizeAdventCalendarConfig } from './advent';
+import { normalizeAdventCalendarConfig, redactAdventConfigForPublic, getServerAdventTimeSnapshot } from './advent';
 
 function parseJsonSafe<T>(val: string | null | undefined, fallback: T): T {
   if (!val) return fallback;
@@ -79,10 +79,12 @@ export async function getRawSiteConfig(): Promise<Record<string, any>> {
   return JSON.parse(JSON.stringify(getMemoryState().siteConfig || {}));
 }
 
-export async function getPublicSiteConfig(): Promise<Record<string, any>> {
+export async function getPublicSiteConfig(isAdmin = false): Promise<Record<string, any>> {
   const raw = await getRawSiteConfig();
   const safe = redactPublicConfig(raw);
-  safe.adventCalendar = normalizeAdventCalendarConfig(raw.adventCalendar);
+  const now = new Date();
+  safe.adventCalendar = redactAdventConfigForPublic(raw.adventCalendar, now, isAdmin);
+  safe.adventServerTime = getServerAdventTimeSnapshot(now);
   safe.onlinePaymentsEnabled = Boolean(getStripeClient());
   return safe;
 }
@@ -149,7 +151,7 @@ export async function updateSiteConfig(
     getMemoryState().siteConfig = merged;
   }
 
-  return { success: true, config: redactPublicConfig(merged) };
+  return { success: true, config: await getPublicSiteConfig(true) };
 }
 
 export async function getStores() {

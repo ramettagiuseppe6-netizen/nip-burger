@@ -1539,6 +1539,32 @@ const INITIAL_PRODUCTS = [
         "haccpNote": "Doratura su piastra rovente"
     },
     {
+        "id": "jalapeno-bites",
+        "category": "sides",
+        "name": "Jalapeno Bites",
+        "tagline": "Bocconcini croccanti con formaggio fuso e jalapeño",
+        "description": "Croccanti pepite panate ripiene di formaggio fuso e jalapeño piccante.",
+        "price": 4.5,
+        "badge": "SPICY",
+        "badgeColor": "bg-emerald-600 text-white font-black",
+        "available": true,
+        "image": "/uploads/burger_1795615463_13336342.jpg",
+        "removableIngredients": [],
+        "extraToppings": [],
+        "sizeOptions": [
+            {
+                "label": "Porzione Standard",
+                "priceDelta": 0,
+                "default": true
+            }
+        ],
+        "allergens": [
+            "🌾 Glutine",
+            "🥛 Latte & Lattosio"
+        ],
+        "haccpNote": "Friggitrice dedicata con olio altoleico"
+    },
+    {
         "id": "corn-dog",
         "category": "sides",
         "name": "Corn Dog Home Made",
@@ -3011,34 +3037,35 @@ const INITIAL_SITE_CONFIG = {
     }, {}),
     adventCalendar: {
         enabled: true,
-        eyebrow: 'SPECIALE DICEMBRE • 1 – 24 DICEMBRE',
-        title: "Calendario dell'Avvento",
-        subtitle: 'Ogni giorno fino a Natale una sorpresa esclusiva sulle nostre smash. Apri la casella di oggi e applica il codice in cassa.',
+        eyebrow: 'SPECIALE DICEMBRE • 1 – 25 DICEMBRE',
+        title: "Il Calendario dell'Avvento di Nip",
+        subtitle: 'Ogni giorno fino a Natale una promo speciale per te! Le caselle seguono l’orario ufficiale italiano del server.',
         offers: [
-            { day: 1, badge: 'DAY 01', title: '-10% Primo Giorno', titleEn: '-10% Day One', description: 'Inaugura dicembre con il 10% di sconto su tutto il menù.', descriptionEn: 'Kick off December with 10% off the entire menu.', promoCode: 'AVVENTO01', discountType: 'percent', discountValue: 10, minOrder: 0 },
-            { day: 2, badge: 'OGGI • SPECIAL', title: '-15% su Tutto il Menù', titleEn: '-15% Storewide', description: 'Solo oggi: 15% di sconto immediato su burger, combo e sfizi, senza minimo d’ordine.', descriptionEn: 'Today only: instant 15% off burgers, combos and sides with no minimum spend.', promoCode: 'AVVENTO02', discountType: 'percent', discountValue: 15, minOrder: 0, highlight: true },
-            { day: 3, badge: 'DAY 03', title: '-2,00€ sul tuo Smash', titleEn: '€2.00 Off Your Smash', description: 'Risparmia 2€ su qualsiasi ordine a partire da 14€.', descriptionEn: 'Save €2 on any order starting from €14.', promoCode: 'AVVENTO03', discountType: 'fixed', discountValue: 2, minOrder: 14 },
-            { day: 4, badge: 'DAY 04', title: 'Rider Delivery Gratis', titleEn: 'Free Rider Delivery', description: 'Consegna a domicilio gratuita oggi su tutte le botteghe attive.', descriptionEn: 'Free home delivery today across all open stores.', promoCode: 'AVVENTO04', discountType: 'free_delivery', discountValue: 0, minOrder: 0 },
-            { day: 5, badge: 'DAY 05', title: '-15% Ordine Serale', titleEn: '-15% Dinner Treat', description: '15% di sconto valido su ordini da almeno 15€.', descriptionEn: '15% off valid on orders of €15 or more.', promoCode: 'AVVENTO05', discountType: 'percent', discountValue: 15, minOrder: 15 },
-            { day: 6, badge: 'WEEKEND DROP', title: '-3,00€ Festa Smash', titleEn: '€3.00 Smash Feast', description: '3€ di sconto immediato su ordini a partire da 18€.', descriptionEn: 'Instant €3 off on orders from €18.', promoCode: 'AVVENTO06', discountType: 'fixed', discountValue: 3, minOrder: 18, highlight: true },
-            { day: 7, badge: 'DAY 07', title: 'Consegna Zero Spese', titleEn: 'Zero Delivery Fee', description: 'Ordina a domicilio senza costi di spedizione.', descriptionEn: 'Order delivery with zero shipping fees.', promoCode: 'AVVENTO07', discountType: 'free_delivery', discountValue: 0, minOrder: 0 },
-            { day: 8, badge: 'IMMACOLATA', title: '-20% Festa dell’8', titleEn: '-20% Holiday Special', description: 'Speciale 8 Dicembre: 20% di sconto da almeno 16€.', descriptionEn: 'Dec 8 Special: 20% off orders from €16.', promoCode: 'AVVENTO08', discountType: 'percent', discountValue: 20, minOrder: 16, highlight: true },
-            { day: 9, badge: 'DAY 09', title: '-1,50€ Pausa Smash', titleEn: '€1.50 Off Break', description: '1,50€ di sconto immediato su qualunque ordine.', descriptionEn: 'Instant €1.50 off any order.', promoCode: 'AVVENTO09', discountType: 'fixed', discountValue: 1.5, minOrder: 10 },
-            { day: 10, badge: 'DAY 10', title: '-12% Meta Mese', titleEn: '-12% Mid-Month', description: '12% di sconto valido per tutta la giornata senza minimo.', descriptionEn: '12% off all day with no minimum spend.', promoCode: 'AVVENTO10', discountType: 'percent', discountValue: 12, minOrder: 0 },
-            { day: 11, badge: 'DAY 11', title: 'Rider Gratis Oggi', titleEn: 'Free Delivery Today', description: 'Spedizione con rider gratuita su qualsiasi ordine a domicilio.', descriptionEn: 'Complimentary rider delivery on any home order.', promoCode: 'AVVENTO11', discountType: 'free_delivery', discountValue: 0, minOrder: 0 },
-            { day: 12, badge: 'DAY 12', title: '-2,50€ Combo Box', titleEn: '€2.50 Off Combos', description: '2,50€ di sconto su ordini a partire da 15€.', descriptionEn: '€2.50 off orders starting at €15.', promoCode: 'AVVENTO12', discountType: 'fixed', discountValue: 2.5, minOrder: 15 },
-            { day: 13, badge: 'SANTA LUCIA', title: '-18% Santa Lucia', titleEn: '-18% St. Lucia Day', description: 'Festeggia Santa Lucia con il 18% di sconto sul tuo carrello.', descriptionEn: 'Celebrate St. Lucia with 18% off your cart.', promoCode: 'AVVENTO13', discountType: 'percent', discountValue: 18, minOrder: 12, highlight: true },
-            { day: 14, badge: 'DAY 14', title: '-2,00€ Smash Night', titleEn: '€2.00 Smash Night', description: '2€ di sconto valido tutto il giorno da 12€ in su.', descriptionEn: '€2 off all day from €12 up.', promoCode: 'AVVENTO14', discountType: 'fixed', discountValue: 2, minOrder: 12 },
-            { day: 15, badge: 'DAY 15', title: '-15% di Metà Avvento', titleEn: '-15% Halfway Gift', description: '15% di sconto sul menù completo, senza minimo.', descriptionEn: '15% off the full menu, no minimum.', promoCode: 'AVVENTO15', discountType: 'percent', discountValue: 15, minOrder: 0 },
-            { day: 16, badge: 'DAY 16', title: 'Rider Senza Costi', titleEn: 'No Rider Fee', description: 'Oggi la consegna a domicilio te la offriamo noi.', descriptionEn: 'Today home delivery is on us.', promoCode: 'AVVENTO16', discountType: 'free_delivery', discountValue: 0, minOrder: 0 },
-            { day: 17, badge: 'DAY 17', title: '-3,00€ Ordine Coppia', titleEn: '€3.00 Duo Deal', description: '3€ di sconto immediato su ordini a partire da 20€.', descriptionEn: '€3 instant discount on orders from €20.', promoCode: 'AVVENTO17', discountType: 'fixed', discountValue: 3, minOrder: 20 },
-            { day: 18, badge: 'DAY 18', title: '-15% Friday Smash', titleEn: '-15% Friday Smash', description: 'Inizia il weekend con il 15% di sconto da 14€.', descriptionEn: 'Start the weekend with 15% off from €14.', promoCode: 'AVVENTO18', discountType: 'percent', discountValue: 15, minOrder: 14 },
-            { day: 19, badge: 'DAY 19', title: '-4,00€ Crew Box', titleEn: '€4.00 Crew Box', description: '4€ di sconto su ordini di gruppo da almeno 25€.', descriptionEn: '€4 off group orders of €25 or more.', promoCode: 'AVVENTO19', discountType: 'fixed', discountValue: 4, minOrder: 25 },
-            { day: 20, badge: 'COUNTDOWN -4', title: '-20% Domenica Gold', titleEn: '-20% Golden Sunday', description: '20% di sconto speciale della domenica su ordini da 15€.', descriptionEn: 'Special Sunday 20% off on orders from €15.', promoCode: 'AVVENTO20', discountType: 'percent', discountValue: 20, minOrder: 15, highlight: true },
-            { day: 21, badge: 'DAY 21', title: 'Delivery Gratis', titleEn: 'Free Delivery', description: 'Consegna a domicilio gratuita tutto il giorno.', descriptionEn: 'Free home delivery all day long.', promoCode: 'AVVENTO21', discountType: 'free_delivery', discountValue: 0, minOrder: 0 },
-            { day: 22, badge: 'DAY 22', title: '-3,50€ Sprint Natalizio', titleEn: '€3.50 Holiday Sprint', description: '3,50€ di sconto su ordini a partire da 18€.', descriptionEn: '€3.50 off orders starting from €18.', promoCode: 'AVVENTO22', discountType: 'fixed', discountValue: 3.5, minOrder: 18 },
-            { day: 23, badge: 'ANTIVIGILIA', title: '-20% Antivigilia', titleEn: '-20% Eve-Eve', description: 'Ultimo giorno prima della Vigilia con 20% di sconto su tutto.', descriptionEn: 'Last stop before Christmas Eve: 20% off everything.', promoCode: 'AVVENTO23', discountType: 'percent', discountValue: 20, minOrder: 12, highlight: true },
-            { day: 24, badge: 'VIGILIA • FINALE', title: '-25% Gran Finale Natale', titleEn: '-25% Christmas Finale', description: 'Il regalo più grande di NIP: 25% di sconto su tutto per celebrare la Vigilia.', descriptionEn: 'NIP’s biggest gift: 25% off storewide for Christmas Eve.', promoCode: 'AVVENTO24', discountType: 'percent', discountValue: 25, minOrder: 0, highlight: true }
+            { day: 1, badge: '1 DICEMBRE', title: 'Classic a 5€', titleEn: 'Classic Burger €5', description: "Solo il 1° Dicembre: ordina un Nip's Classic Smash al prezzo speciale di 5€.", descriptionEn: "Dec 1 only: grab a Nip's Classic Smash for just €5.", promoCode: 'AVVENTO01', discountType: 'fixed_item_price', discountValue: 5, minOrder: 0, targetProductIds: ['nip-classic-smash'], targetPrice: 5, timeWindow: 'all' },
+            { day: 2, badge: '2 DICEMBRE', title: 'Chicken a 6€', titleEn: 'Chicken Burger €6', description: "Solo oggi 2 Dicembre: Nip's Smash Chicken in promo speciale a soli 6€!", descriptionEn: "Today only Dec 2: Nip's Smash Chicken at the special €6 price!", promoCode: 'AVVENTO02', discountType: 'fixed_item_price', discountValue: 6, minOrder: 0, targetProductIds: ['nip-smash-chicken'], targetPrice: 6, timeWindow: 'all' },
+            { day: 3, badge: '3 DICEMBRE', title: 'Horse a 6€', titleEn: 'Horse Burger €6', description: "Solo il 3 Dicembre: Nip's Smash Horse al prezzo esclusivo di 6€.", descriptionEn: "Dec 3 only: Nip's Smash Horse for an exclusive €6.", promoCode: 'AVVENTO03', discountType: 'fixed_item_price', discountValue: 6, minOrder: 0, targetProductIds: ['nip-smash-horse'], targetPrice: 6, timeWindow: 'all' },
+            { day: 4, badge: '4 DICEMBRE', title: 'Bibita OMAGGIO', titleEn: 'FREE Drink', description: 'Se prendi un panino ricevi una bibita in lattina o acqua in OMAGGIO!', descriptionEn: 'Get a FREE drink with any burger in your order!', promoCode: 'AVVENTO04', discountType: 'free_item_with_req', discountValue: 0, minOrder: 0, targetCategory: 'drinks', requiredCategory: 'burgers_or_combo', timeWindow: 'all' },
+            { day: 5, badge: '5 DICEMBRE', title: 'Corn Dog OMAGGIO', titleEn: 'FREE Corn Dog', description: 'Se prendi un panino oggi il Corn Dog Home Made è in OMAGGIO!', descriptionEn: 'Get a FREE Corn Dog Home Made when you order any burger!', promoCode: 'AVVENTO05', discountType: 'free_item_with_req', discountValue: 0, minOrder: 0, targetProductIds: ['corn-dog'], requiredCategory: 'burgers_or_combo', timeWindow: 'all' },
+            { day: 6, badge: '6 DICEMBRE', title: 'Smoke a 6€', titleEn: 'Smoke Burger €6', description: "Solo il 6 Dicembre: Nip's Smash Smoke a soli 6€.", descriptionEn: "Dec 6 only: Nip's Smash Smoke for just €6.", promoCode: 'AVVENTO06', discountType: 'fixed_item_price', discountValue: 6, minOrder: 0, targetProductIds: ['nip-smash-smoke'], targetPrice: 6, timeWindow: 'all' },
+            { day: 7, badge: '7 DICEMBRE', title: 'Fries OMAGGIO', titleEn: 'FREE Fries', description: 'Se prendi un panino ricevi le Classic Crispy Fries in OMAGGIO!', descriptionEn: 'Enjoy FREE Classic Crispy Fries with any burger!', promoCode: 'AVVENTO07', discountType: 'free_item_with_req', discountValue: 0, minOrder: 0, targetProductIds: ['classic-crispy-fries'], requiredCategory: 'burgers_or_combo', timeWindow: 'all' },
+            { day: 8, badge: '8 DICEMBRE', title: 'Oklahoma a 6€', titleEn: 'Oklahoma €6', description: "Festa dell'Immacolata: Nip's Oklahoma in promozione a 6€!", descriptionEn: "Holiday Special: Nip's Oklahoma Smash for just €6!", promoCode: 'AVVENTO08', discountType: 'fixed_item_price', discountValue: 6, minOrder: 0, targetProductIds: ['nip-oklahoma'], targetPrice: 6, timeWindow: 'all', highlight: true },
+            { day: 9, badge: '9 DICEMBRE', title: 'Classic a 5€', titleEn: 'Classic Burger €5', description: "Torna l'offerta amata: Nip's Classic Smash a soli 5€.", descriptionEn: "Fan favorite is back: Nip's Classic Smash for €5.", promoCode: 'AVVENTO09', discountType: 'fixed_item_price', discountValue: 5, minOrder: 0, targetProductIds: ['nip-classic-smash'], targetPrice: 5, timeWindow: 'all' },
+            { day: 10, badge: '10 DICEMBRE', title: 'Chicken a 6€', titleEn: 'Chicken Burger €6', description: "Solo il 10 Dicembre: Nip's Smash Chicken a 6€.", descriptionEn: "Dec 10 only: Nip's Smash Chicken for €6.", promoCode: 'AVVENTO10', discountType: 'fixed_item_price', discountValue: 6, minOrder: 0, targetProductIds: ['nip-smash-chicken'], targetPrice: 6, timeWindow: 'all' },
+            { day: 11, badge: '11 DICEMBRE', title: 'Horse a 6€', titleEn: 'Horse Burger €6', description: "Solo l'11 Dicembre: Nip's Smash Horse a 6€.", descriptionEn: "Dec 11 only: Nip's Smash Horse for €6.", promoCode: 'AVVENTO11', discountType: 'fixed_item_price', discountValue: 6, minOrder: 0, targetProductIds: ['nip-smash-horse'], targetPrice: 6, timeWindow: 'all' },
+            { day: 12, badge: '12 DICEMBRE', title: 'Bibita OMAGGIO', titleEn: 'FREE Drink', description: 'Se prendi un panino ricevi una bibita in OMAGGIO nel tuo ordine!', descriptionEn: 'Get a FREE drink with any burger today!', promoCode: 'AVVENTO12', discountType: 'free_item_with_req', discountValue: 0, minOrder: 0, targetCategory: 'drinks', requiredCategory: 'burgers_or_combo', timeWindow: 'all' },
+            { day: 13, badge: '13 DICEMBRE', title: 'Pop Spicy OMAGGIO', titleEn: 'FREE Pop Spicy', description: 'Speciale Santa Lucia: se prendi un panino hai Pop Chicken Spicy 6PZ in OMAGGIO!', descriptionEn: 'Order any burger and get Pop Chicken Spicy 6PC FREE!', promoCode: 'AVVENTO13', discountType: 'free_item_with_req', discountValue: 0, minOrder: 0, targetProductIds: ['pop-chicken-spicy'], requiredCategory: 'burgers_or_combo', timeWindow: 'all', highlight: true },
+            { day: 14, badge: '14 DICEMBRE', title: 'Smoke a 6€', titleEn: 'Smoke Burger €6', description: "Solo il 14 Dicembre: Nip's Smash Smoke in offerta a 6€.", descriptionEn: "Dec 14 only: Nip's Smash Smoke on promo for €6.", promoCode: 'AVVENTO14', discountType: 'fixed_item_price', discountValue: 6, minOrder: 0, targetProductIds: ['nip-smash-smoke'], targetPrice: 6, timeWindow: 'all' },
+            { day: 15, badge: '15 DICEMBRE', title: 'Sweet Fries OMAGGIO', titleEn: 'FREE Sweet Fries', description: 'Se prendi un panino ricevi le Sweet Potato Fries in OMAGGIO!', descriptionEn: 'Order any burger and get Sweet Potato Fries for FREE!', promoCode: 'AVVENTO15', discountType: 'free_item_with_req', discountValue: 0, minOrder: 0, targetProductIds: ['sweet-potato-fries'], requiredCategory: 'burgers_or_combo', timeWindow: 'all' },
+            { day: 16, badge: '16 DICEMBRE', title: 'Truffle a 8€', titleEn: 'Double Truffle €8', description: "Solo il 16 Dicembre: Nip's Double Truffle al prezzo speciale di 8€.", descriptionEn: "Dec 16 only: Nip's Double Truffle for just €8.", promoCode: 'AVVENTO16', discountType: 'fixed_item_price', discountValue: 8, minOrder: 0, targetProductIds: ['nip-double-truffle'], targetPrice: 8, timeWindow: 'all' },
+            { day: 17, badge: '17 DICEMBRE', title: 'Special a 10€', titleEn: 'Nip Special €10', description: "Solo il 17 Dicembre: Nip's Smash Special in offerta speciale a 10€.", descriptionEn: "Dec 17 only: Nip's Smash Special for just €10.", promoCode: 'AVVENTO17', discountType: 'fixed_item_price', discountValue: 10, minOrder: 0, targetProductIds: ['nip-smash-special'], targetPrice: 10, timeWindow: 'all' },
+            { day: 18, badge: '18 DICEMBRE', title: 'Nuggets 6 pz a 3€', titleEn: 'Nuggets 6 pc €3', description: 'Solo il 18 Dicembre: Chicken Nuggets 6PZ croccanti a soli 3€!', descriptionEn: 'Dec 18 only: Crispy Chicken Nuggets 6PC for just €3!', promoCode: 'AVVENTO18', discountType: 'fixed_item_price', discountValue: 3, minOrder: 0, targetProductIds: ['chicken-nuggets'], targetPrice: 3, timeWindow: 'all' },
+            { day: 19, badge: '19 DICEMBRE', title: 'Smashed Potatoes a 5€', titleEn: 'Smashed Potatoes €5', description: 'Solo il 19 Dicembre: Smashed Potatoes piastrate a soli 5€.', descriptionEn: 'Dec 19 only: Griddled Smashed Potatoes for only €5.', promoCode: 'AVVENTO19', discountType: 'fixed_item_price', discountValue: 5, minOrder: 0, targetProductIds: ['smashed-potatoes'], targetPrice: 5, timeWindow: 'all' },
+            { day: 20, badge: '20 DICEMBRE', title: 'Jalapeno Bites a 2€', titleEn: 'Jalapeno Bites €2', description: 'Solo il 20 Dicembre: Jalapeno Bites filanti a soli 2€!', descriptionEn: 'Dec 20 only: Crispy Jalapeno Bites for just €2!', promoCode: 'AVVENTO20', discountType: 'fixed_item_price', discountValue: 2, minOrder: 0, targetProductIds: ['jalapeno-bites'], targetPrice: 2, timeWindow: 'all' },
+            { day: 21, badge: '21 DICEMBRE', title: 'Nutella Bun OMAGGIO', titleEn: 'FREE Nutella Bun', description: 'Se prendi un Menù Combo ricevi il Bun Nutella in OMAGGIO!', descriptionEn: 'Order any Combo Meal and get a Bun Nutella for FREE!', promoCode: 'AVVENTO21', discountType: 'free_item_with_req', discountValue: 0, minOrder: 0, targetProductIds: ['bun-nutella'], requiredCategory: 'combo', timeWindow: 'all' },
+            { day: 22, badge: '22 DICEMBRE', title: 'Classic a 5€', titleEn: 'Classic Burger €5', description: "Solo il 22 Dicembre: Nip's Classic Smash al prezzo natalizio di 5€.", descriptionEn: "Dec 22 only: Nip's Classic Smash for €5.", promoCode: 'AVVENTO22', discountType: 'fixed_item_price', discountValue: 5, minOrder: 0, targetProductIds: ['nip-classic-smash'], targetPrice: 5, timeWindow: 'all' },
+            { day: 23, badge: '23 DICEMBRE', title: 'Chicken a 6€', titleEn: 'Chicken Burger €6', description: "Antivigilia da Nip: Nip's Smash Chicken in promo a 6€!", descriptionEn: "Pre-Eve deal: Nip's Smash Chicken for €6!", promoCode: 'AVVENTO23', discountType: 'fixed_item_price', discountValue: 6, minOrder: 0, targetProductIds: ['nip-smash-chicken'], targetPrice: 6, timeWindow: 'all' },
+            { day: 24, badge: '24 DIC • A PRANZO', title: 'Tutti i menù a 10€', titleEn: 'All Combos €10 (Lunch)', description: 'Vigilia di Natale A PRANZO (fino alle 16:00): tutti i Menù Combo a soli 10€!', descriptionEn: 'Christmas Eve LUNCH (until 16:00): all Combo Meals for just €10!', promoCode: 'AVVENTO24', discountType: 'combo_all_fixed_price', discountValue: 10, minOrder: 0, targetCategory: 'combo', targetPrice: 10, timeWindow: 'lunch', highlight: true },
+            { day: 25, badge: '25 DIC • SERA', title: 'Vice City Menù a 15€', titleEn: 'Vice City Combo €15 (Dinner)', description: 'Natale SERA (dalle 18:00): il Menu GTA Nip Vice City a soli 15€ invece di 20€!', descriptionEn: 'Christmas NIGHT (from 18:00): GTA Nip Vice City Combo for €15 instead of €20!', promoCode: 'AVVENTO25', discountType: 'fixed_item_price', discountValue: 15, minOrder: 0, targetProductIds: ['menu-gta-nip'], targetPrice: 15, timeWindow: 'evening', highlight: true }
         ]
     }
 };
@@ -3087,7 +3114,13 @@ function normalizeClientAdventConfig(raw) {
         })
     };
 }
-function getRomeMonthDay(now = new Date()) {
+function getServerRomeDateInfo(serverClockAnchor) {
+    if (!serverClockAnchor || !Number.isFinite(serverClockAnchor.serverUtcMs)) {
+        return { ready: false, year: 0, month: 0, day: 0, hour: 0, minute: 0, minutesOfDay: 0 };
+    }
+    // Anti-tampering clock: anchor exclusively on server UTC time + monotonic elapsed performance.now(), ignoring phone date/timezone!
+    const elapsed = Math.max(0, performance.now() - (serverClockAnchor.perfAtFetch || 0));
+    const authoritativeDate = new Date(serverClockAnchor.serverUtcMs + elapsed);
     try {
         const parts = new Intl.DateTimeFormat('en-CA', {
             timeZone: 'Europe/Rome',
@@ -3096,119 +3129,32 @@ function getRomeMonthDay(now = new Date()) {
             day: '2-digit',
             hour: '2-digit',
             minute: '2-digit',
-            second: '2-digit',
             hour12: false
-        }).formatToParts(now);
-        const get = (t) => Number(parts.find(p => p.type === t)?.value || 0);
+        }).formatToParts(authoritativeDate);
+        const get = (tp) => Number(parts.find(p => p.type === tp)?.value || 0);
+        const hour = get('hour') % 24;
+        const minute = get('minute');
         return {
+            ready: true,
             year: get('year'),
             month: get('month'),
             day: get('day'),
-            hour: get('hour'),
-            minute: get('minute'),
-            second: get('second')
+            hour,
+            minute,
+            minutesOfDay: hour * 60 + minute
         };
     }
     catch (e) {
         return {
-            year: now.getFullYear(),
-            month: now.getMonth() + 1,
-            day: now.getDate(),
-            hour: now.getHours(),
-            minute: now.getMinutes(),
-            second: now.getSeconds()
+            ready: true,
+            year: serverClockAnchor.year || 0,
+            month: serverClockAnchor.month || 0,
+            day: serverClockAnchor.day || 0,
+            hour: Math.floor((serverClockAnchor.minutesOfDay || 0) / 60),
+            minute: (serverClockAnchor.minutesOfDay || 0) % 60,
+            minutesOfDay: serverClockAnchor.minutesOfDay || 0
         };
     }
-}
-function evaluateClientAdventPromo(rawCfg, rawCode, subtotal, orderType, now = new Date(), lang = 'it') {
-    const code = String(rawCode || '').trim().toUpperCase();
-    if (!code)
-        return { applied: false, discount: 0, freeDelivery: false, error: '', offer: null };
-    const cfg = normalizeClientAdventConfig(rawCfg);
-    if (!cfg.enabled) {
-        return {
-            applied: false,
-            discount: 0,
-            freeDelivery: false,
-            error: lang === 'en' ? 'Advent Calendar is currently disabled.' : "Calendario dell'Avvento non attivo al momento.",
-            offer: null
-        };
-    }
-    const { month, day } = getRomeMonthDay(now);
-    if (month !== 12 || day < 1 || day > 24) {
-        return {
-            applied: false,
-            discount: 0,
-            freeDelivery: false,
-            error: lang === 'en' ? 'Advent codes are valid only Dec 1–24.' : 'I codici Avvento sono validi solo dall’1 al 24 Dicembre.',
-            offer: null
-        };
-    }
-    const todayOffer = cfg.offers.find(o => o.day === day);
-    if (!todayOffer)
-        return { applied: false, discount: 0, freeDelivery: false, error: 'Offerta non trovata.', offer: null };
-    if (code !== todayOffer.promoCode) {
-        const matched = cfg.offers.find(o => o.promoCode === code);
-        if (matched && matched.day > day) {
-            return {
-                applied: false,
-                discount: 0,
-                freeDelivery: false,
-                error: lang === 'en' ? `Code ${code} unlocks on Dec ${matched.day}.` : `Il codice ${code} si sblocca il ${matched.day} Dicembre.`,
-                offer: null
-            };
-        }
-        if (matched && matched.day < day) {
-            return {
-                applied: false,
-                discount: 0,
-                freeDelivery: false,
-                error: lang === 'en' ? `Code ${code} (Dec ${matched.day}) expired. Use ${todayOffer.promoCode}!` : `L'offerta ${code} (${matched.day} Dicembre) è scaduta. Usa ${todayOffer.promoCode}!`,
-                offer: null
-            };
-        }
-        return {
-            applied: false,
-            discount: 0,
-            freeDelivery: false,
-            error: lang === 'en' ? `Promo code "${code}" not valid today.` : `Codice "${code}" non valido per oggi.`,
-            offer: null
-        };
-    }
-    if ((todayOffer.minOrder || 0) > 0 && subtotal < todayOffer.minOrder) {
-        return {
-            applied: false,
-            discount: 0,
-            freeDelivery: false,
-            error: lang === 'en'
-                ? `Code ${code} requires a minimum subtotal of €${Number(todayOffer.minOrder).toFixed(2)}.`
-                : `Il codice ${code} richiede un ordine minimo di €${Number(todayOffer.minOrder).toFixed(2)}.`,
-            offer: todayOffer
-        };
-    }
-    if (todayOffer.discountType === 'free_delivery' && orderType !== 'domicilio') {
-        return {
-            applied: false,
-            discount: 0,
-            freeDelivery: false,
-            error: lang === 'en'
-                ? `Code ${code} waives delivery fees: switch to Home Delivery to apply.`
-                : `Il codice ${code} azzera la consegna: seleziona A Domicilio per attivarlo.`,
-            offer: todayOffer
-        };
-    }
-    let discount = 0;
-    let freeDelivery = false;
-    if (todayOffer.discountType === 'percent') {
-        discount = Math.round(subtotal * (Number(todayOffer.discountValue || 0) / 100) * 100) / 100;
-    }
-    else if (todayOffer.discountType === 'fixed') {
-        discount = Math.min(subtotal, Math.round(Number(todayOffer.discountValue || 0) * 100) / 100);
-    }
-    else if (todayOffer.discountType === 'free_delivery') {
-        freeDelivery = true;
-    }
-    return { applied: true, discount, freeDelivery, error: '', offer: todayOffer };
 }
 function getMgmtAuthToken(sessionObj) {
     return sessionObj?.token || '';
@@ -4827,8 +4773,8 @@ function SiteStructuralCmsView({ session, siteConfig, onSaveSiteConfig, onResetS
             return (React.createElement("div", { className: "bg-[#12141F] border border-zinc-800 rounded-3xl p-6 space-y-5 text-xs" },
                 React.createElement("div", { className: "flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-zinc-800" },
                     React.createElement("div", null,
-                        React.createElement("h4", { className: "font-display font-black text-base text-white" }, "Calendario dell'Avvento (1 \u2013 24 Dicembre)"),
-                        React.createElement("p", { className: "text-[11px] text-zinc-400" }, "Personalizza le 24 offerte giornaliere e i codici sconto verificati dal server in cassa. Ricorda di salvare in alto.")),
+                        React.createElement("h4", { className: "font-display font-black text-base text-white" }, "Calendario dell'Avvento (1 \u2013 25 Dicembre)"),
+                        React.createElement("p", { className: "text-[11px] text-zinc-400" }, "Personalizza le 25 offerte giornaliere e i codici sconto verificati sull'ora server in cassa. Ricorda di salvare in alto.")),
                     React.createElement("button", { type: "button", onClick: () => setFormConfig({
                             ...formConfig,
                             adventCalendar: { ...adv, enabled: !adv.enabled }
@@ -4843,8 +4789,8 @@ function SiteStructuralCmsView({ session, siteConfig, onSaveSiteConfig, onResetS
                         React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Sottotitolo"),
                         React.createElement("input", { type: "text", value: adv.subtitle, onChange: (e) => setFormConfig({ ...formConfig, adventCalendar: { ...adv, subtitle: e.target.value } }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white outline-none focus:border-[#ffee00]" }))),
                 React.createElement("div", null,
-                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-400 uppercase mb-2" }, "Seleziona Giorno da Modificare (1 \u2013 24 Dic):"),
-                    React.createElement("div", { className: "grid grid-cols-6 sm:grid-cols-12 gap-1.5" }, adv.offers.map(o => (React.createElement("button", { key: o.day, type: "button", onClick: () => setEditingAdventDay(o.day), className: `py-2 rounded-xl font-mono font-black text-xs border cursor-pointer transition-all ${editingAdventDay === o.day
+                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-400 uppercase mb-2" }, "Seleziona Giorno da Modificare (1 \u2013 25 Dic):"),
+                    React.createElement("div", { className: "grid grid-cols-5 sm:grid-cols-9 lg:grid-cols-13 gap-1.5" }, adv.offers.map(o => (React.createElement("button", { key: o.day, type: "button", onClick: () => setEditingAdventDay(o.day), className: `py-2 rounded-xl font-mono font-black text-xs border cursor-pointer transition-all ${editingAdventDay === o.day
                             ? 'bg-[#ffee00] text-black border-[#ffee00]'
                             : 'bg-[#181C26] text-zinc-300 border-zinc-800 hover:border-zinc-600'}` }, String(o.day).padStart(2, '0')))))),
                 React.createElement("div", { className: "bg-[#181C26] border border-zinc-800 rounded-2xl p-4 space-y-3" },
@@ -4871,15 +4817,31 @@ function SiteStructuralCmsView({ session, siteConfig, onSaveSiteConfig, onResetS
                         React.createElement("div", null,
                             React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Tipo Sconto"),
                             React.createElement("select", { value: dayObj.discountType, onChange: (e) => updateAdventDayField('discountType', e.target.value), className: "w-full bg-[#12141F] border border-zinc-700 rounded-xl p-2 text-white outline-none focus:border-[#ffee00]" },
+                                React.createElement("option", { value: "fixed_item_price" }, "Prezzo Fisso Prodotto (\u20AC)"),
+                                React.createElement("option", { value: "free_item_with_req" }, "Prodotto Omaggio (con condizione)"),
+                                React.createElement("option", { value: "combo_all_fixed_price" }, "Tutti i Men\u00F9 a Prezzo Fisso (\u20AC)"),
                                 React.createElement("option", { value: "percent" }, "Percentuale (%)"),
-                                React.createElement("option", { value: "fixed" }, "Importo Fisso (\u20AC)"),
+                                React.createElement("option", { value: "fixed" }, "Sconto Fisso (\u20AC)"),
                                 React.createElement("option", { value: "free_delivery" }, "Consegna Rider Gratis"))),
                         React.createElement("div", null,
-                            React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, dayObj.discountType === 'percent' ? 'Valore (%)' : (dayObj.discountType === 'fixed' ? 'Sconto (€)' : 'Valore (0 = Gratis)')),
-                            React.createElement("input", { type: "number", min: "0", step: "0.5", disabled: dayObj.discountType === 'free_delivery', value: dayObj.discountValue, onChange: (e) => updateAdventDayField('discountValue', parseFloat(e.target.value) || 0), className: "w-full bg-[#12141F] border border-zinc-700 rounded-xl p-2 font-mono text-white outline-none focus:border-[#ffee00] disabled:opacity-50" })),
+                            React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, dayObj.discountType === 'percent'
+                                ? 'Valore (%)'
+                                : (dayObj.discountType === 'fixed'
+                                    ? 'Sconto (€)'
+                                    : (dayObj.discountType === 'fixed_item_price' || dayObj.discountType === 'combo_all_fixed_price')
+                                        ? 'Prezzo Promo Target (€)'
+                                        : 'Valore')),
+                            React.createElement("input", { type: "number", min: "0", step: "0.5", disabled: dayObj.discountType === 'free_delivery' || dayObj.discountType === 'free_item_with_req', value: dayObj.discountType === 'fixed_item_price' || dayObj.discountType === 'combo_all_fixed_price' ? (dayObj.targetPrice ?? dayObj.discountValue) : dayObj.discountValue, onChange: (e) => {
+                                    const v = parseFloat(e.target.value) || 0;
+                                    const nextOffers = adv.offers.map(o => (o.day === dayObj.day ? { ...o, discountValue: v, targetPrice: v } : o));
+                                    setFormConfig({ ...formConfig, adventCalendar: { ...adv, offers: nextOffers } });
+                                }, className: "w-full bg-[#12141F] border border-zinc-700 rounded-xl p-2 font-mono text-white outline-none focus:border-[#ffee00] disabled:opacity-50" })),
                         React.createElement("div", null,
-                            React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Ordine Minimo (\u20AC)"),
-                            React.createElement("input", { type: "number", min: "0", step: "1", value: dayObj.minOrder, onChange: (e) => updateAdventDayField('minOrder', parseFloat(e.target.value) || 0), className: "w-full bg-[#12141F] border border-zinc-700 rounded-xl p-2 font-mono text-white outline-none focus:border-[#ffee00]" }))),
+                            React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Fascia Oraria Valida"),
+                            React.createElement("select", { value: dayObj.timeWindow || 'all', onChange: (e) => updateAdventDayField('timeWindow', e.target.value), className: "w-full bg-[#12141F] border border-zinc-700 rounded-xl p-2 text-white outline-none focus:border-[#ffee00]" },
+                                React.createElement("option", { value: "all" }, "Tutto il giorno"),
+                                React.createElement("option", { value: "lunch" }, "Solo a Pranzo (fino 16:00)"),
+                                React.createElement("option", { value: "evening" }, "Solo la Sera (dalle 18:00)")))),
                     React.createElement("div", null,
                         React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Descrizione (IT)"),
                         React.createElement("input", { type: "text", value: dayObj.description, onChange: (e) => updateAdventDayField('description', e.target.value), className: "w-full bg-[#12141F] border border-zinc-700 rounded-xl p-2 text-white outline-none focus:border-[#ffee00]" })))));
@@ -5763,6 +5725,8 @@ function App() {
     // Modals & Promos
     const [selectedProduct, setSelectedProduct] = useState(null);
     const [selectedAdventOffer, setSelectedAdventOffer] = useState(null);
+    const [serverClockAnchor, setServerClockAnchor] = useState(null);
+    const [serverPromoEval, setServerPromoEval] = useState(null);
     const [promoCode, setPromoCode] = useState(() => {
         try {
             return (localStorage.getItem('nip_advent_promo') || '').trim().toUpperCase();
@@ -6458,16 +6422,22 @@ function App() {
     // SINCRONIZZAZIONE BACKEND REST & REALTIME SSE
     // =========================================================================
     useEffect(() => {
-        // A. Carica configurazione globale sito dal database
-        fetch('/api/config')
+        // A. Carica configurazione globale sito dal database + Server Clock Autorevole (anti-manomissione data/fuso)
+        fetch('/api/config', { credentials: 'same-origin' })
             .then(res => res.json())
             .then(data => {
             if (data.success && data.config && Object.keys(data.config).length > 0) {
+                if (data.config.adventServerTime && Number.isFinite(data.config.adventServerTime.serverUtcMs)) {
+                    setServerClockAnchor({
+                        ...data.config.adventServerTime,
+                        perfAtFetch: performance.now()
+                    });
+                }
                 setSiteConfig(prev => mergeSiteConfig(INITIAL_SITE_CONFIG, data.config));
             }
         })
             .catch(e => console.log('Offline fallback config', e));
-        // B. Carica comande solo per Staff/Admin autenticato
+        // B. Carica comande e config completa solo per Staff/Admin autenticato
         if (mgmtSession) {
             fetch('/api/orders', { credentials: 'same-origin' })
                 .then(res => (res.ok ? res.json() : null))
@@ -6477,6 +6447,19 @@ function App() {
                 }
             })
                 .catch(() => { });
+            if (mgmtSession.role === 'superadmin') {
+                fetch('/api/config', { credentials: 'same-origin' })
+                    .then(res => (res.ok ? res.json() : null))
+                    .then(data => {
+                    if (data?.success && data.config) {
+                        if (data.config.adventServerTime && Number.isFinite(data.config.adventServerTime.serverUtcMs)) {
+                            setServerClockAnchor({ ...data.config.adventServerTime, perfAtFetch: performance.now() });
+                        }
+                        setSiteConfig(prev => mergeSiteConfig(INITIAL_SITE_CONFIG, data.config));
+                    }
+                })
+                    .catch(() => { });
+            }
         }
         // C. Carica feed Instagram live dal backend API
         fetch('/api/instagram/feed')
@@ -6615,13 +6598,73 @@ function App() {
         return cart.reduce((sum, item) => sum + (item.unitPrice * item.quantity), 0);
     }, [cart]);
     const adventConfig = useMemo(() => normalizeClientAdventConfig(siteConfig?.adventCalendar), [siteConfig?.adventCalendar]);
-    const romeDateInfo = useMemo(() => getRomeMonthDay(new Date(nowTick)), [nowTick]);
+    const romeDateInfo = useMemo(() => getServerRomeDateInfo(serverClockAnchor), [serverClockAnchor, nowTick]);
     const todayAdventOffer = useMemo(() => {
-        if (!adventConfig.enabled || romeDateInfo.month !== 12 || romeDateInfo.day < 1 || romeDateInfo.day > 24)
+        if (!adventConfig.enabled || !romeDateInfo.ready || romeDateInfo.month !== 12 || romeDateInfo.day < 1 || romeDateInfo.day > 25)
             return null;
         return adventConfig.offers.find(o => o.day === romeDateInfo.day) || null;
-    }, [adventConfig, romeDateInfo.month, romeDateInfo.day]);
-    const adventEval = useMemo(() => evaluateClientAdventPromo(adventConfig, promoCode, subtotal, orderType, new Date(nowTick), lang), [adventConfig, promoCode, subtotal, orderType, nowTick, lang]);
+    }, [adventConfig, romeDateInfo.ready, romeDateInfo.month, romeDateInfo.day]);
+    // Validazione live lato SERVER del codice Avvento (anti-manomissione orario / prezzi / condizioni)
+    useEffect(() => {
+        const clean = String(promoCode || '').trim().toUpperCase();
+        if (!clean) {
+            setServerPromoEval(null);
+            return;
+        }
+        let cancelled = false;
+        const controller = new AbortController();
+        fetch('/api/advent/validate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify({
+                promoCode: clean,
+                storeId: selectedStoreId || 'catania',
+                orderType,
+                scheduledSlot: orderTiming === 'scheduled' ? scheduledSlot : null,
+                items: cart.map(it => ({
+                    id: it.productId,
+                    productId: it.productId,
+                    name: it.name,
+                    quantity: it.quantity,
+                    size: it.size || null,
+                    friesOption: it.friesOption || null,
+                    drinkOption: it.drinkOption || null,
+                    dietOption: it.dietOption || null,
+                    extras: it.extras || [],
+                    removed: it.removed || []
+                }))
+            })
+        })
+            .then(res => res.json())
+            .then(data => {
+            if (cancelled)
+                return;
+            if (data?.serverTime && Number.isFinite(data.serverTime.serverUtcMs)) {
+                setServerClockAnchor({ ...data.serverTime, perfAtFetch: performance.now() });
+            }
+            setServerPromoEval(data || null);
+        })
+            .catch(() => { });
+        return () => {
+            cancelled = true;
+            controller.abort();
+        };
+    }, [promoCode, cart, selectedStoreId, orderType, orderTiming, scheduledSlot]);
+    const adventEval = useMemo(() => {
+        if (!promoCode)
+            return { applied: false, discount: 0, freeDelivery: false, error: '', offer: null };
+        if (serverPromoEval) {
+            return {
+                applied: Boolean(serverPromoEval.valid),
+                discount: Number(serverPromoEval.discount || 0),
+                freeDelivery: Boolean(serverPromoEval.freeDelivery),
+                error: serverPromoEval.error || '',
+                offer: serverPromoEval.offer || todayAdventOffer || null
+            };
+        }
+        return { applied: false, discount: 0, freeDelivery: false, error: '', offer: todayAdventOffer || null };
+    }, [promoCode, serverPromoEval, todayAdventOffer]);
     const discountAmount = adventEval.applied ? adventEval.discount : 0;
     const deliveryFee = adventEval.applied && adventEval.freeDelivery
         ? 0
@@ -6632,6 +6675,8 @@ function App() {
         const clean = String(rawCode || '').trim().toUpperCase();
         setPromoCode(clean);
         setPromoInput(clean);
+        if (!clean)
+            setServerPromoEval(null);
         try {
             if (clean)
                 localStorage.setItem('nip_advent_promo', clean);
@@ -6640,15 +6685,11 @@ function App() {
         }
         catch (e) { }
         if (clean && opts.announce !== false) {
-            const check = evaluateClientAdventPromo(adventConfig, clean, subtotal, orderType, new Date(), lang);
-            if (check.applied) {
-                showClientToast(`✓ ${t('Codice', 'Code')} ${clean} ${t('attivato!', 'activated!')}`);
+            if (todayAdventOffer && clean === todayAdventOffer.promoCode) {
+                showClientToast(`✓ ${t('Codice', 'Code')} ${clean} ${t('attivato! Verifica automatica in cassa', 'activated! Verified in checkout')}`);
             }
-            else if (check.offer && !check.applied) {
-                showClientToast(`✓ ${t('Codice', 'Code')} ${clean} ${t('salvato per il checkout', 'saved for checkout')}`);
-            }
-            else if (check.error) {
-                showClientToast(check.error);
+            else {
+                showClientToast(`⏳ ${t('Verifica codice', 'Checking code')} ${clean} ${t('sul server...', 'on server...')}`);
             }
         }
     };
@@ -7276,7 +7317,7 @@ function App() {
                                 ? (isScrolled ? 'text-red-700 hover:text-red-900 font-extrabold' : 'text-[#ffee00] hover:text-amber-200 font-extrabold')
                                 : (isScrolled ? 'text-zinc-800 hover:text-black' : 'text-zinc-200 hover:text-white')}` },
                         React.createElement("span", { className: "flex items-center gap-1.5" },
-                            link.isAdvent && (React.createElement("span", { className: "bg-red-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded shadow-sm" }, "1\u201324")),
+                            link.isAdvent && (React.createElement("span", { className: "bg-red-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded shadow-sm" }, "1\u201325")),
                             link.isGta && (React.createElement("span", { className: "bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#f9af6e] text-white text-[9px] font-black px-1.5 py-0.5 rounded shadow-sm" }, "VI")),
                             React.createElement("span", null, link.name)),
                         React.createElement("span", { className: `absolute bottom-0 left-0 w-0 h-0.5 transition-all duration-300 group-hover:w-full ${link.isGta ? 'bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#f9af6e]' : link.isAdvent ? 'bg-red-500' : 'bg-[#ffee00]'}` }))))),
@@ -7666,9 +7707,9 @@ function App() {
                         React.createElement("div", { className: "text-center max-w-2xl mx-auto" },
                             React.createElement("span", { className: "inline-flex items-center gap-2 bg-red-600/20 border border-red-400/40 px-3.5 py-1 rounded-full text-[10px] sm:text-xs font-black tracking-[0.2em] text-red-200 uppercase mb-3" },
                                 React.createElement("span", { className: "w-2 h-2 rounded-full bg-[#ffee00] animate-pulse" }),
-                                React.createElement("span", null, t(adventConfig.eyebrow, 'DECEMBER SPECIAL • DEC 1 – 24'))),
-                            React.createElement("h2", { className: "font-display font-black text-3xl sm:text-5xl text-white tracking-tight uppercase" }, t(adventConfig.title, 'Advent Calendar')),
-                            React.createElement("p", { className: "text-zinc-300 text-xs sm:text-base mt-3 leading-relaxed" }, t(adventConfig.subtitle, 'Every day until Christmas Eve, unlock an exclusive smash offer. Open today’s box and apply the code at checkout.'))),
+                                React.createElement("span", null, t(adventConfig.eyebrow, 'DECEMBER SPECIAL • DEC 1 – 25'))),
+                            React.createElement("h2", { className: "font-display font-black text-3xl sm:text-5xl text-white tracking-tight uppercase" }, t(adventConfig.title, 'Nip Advent Calendar')),
+                            React.createElement("p", { className: "text-zinc-300 text-xs sm:text-base mt-3 leading-relaxed" }, t(adventConfig.subtitle, 'Every day until Christmas Day (Dec 25), unlock an exclusive smash promo synced to official Italian server time.'))),
                         todayAdventOffer ? (React.createElement("div", { className: "bg-gradient-to-r from-[#231418] via-[#2a151b] to-[#1d1710] border-2 border-[#ffee00] rounded-3xl p-5 sm:p-7 shadow-[0_18px_50px_rgba(255,238,0,0.18)] flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-5" },
                             React.createElement("div", { className: "flex items-start gap-4 flex-1 min-w-0" },
                                 React.createElement("div", { className: "w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#ffee00] text-zinc-950 flex flex-col items-center justify-center shrink-0 shadow-lg" },
@@ -7677,7 +7718,8 @@ function App() {
                                 React.createElement("div", { className: "min-w-0 flex-1 space-y-1.5" },
                                     React.createElement("div", { className: "flex flex-wrap items-center gap-2" },
                                         React.createElement("span", { className: "text-[10px] font-black uppercase tracking-wider bg-red-600 text-white px-2.5 py-0.5 rounded-full" }, t('OFFERTA ATTIVA OGGI', 'TODAY’S LIVE OFFER')),
-                                        todayAdventOffer.minOrder > 0 && (React.createElement("span", { className: "text-[10px] font-bold text-amber-200 bg-black/40 border border-amber-400/30 px-2.5 py-0.5 rounded-full" }, t(`Minimo €${Number(todayAdventOffer.minOrder).toFixed(2)}`, `Min spend €${Number(todayAdventOffer.minOrder).toFixed(2)}`)))),
+                                        todayAdventOffer.timeWindow === 'lunch' && (React.createElement("span", { className: "text-[10px] font-black uppercase bg-[#ffee00] text-zinc-950 px-2.5 py-0.5 rounded-full" }, t('Solo a Pranzo (fino alle 16:00)', 'Lunch Only (until 16:00)'))),
+                                        todayAdventOffer.timeWindow === 'evening' && (React.createElement("span", { className: "text-[10px] font-black uppercase bg-red-500 text-white px-2.5 py-0.5 rounded-full" }, t('Solo la Sera (dalle 18:00)', 'Evening Only (from 18:00)')))),
                                     React.createElement("h3", { className: "font-display font-black text-xl sm:text-2xl text-white" }, t(todayAdventOffer.title, todayAdventOffer.titleEn)),
                                     React.createElement("p", { className: "text-xs sm:text-sm text-zinc-300 leading-relaxed" }, t(todayAdventOffer.description, todayAdventOffer.descriptionEn)))),
                             React.createElement("div", { className: "flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0" },
@@ -7686,7 +7728,24 @@ function App() {
                                     React.createElement("span", { className: "font-mono font-black text-base sm:text-lg text-[#ffee00] tracking-wider" }, todayAdventOffer.promoCode)),
                                 React.createElement("button", { type: "button", onClick: () => {
                                         handleApplyPromoCode(todayAdventOffer.promoCode);
-                                        if (cart.length > 0) {
+                                        const targetId = Array.isArray(todayAdventOffer.targetProductIds) ? todayAdventOffer.targetProductIds[0] : null;
+                                        const targetProd = targetId ? products.find(p => p.id === targetId) : null;
+                                        const alreadyInCart = targetId ? cart.some(c => c.productId === targetId) : false;
+                                        if (!selectedStoreId) {
+                                            if (targetProd)
+                                                setPendingProduct(targetProd);
+                                            setIsLocationModalOpen(true);
+                                        }
+                                        else if (targetProd && !alreadyInCart && isProductAvailableAtStore(targetProd.id, selectedStoreId)) {
+                                            if (isProductCustomizable(targetProd)) {
+                                                setSelectedProduct(targetProd);
+                                            }
+                                            else {
+                                                handleQuickAddToCart(targetProd);
+                                                setIsCartOpen(true);
+                                            }
+                                        }
+                                        else if (cart.length > 0) {
                                             setIsCartOpen(true);
                                         }
                                         else {
@@ -7697,36 +7756,45 @@ function App() {
                                         : 'bg-[#ffee00] text-zinc-950 hover:bg-[#ffe600]'}` },
                                     React.createElement("span", null, promoCode === todayAdventOffer.promoCode
                                         ? (cart.length > 0 ? t('✓ Codice Attivo • Vai al Carrello →', '✓ Code Active • Open Cart →') : t('✓ Codice Attivo • Ordina Ora →', '✓ Code Active • Order Now →'))
-                                        : t('Attiva Offerta di Oggi →', 'Activate Today’s Deal →')))))) : (React.createElement("div", { className: "bg-[#1b131c]/90 border border-zinc-700/80 rounded-3xl p-5 text-center text-xs sm:text-sm text-zinc-300" }, t("Il Calendario dell'Avvento NIP è attivo ogni giorno dall'1 al 24 Dicembre con una sorpresa nuova fino a Natale.", 'The NIP Advent Calendar unlocks daily offers from December 1 to 24.'))),
+                                        : t('Attiva Offerta di Oggi →', 'Activate Today’s Deal →')))))) : (React.createElement("div", { className: "bg-[#1b131c]/90 border border-zinc-700/80 rounded-3xl p-5 text-center text-xs sm:text-sm text-zinc-300" }, !romeDateInfo.ready
+                            ? t('Sincronizzazione calendario con orario ufficiale del server...', 'Syncing calendar with official server time...')
+                            : t("Il Calendario dell'Avvento di Nip è attivo ogni giorno dall'1 al 25 Dicembre secondo l'orario italiano del server.", 'The NIP Advent Calendar unlocks daily offers from December 1 to 25 (Italian server time).'))),
                         adventNotice && (React.createElement("div", { className: "bg-[#1d1822] border border-[#ffee00]/40 text-amber-200 text-xs font-bold px-4 py-2.5 rounded-2xl text-center max-w-xl mx-auto" }, adventNotice)),
-                        React.createElement("div", { className: "grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5 sm:gap-3.5" }, adventConfig.offers.map((offer) => {
-                            const isDec = romeDateInfo.month === 12;
+                        React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 sm:gap-3.5" }, adventConfig.offers.map((offer) => {
+                            const isDec = romeDateInfo.ready && romeDateInfo.month === 12;
                             const isToday = isDec && offer.day === romeDateInfo.day;
                             const isPast = isDec && offer.day < romeDateInfo.day;
                             const isUnlocked = isToday || isPast;
                             const isApplied = isToday && promoCode === offer.promoCode;
+                            const isChristmasDay = offer.day === 25;
                             return (React.createElement("button", { key: offer.day, type: "button", onClick: () => {
                                     if (!isUnlocked) {
-                                        const msg = t(`La casella #${String(offer.day).padStart(2, '0')} si sblocca il ${offer.day} Dicembre!`, `Door #${String(offer.day).padStart(2, '0')} unlocks on December ${offer.day}!`);
+                                        const msg = t(`La casella #${String(offer.day).padStart(2, '0')} si sblocca il ${offer.day} Dicembre (orario italiano server)!`, `Door #${String(offer.day).padStart(2, '0')} unlocks on December ${offer.day} (server time)!`);
                                         setAdventNotice(msg);
                                         showClientToast(msg);
                                         return;
                                     }
                                     setAdventNotice('');
                                     setSelectedAdventOffer(offer);
-                                }, className: `relative rounded-2xl p-3 sm:p-4 text-left transition-all duration-200 flex flex-col justify-between min-h-[112px] sm:min-h-[126px] border cursor-pointer active:scale-95 overflow-hidden ${isToday
+                                }, className: `relative rounded-2xl p-3 sm:p-4 text-left transition-all duration-200 flex flex-col justify-between min-h-[118px] sm:min-h-[132px] border cursor-pointer active:scale-95 overflow-hidden ${isToday
                                     ? 'bg-gradient-to-br from-[#ffee00]/25 via-[#2a1714] to-[#1a1314] border-2 border-[#ffee00] shadow-lg shadow-[#ffee00]/20 hover:scale-[1.03]'
                                     : isPast
                                         ? 'bg-[#1a1620]/90 border-zinc-700/80 hover:border-amber-400/60 opacity-90'
-                                        : 'bg-[#14111a]/95 border-zinc-800/90 hover:border-zinc-700 text-zinc-400'}` },
+                                        : isChristmasDay
+                                            ? 'bg-gradient-to-br from-[#2a210f] via-[#1c1317] to-[#14111a] border-amber-500/40 hover:border-amber-400/70 text-amber-200/80'
+                                            : 'bg-[#14111a]/95 border-zinc-800/90 hover:border-zinc-700 text-zinc-400'}` },
                                 React.createElement("div", { className: "flex items-start justify-between gap-1" },
-                                    React.createElement("span", { className: `font-display font-black text-xl sm:text-2xl leading-none ${isToday ? 'text-[#ffee00]' : isPast ? 'text-zinc-200' : 'text-zinc-500'}` }, String(offer.day).padStart(2, '0')),
+                                    React.createElement("span", { className: `font-display font-black text-xl sm:text-2xl leading-none ${isToday ? 'text-[#ffee00]' : isPast ? 'text-zinc-200' : (isChristmasDay ? 'text-amber-300' : 'text-zinc-500')}` }, String(offer.day).padStart(2, '0')),
                                     isToday ? (React.createElement("span", { className: `text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${isApplied ? 'bg-emerald-500 text-zinc-950' : 'bg-[#ffee00] text-zinc-950 animate-pulse'}` }, isApplied ? t('ATTIVO', 'ACTIVE') : t('OGGI', 'TODAY'))) : isPast ? (React.createElement("span", { className: "text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400" }, t('Passata', 'Past'))) : (React.createElement(NipIcon, { name: "lucchetto", className: "w-4 h-4 opacity-80" }))),
                                 React.createElement("div", { className: "mt-2" }, isUnlocked ? (React.createElement(React.Fragment, null,
                                     React.createElement("p", { className: `text-[11px] sm:text-xs font-bold leading-snug line-clamp-2 ${isToday ? 'text-white' : 'text-zinc-300'}` }, t(offer.title, offer.titleEn)),
-                                    React.createElement("span", { className: `text-[9px] font-mono mt-1 block truncate ${isToday ? 'text-[#ffee00]' : 'text-zinc-500'}` }, offer.promoCode))) : (React.createElement(React.Fragment, null,
-                                    React.createElement("p", { className: "text-[10px] sm:text-[11px] font-bold text-zinc-500 leading-tight" }, offer.highlight ? t('Sorpresa Gold', 'Gold Surprise') : t('Offerta Segreta', 'Mystery Deal')),
-                                    React.createElement("span", { className: "text-[9px] text-zinc-600 block mt-0.5" }, t(`${offer.day} Dicembre`, `Dec ${offer.day}`)))))));
+                                    offer.promoCode && (React.createElement("span", { className: `text-[9px] font-mono mt-1 block truncate ${isToday ? 'text-[#ffee00]' : 'text-zinc-500'}` }, offer.promoCode)))) : (React.createElement(React.Fragment, null,
+                                    React.createElement("p", { className: `text-[10px] sm:text-[11px] font-bold leading-tight ${isChristmasDay ? 'text-amber-200' : 'text-zinc-300/90'}` }, t(offer.title, offer.titleEn)),
+                                    React.createElement("span", { className: "text-[9px] text-zinc-500 block mt-0.5" }, offer.day === 24
+                                        ? t('24 Dic • A Pranzo', 'Dec 24 • Lunch')
+                                        : offer.day === 25
+                                            ? t('25 Dic • Sera (Natale)', 'Dec 25 • Evening')
+                                            : t(`Si sblocca il ${offer.day} Dic`, `Unlocks Dec ${offer.day}`)))))));
                         }))))),
                 React.createElement("section", { id: "novita", className: "scroll-mt-24 py-20 sm:py-28 bg-[#180d24] border-b border-[#e36468]/30 relative overflow-hidden" },
                     React.createElement("div", { className: "absolute inset-0 z-0 overflow-hidden pointer-events-none select-none" },
@@ -8015,8 +8083,13 @@ function App() {
                             ". Tutti i diritti riservati."),
                         React.createElement("p", null, "Informazioni su allergeni e sicurezza alimentare HACCP ai sensi del Reg. UE 1169/2011 e Reg. CE 852/2004 disponibili nella sezione dedicata.")))),
             selectedAdventOffer && (() => {
-                const isTodayModal = romeDateInfo.month === 12 && selectedAdventOffer.day === romeDateInfo.day;
-                const isActiveCode = promoCode === selectedAdventOffer.promoCode;
+                const isTodayModal = romeDateInfo.ready && romeDateInfo.month === 12 && selectedAdventOffer.day === romeDateInfo.day;
+                const isFutureModal = !romeDateInfo.ready || romeDateInfo.month < 12 || (romeDateInfo.month === 12 && selectedAdventOffer.day > romeDateInfo.day);
+                const isActiveCode = promoCode === selectedAdventOffer.promoCode && Boolean(selectedAdventOffer.promoCode);
+                const targetProd = selectedAdventOffer.targetProductIds?.[0]
+                    ? products.find((p) => p.id === selectedAdventOffer.targetProductIds[0])
+                    : null;
+                const alreadyInCart = targetProd ? cart.some((i) => i.productId === targetProd.id) : false;
                 return (React.createElement("div", { className: "fixed inset-0 z-50 flex items-center justify-center p-4" },
                     React.createElement("div", { className: "fixed inset-0 bg-black/80 backdrop-blur-md", onClick: () => setSelectedAdventOffer(null) }),
                     React.createElement("div", { className: "relative bg-[#17111a] mobile-liquid-glass-modal border-2 border-[#ffee00]/70 rounded-3xl max-w-md w-full p-6 shadow-2xl z-10 text-white space-y-5 animate-in fade-in zoom-in-95 duration-200" },
@@ -8026,12 +8099,19 @@ function App() {
                                 React.createElement("span", { className: "text-[9px] font-black uppercase leading-none" }, "DIC"),
                                 React.createElement("span", { className: "font-display font-black text-2xl leading-none mt-0.5" }, String(selectedAdventOffer.day).padStart(2, '0'))),
                             React.createElement("div", null,
-                                React.createElement("span", { className: `text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full inline-block mb-1 ${isTodayModal ? 'bg-red-600 text-white' : 'bg-zinc-800 text-zinc-300'}` }, isTodayModal ? t('Offerta di Oggi', 'Today’s Deal') : t(`Offerta del ${selectedAdventOffer.day} Dicembre`, `Dec ${selectedAdventOffer.day} Deal`)),
+                                React.createElement("div", { className: "flex flex-wrap items-center gap-1.5 mb-1" },
+                                    React.createElement("span", { className: `text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full inline-block ${isTodayModal ? 'bg-red-600 text-white' : 'bg-zinc-800 text-zinc-300'}` }, isTodayModal ? t('Offerta di Oggi', 'Today’s Deal') : t(`Offerta del ${selectedAdventOffer.day} Dicembre`, `Dec ${selectedAdventOffer.day} Deal`)),
+                                    selectedAdventOffer.timeWindow === 'lunch' && (React.createElement("span", { className: "text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30" },
+                                        "\u2600\uFE0F ",
+                                        t('Solo a Pranzo (<16:00)', 'Lunch Only (<16:00)'))),
+                                    selectedAdventOffer.timeWindow === 'evening' && (React.createElement("span", { className: "text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-indigo-500/25 text-indigo-200 border border-indigo-400/30" },
+                                        "\uD83C\uDF19 ",
+                                        t('Solo la Sera (>=18:00)', 'Evening Only (>=18:00)')))),
                                 React.createElement("h3", { className: "font-display font-black text-xl text-white leading-tight" }, t(selectedAdventOffer.title, selectedAdventOffer.titleEn)))),
                         React.createElement("p", { className: "text-xs sm:text-sm text-zinc-300 leading-relaxed bg-black/35 border border-zinc-800 rounded-2xl p-3.5" },
                             t(selectedAdventOffer.description, selectedAdventOffer.descriptionEn),
                             selectedAdventOffer.minOrder > 0 && (React.createElement("span", { className: "block mt-2 text-xs font-bold text-[#ffee00]" }, t(`Ordine minimo: €${Number(selectedAdventOffer.minOrder).toFixed(2)}`, `Minimum order: €${Number(selectedAdventOffer.minOrder).toFixed(2)}`)))),
-                        React.createElement("div", { className: "bg-black/50 border border-zinc-800 rounded-2xl px-4 py-3 flex items-center justify-between gap-3" },
+                        selectedAdventOffer.promoCode && (React.createElement("div", { className: "bg-black/50 border border-zinc-800 rounded-2xl px-4 py-3 flex items-center justify-between gap-3" },
                             React.createElement("div", null,
                                 React.createElement("span", { className: "text-[10px] uppercase tracking-widest text-zinc-400 font-bold block" }, t('Codice Promozionale', 'Promo Code')),
                                 React.createElement("span", { className: "font-mono font-black text-lg text-[#ffee00] tracking-wider" }, selectedAdventOffer.promoCode)),
@@ -8041,17 +8121,33 @@ function App() {
                                     }
                                     catch (e) { }
                                     showClientToast(`✓ ${t('Codice copiato:', 'Copied:')} ${selectedAdventOffer.promoCode}`);
-                                }, className: "px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold border border-zinc-700 cursor-pointer" }, t('Copia', 'Copy'))),
+                                }, className: "px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold border border-zinc-700 cursor-pointer" }, t('Copia', 'Copy')))),
                         isTodayModal ? (React.createElement("button", { type: "button", onClick: () => {
                                 handleApplyPromoCode(selectedAdventOffer.promoCode);
                                 setSelectedAdventOffer(null);
-                                if (cart.length > 0)
+                                if (targetProd && !alreadyInCart && selectedStoreId && isProductAvailableAtStore(targetProd.id, selectedStoreId)) {
+                                    if (isProductCustomizable(targetProd)) {
+                                        setSelectedProduct(targetProd);
+                                    }
+                                    else {
+                                        handleQuickAddToCart(targetProd);
+                                    }
+                                }
+                                else if (cart.length > 0) {
                                     setIsCartOpen(true);
-                                else
+                                }
+                                else {
                                     scrollToSection('menu');
+                                }
                             }, className: `w-full py-3.5 px-5 rounded-2xl font-display font-black text-sm shadow-xl cursor-pointer transition-all active:scale-95 ${isActiveCode ? 'bg-emerald-500 text-zinc-950 hover:bg-emerald-400' : 'bg-[#ffee00] text-zinc-950 hover:bg-[#ffe600]'}` }, isActiveCode
                             ? (cart.length > 0 ? t('✓ Codice Attivo • Apri Carrello →', '✓ Code Active • Open Cart →') : t('✓ Codice Attivo • Scegli dal Menù →', '✓ Code Active • Go to Menu →'))
-                            : t('Attiva Sconto & Ordina Ora →', 'Activate Deal & Order →'))) : (React.createElement("div", { className: "text-center text-xs font-bold text-zinc-400 bg-zinc-900/80 border border-zinc-800 rounded-2xl py-3 px-4" }, t('Questa casella si è chiusa a mezzanotte. Scopri la sorpresa di oggi nella prima scheda!', 'This door closed at midnight. Check today’s active box!'))))));
+                            : (targetProd && !alreadyInCart && selectedStoreId
+                                ? t(`Attiva & Aggiungi ${targetProd.name} →`, `Activate & Add ${targetProd.name} →`)
+                                : t('Attiva Sconto & Ordina Ora →', 'Activate Deal & Order →')))) : (React.createElement("div", { className: "text-center text-xs font-bold text-zinc-400 bg-zinc-900/80 border border-zinc-800 rounded-2xl py-3 px-4" }, !romeDateInfo.ready
+                            ? t('Verifica orario server in corso...', 'Checking server clock...')
+                            : isFutureModal
+                                ? t(`Questa casella è bloccata fino al ${selectedAdventOffer.day} Dicembre (orario server Roma).`, `This door is locked until Dec ${selectedAdventOffer.day} (Rome server time).`)
+                                : t('Questa casella si è chiusa a mezzanotte. Scopri la sorpresa di oggi nella prima scheda!', 'This door closed at midnight. Check today’s active box!'))))));
             })(),
             selectedProduct && (React.createElement(ProductModal, { key: selectedProduct.id, product: selectedProduct, storeId: selectedStoreId, orderType: orderType, onClose: () => setSelectedProduct(null), onAdd: handleAddToCart, onOpenAllergens: () => setIsAllergenModalOpen(true) })),
             React.createElement(AllergenModal, { isOpen: isAllergenModalOpen, onClose: () => setIsAllergenModalOpen(false), products: products }),

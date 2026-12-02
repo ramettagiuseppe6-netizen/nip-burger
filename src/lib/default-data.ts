@@ -1512,6 +1512,32 @@ export const INITIAL_PRODUCTS_SEED: any[] = [
     "haccpNote": "Doratura su piastra rovente"
   },
   {
+    "id": "jalapeno-bites",
+    "category": "sides",
+    "name": "Jalapeno Bites",
+    "tagline": "Bocconcini croccanti con formaggio fuso e jalapeño",
+    "description": "Croccanti pepite panate ripiene di formaggio fuso e jalapeño piccante.",
+    "price": 4.5,
+    "badge": "SPICY",
+    "badgeColor": "bg-emerald-600 text-white font-black",
+    "available": true,
+    "image": "/uploads/burger_1795615463_13336342.jpg",
+    "removableIngredients": [],
+    "extraToppings": [],
+    "sizeOptions": [
+      {
+        "label": "Porzione Standard",
+        "priceDelta": 0,
+        "default": true
+      }
+    ],
+    "allergens": [
+      "🌾 Glutine",
+      "🥛 Latte & Lattosio"
+    ],
+    "haccpNote": "Friggitrice dedicata con olio altoleico"
+  },
+  {
     "id": "corn-dog",
     "category": "sides",
     "name": "Corn Dog Home Made",

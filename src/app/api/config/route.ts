@@ -5,8 +5,10 @@ import { jsonNoStore, parseJsonBody } from '@/lib/api-helpers';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
-  const config = await getPublicSiteConfig();
+export async function GET(req: NextRequest) {
+  const user = await authenticateRequest(req).catch(() => null);
+  const isAdmin = Boolean(user && user.role === 'superadmin');
+  const config = await getPublicSiteConfig(isAdmin);
   return jsonNoStore({ success: true, config }, 200);
 }
 
