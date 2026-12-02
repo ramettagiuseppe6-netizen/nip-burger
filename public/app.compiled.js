@@ -41,6 +41,7 @@ const NIP_ICONS = {
     palma: '/images/icons/palma.png',
     danger: '/images/icons/danger.png',
     staff: '/images/icons/staff.png',
+    avvento: '/images/icons/avvento.png',
 };
 const NIP_EMOJI_MAP = {
     '👑': 'admin',
@@ -4764,9 +4765,11 @@ function SiteStructuralCmsView({ session, siteConfig, onSaveSiteConfig, onResetS
             };
             return (React.createElement("div", { className: "bg-[#12141F] border border-zinc-800 rounded-3xl p-6 space-y-5 text-xs" },
                 React.createElement("div", { className: "flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-zinc-800" },
-                    React.createElement("div", null,
-                        React.createElement("h4", { className: "font-display font-black text-base text-white" }, "Calendario dell'Avvento (1 \u2013 25 Dicembre)"),
-                        React.createElement("p", { className: "text-[11px] text-zinc-400" }, "Personalizza le 25 offerte giornaliere e i codici sconto verificati sull'ora server in cassa. Ricorda di salvare in alto.")),
+                    React.createElement("div", { className: "flex items-center gap-3" },
+                        React.createElement("img", { src: "/images/icons/avvento.png", alt: "", className: "w-10 h-10 rounded-xl object-cover border border-[#ffee00]/70 shrink-0" }),
+                        React.createElement("div", null,
+                            React.createElement("h4", { className: "font-display font-black text-base text-white" }, "Calendario dell'Avvento (1 \u2013 25 Dicembre)"),
+                            React.createElement("p", { className: "text-[11px] text-zinc-400" }, "Personalizza le 25 offerte giornaliere e i codici sconto verificati sull'ora server in cassa. Ricorda di salvare in alto."))),
                     React.createElement("button", { type: "button", onClick: () => setFormConfig({
                             ...formConfig,
                             adventCalendar: { ...adv, enabled: !adv.enabled }
@@ -6189,7 +6192,7 @@ function App() {
                     nextActive = sid;
                 }
                 if (rect.top <= probeY && rect.bottom >= probeY) {
-                    if (sid === 'novita' || sid === 'avvento') {
+                    if (sid === 'novita') {
                         bottomIsLight = false;
                     }
                     else if (sid === 'storia') {
@@ -7323,7 +7326,7 @@ function App() {
                                 ? (isScrolled ? 'text-red-700 hover:text-red-900 font-extrabold' : 'text-[#ffee00] hover:text-amber-200 font-extrabold')
                                 : (isScrolled ? 'text-zinc-800 hover:text-black' : 'text-zinc-200 hover:text-white')}` },
                         React.createElement("span", { className: "flex items-center gap-1.5" },
-                            link.isAdvent && (React.createElement("span", { className: "bg-red-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded shadow-sm" }, "1\u201325")),
+                            link.isAdvent && (React.createElement("img", { src: "/images/icons/avvento.png", alt: "", "aria-hidden": "true", className: "w-6 h-6 rounded-lg object-cover border border-[#ffee00]/80 shadow-sm shrink-0" })),
                             link.isGta && (React.createElement("span", { className: "bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#f9af6e] text-white text-[9px] font-black px-1.5 py-0.5 rounded shadow-sm" }, "VI")),
                             React.createElement("span", null, link.name)),
                         React.createElement("span", { className: `absolute bottom-0 left-0 w-0 h-0.5 transition-all duration-300 group-hover:w-full ${link.isGta ? 'bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#f9af6e]' : link.isAdvent ? 'bg-red-500' : 'bg-[#ffee00]'}` }))))),
@@ -7740,12 +7743,8 @@ function App() {
                     React.createElement("div", { className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-8 sm:space-y-10 pt-4 sm:pt-6" },
                         React.createElement("div", { className: "text-center max-w-2xl mx-auto" },
                             React.createElement("div", { className: "inline-flex items-center justify-center relative mb-3" },
-                                React.createElement("div", { className: "relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#12141E] border-2 border-[#ffee00] shadow-lg shadow-[#ffee00]/25 flex items-center justify-center p-1.5" },
-                                    React.createElement("img", { src: "/images/mascot/mascot-serve.png", alt: "Nip Natalizio", className: "w-full h-full object-contain drop-shadow" }),
-                                    React.createElement("svg", { viewBox: "0 0 40 28", className: "w-9 h-7 sm:w-11 sm:h-8 absolute -top-4 -right-2 rotate-12 drop-shadow-md pointer-events-none", "aria-hidden": "true" },
-                                        React.createElement("path", { d: "M6 22 C8 8, 22 3, 33 10 C28 11, 27 16, 28 22 Z", fill: "#dc2626", stroke: "#18181b", strokeWidth: "1.6", strokeLinejoin: "round" }),
-                                        React.createElement("rect", { x: "4", y: "19.5", width: "25", height: "5.5", rx: "2.75", fill: "#ffffff", stroke: "#18181b", strokeWidth: "1.4" }),
-                                        React.createElement("circle", { cx: "34", cy: "11", r: "3.6", fill: "#ffffff", stroke: "#18181b", strokeWidth: "1.4" })))),
+                                React.createElement("div", { className: "relative w-24 h-24 sm:w-28 sm:h-28 rounded-3xl overflow-hidden bg-black border-2 border-[#ffee00] shadow-xl shadow-[#ffee00]/30 flex items-center justify-center" },
+                                    React.createElement("img", { src: "/images/icons/avvento.png", alt: "Calendario dell'Avvento Nip", className: "w-full h-full object-cover select-none pointer-events-none" }))),
                             React.createElement("div", null,
                                 React.createElement("span", { className: "inline-flex items-center gap-2 bg-[#12141E] border border-[#ffee00]/60 px-3.5 py-1 rounded-full text-[10px] sm:text-xs font-black tracking-[0.2em] text-[#ffee00] uppercase mb-3 shadow-sm" },
                                     React.createElement("span", { className: "w-2 h-2 rounded-full bg-red-500 animate-pulse" }),
@@ -8363,8 +8362,7 @@ function App() {
                             label: t('Avvento', 'Advent'),
                             isAdvent: true,
                             onTap: () => scrollToSection('avvento'),
-                            renderIcon: (isActive) => (React.createElement("svg", { className: "w-[18px] h-[18px]", fill: "none", stroke: "currentColor", strokeWidth: isActive ? "2.4" : "1.9", viewBox: "0 0 24 24" },
-                                React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", d: "M20 12v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8m16 0H4m16 0V8a1 1 0 00-1-1H5a1 1 0 00-1 1v4m8-5v15m0-15c-1.5-2.5-5-2.5-5 0s3.5 0 5 0zm0 0c1.5-2.5 5-2.5 5 0s-3.5 0-5 0z" })))
+                            renderIcon: () => (React.createElement("img", { src: "/images/icons/avvento.png", alt: "", "aria-hidden": "true", className: "w-[22px] h-[22px] rounded-md object-cover border border-[#ffee00]/70 shadow-sm" }))
                         }] : []),
                     {
                         id: 'novita',
