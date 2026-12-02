@@ -1939,7 +1939,7 @@ export const INITIAL_SITE_CONFIG_SEED: Record<string, any> = {
   "instagram": {
     "handle": "@nip.burger",
     "link": "https://instagram.com/nip.burger",
-    "buttonText": "Segui su Instagram ->",
+    "buttonText": "Segui su Instagram",
     "accessToken": "",
     "lastSync": null,
     "posts": [

@@ -2074,10 +2074,30 @@ function formatScheduleMin(m) {
     const mi = String(mm % 60).padStart(2, '0');
     return `${hh}:${mi}`;
 }
-function getStoreScheduleStatus(storeId, now = new Date(), orderType = null) {
+function translateWeeklyLine(line, lang = 'it') {
+    if (lang !== 'en' || !line)
+        return line;
+    return String(line)
+        .replace('Tutti i giorni:', 'Daily:')
+        .replace('orario continuato', 'all-day service')
+        .replace('Consegna Rider: fino alle', 'Rider Delivery: until')
+        .replace('oltre solo Ritiro', 'Pickup only after')
+        .replace('solo Ritiro', 'Pickup only')
+        .replace('Cena Dom – Gio:', 'Dinner Sun – Thu:')
+        .replace('Cena Ven – Sab:', 'Dinner Fri – Sat:')
+        .replace('Lun – Gio:', 'Mon – Thu:')
+        .replace('Ven – Sab:', 'Fri – Sat:')
+        .replace('Domenica: solo', 'Sunday: only')
+        .replace('Pranzo (tutti i giorni):', 'Lunch (daily):')
+        .replace('Pranzo (Lun – Sab):', 'Lunch (Mon – Sat):')
+        .replace('Dom chiuso a pranzo', 'Closed Sun lunch')
+        .replace('Work in progress per apertura nuova sede — per ora chiuso', 'Work in progress for new opening — closed for now');
+}
+function getStoreScheduleStatus(storeId, now = new Date(), orderType = null, lang = 'it') {
     const store = STORE_LOCATIONS.find(s => s.id === storeId);
     const sched = STORE_SCHEDULES[storeId];
     const storeName = store?.name || storeId || 'Sede';
+    const s = (itText, enText) => (lang === 'en' ? enText : itText);
     if (!sched) {
         return {
             isOpen: true,
@@ -2086,7 +2106,7 @@ function getStoreScheduleStatus(storeId, now = new Date(), orderType = null) {
             pickupOnlyNow: false,
             isWip: false,
             deliveryCutoffLabel: null,
-            badgeText: 'Aperto ora',
+            badgeText: s('Aperto ora', 'Open now'),
             nextInfo: '',
             todayLabel: '',
             weeklyLines: [],
@@ -2101,11 +2121,11 @@ function getStoreScheduleStatus(storeId, now = new Date(), orderType = null) {
             pickupOnlyNow: false,
             isWip: true,
             deliveryCutoffLabel: null,
-            badgeText: 'In Apertura • Chiuso',
-            nextInfo: 'Work in progress per apertura nuova sede, per ora chiuso',
-            todayLabel: 'Work in progress — apertura prossimamente',
-            weeklyLines: sched.weeklyLines,
-            errorMessage: `La sede di ${storeName} è al momento chiusa (Work in progress per apertura nuova sede). Seleziona un'altra sede per ordinare.`
+            badgeText: s('In Apertura • Chiuso', 'Opening Soon • Closed'),
+            nextInfo: s('Work in progress per apertura nuova sede, per ora chiuso', 'Work in progress for new store opening, currently closed'),
+            todayLabel: s('Work in progress — apertura prossimamente', 'Work in progress — opening soon'),
+            weeklyLines: sched.weeklyLines.map(l => translateWeeklyLine(l, lang)),
+            errorMessage: s(`La sede di ${storeName} è al momento chiusa (Work in progress per apertura nuova sede). Seleziona un'altra sede per ordinare.`, `Our ${storeName} store is currently closed (work in progress). Please select another store to order.`)
         };
     }
     const day = now.getDay();
@@ -2114,10 +2134,10 @@ function getStoreScheduleStatus(storeId, now = new Date(), orderType = null) {
     const prevDay = (day + 6) % 7;
     const prevWins = sched.windowsByDay[prevDay] || [];
     const todayLabel = todayWins.length > 0
-        ? `Oggi: ${todayWins.map(([s, e]) => `${formatScheduleMin(s)}-${formatScheduleMin(e)}`).join(' / ')}`
-        : 'Oggi: Solo fascia serale / Chiuso a pranzo';
-    const todayMatch = todayWins.find(([s, e]) => mins >= s && mins < e);
-    const prevMatch = prevWins.find(([s, e]) => e > 1440 && (mins + 1440) >= s && (mins + 1440) < e);
+        ? `${s('Oggi', 'Today')}: ${todayWins.map(([st, en]) => `${formatScheduleMin(st)}-${formatScheduleMin(en)}`).join(' / ')}`
+        : s('Oggi: Solo fascia serale / Chiuso a pranzo', 'Today: Dinner shift only / Closed for lunch');
+    const todayMatch = todayWins.find(([st, en]) => mins >= st && mins < en);
+    const prevMatch = prevWins.find(([st, en]) => en > 1440 && (mins + 1440) >= st && (mins + 1440) < en);
     const pickupMatch = todayMatch || prevMatch;
     const isPickupOpen = Boolean(pickupMatch);
     const cutoff = sched.deliveryCutoffMin ?? null;
@@ -2134,21 +2154,21 @@ function getStoreScheduleStatus(storeId, now = new Date(), orderType = null) {
             pickupOnlyNow: true,
             isWip: false,
             deliveryCutoffLabel,
-            badgeText: 'Solo Ritiro',
-            nextInfo: `Rider chiusi alle ${deliveryCutoffLabel} • Ritiro fino alle ${pickupClosesStr}`,
+            badgeText: s('Solo Ritiro', 'Pickup Only'),
+            nextInfo: s(`Rider chiusi alle ${deliveryCutoffLabel} • Ritiro fino alle ${pickupClosesStr}`, `Delivery ended at ${deliveryCutoffLabel} • Pickup until ${pickupClosesStr}`),
             todayLabel,
-            weeklyLines: sched.weeklyLines,
-            errorMessage: `Le ordinazioni a domicilio con rider per ${storeName} terminano alle ${deliveryCutoffLabel}. Puoi comunque ordinare con Ritiro al Locale fino alle ${pickupClosesStr}.`
+            weeklyLines: sched.weeklyLines.map(l => translateWeeklyLine(l, lang)),
+            errorMessage: s(`Le ordinazioni a domicilio con rider per ${storeName} terminano alle ${deliveryCutoffLabel}. Puoi comunque ordinare con Ritiro al Locale fino alle ${pickupClosesStr}.`, `Delivery orders for ${storeName} end at ${deliveryCutoffLabel}. You can still place a Store Pickup order until ${pickupClosesStr}.`)
         };
     }
     if (isPickupOpen) {
         const nextInfoText = pickupOnlyNow
-            ? `Ritiro aperto fino alle ${pickupClosesStr} (Rider terminati alle ${deliveryCutoffLabel})`
+            ? s(`Ritiro aperto fino alle ${pickupClosesStr} (Rider terminati alle ${deliveryCutoffLabel})`, `Pickup open until ${pickupClosesStr} (Delivery ended at ${deliveryCutoffLabel})`)
             : (todayMatch
                 ? (cutoff != null && todayMatch[1] > cutoff
-                    ? `Aperto fino alle ${pickupClosesStr} (Rider max ${deliveryCutoffLabel})`
-                    : `Ordini aperti fino alle ${pickupClosesStr}`)
-                : `Turno notturno aperto fino alle ${pickupClosesStr}`);
+                    ? s(`Aperto fino alle ${pickupClosesStr} (Rider max ${deliveryCutoffLabel})`, `Open until ${pickupClosesStr} (Delivery max ${deliveryCutoffLabel})`)
+                    : s(`Ordini aperti fino alle ${pickupClosesStr}`, `Orders open until ${pickupClosesStr}`))
+                : s(`Turno notturno aperto fino alle ${pickupClosesStr}`, `Late shift open until ${pickupClosesStr}`));
         return {
             isOpen: true,
             isPickupOpen: true,
@@ -2156,22 +2176,22 @@ function getStoreScheduleStatus(storeId, now = new Date(), orderType = null) {
             pickupOnlyNow,
             isWip: false,
             deliveryCutoffLabel,
-            badgeText: pickupOnlyNow ? 'Solo Ritiro' : 'Aperto ora',
+            badgeText: pickupOnlyNow ? s('Solo Ritiro', 'Pickup Only') : s('Aperto ora', 'Open now'),
             nextInfo: nextInfoText,
             todayLabel,
-            weeklyLines: sched.weeklyLines,
+            weeklyLines: sched.weeklyLines.map(l => translateWeeklyLine(l, lang)),
             errorMessage: ''
         };
     }
-    const nextToday = todayWins.find(([s]) => s > mins);
-    let nextInfo = 'Attualmente chiuso';
+    const nextToday = todayWins.find(([st]) => st > mins);
+    let nextInfo = s('Attualmente chiuso', 'Currently closed');
     if (nextToday) {
-        nextInfo = `Riapre oggi alle ${formatScheduleMin(nextToday[0])}`;
+        nextInfo = s(`Riapre oggi alle ${formatScheduleMin(nextToday[0])}`, `Reopens today at ${formatScheduleMin(nextToday[0])}`);
     }
     else {
         const tomorrowWins = sched.windowsByDay[(day + 1) % 7] || [];
         if (tomorrowWins.length > 0) {
-            nextInfo = `Riapre domani alle ${formatScheduleMin(tomorrowWins[0][0])}`;
+            nextInfo = s(`Riapre domani alle ${formatScheduleMin(tomorrowWins[0][0])}`, `Reopens tomorrow at ${formatScheduleMin(tomorrowWins[0][0])}`);
         }
     }
     return {
@@ -2181,11 +2201,11 @@ function getStoreScheduleStatus(storeId, now = new Date(), orderType = null) {
         pickupOnlyNow: false,
         isWip: false,
         deliveryCutoffLabel,
-        badgeText: 'Chiuso ora',
+        badgeText: s('Chiuso ora', 'Closed now'),
         nextInfo,
         todayLabel,
-        weeklyLines: sched.weeklyLines,
-        errorMessage: `Ordinazioni chiuse per ${storeName} (${todayLabel}). ${nextInfo}.`
+        weeklyLines: sched.weeklyLines.map(l => translateWeeklyLine(l, lang)),
+        errorMessage: s(`Ordinazioni chiuse per ${storeName} (${todayLabel}). ${nextInfo}.`, `Ordering closed for ${storeName} (${todayLabel}). ${nextInfo}.`)
     };
 }
 const ONLINE_PAYMENT_METHODS = [
@@ -2874,7 +2894,7 @@ const INITIAL_SITE_CONFIG = {
     instagram: {
         "handle": "@nip.burger",
         "link": "https://instagram.com/nip.burger",
-        "buttonText": "Segui su Instagram ->",
+        "buttonText": "Segui su Instagram",
         "accessToken": "",
         "lastSync": null,
         "posts": [
@@ -3157,7 +3177,7 @@ function BurgerLocationIcon({ isRotated }) {
 }
 // MODALE SELEZIONE SEDE E MODALITÀ ORDINE (RITIRO O CONSEGNA)
 function LocationOrderModal({ isOpen, onClose, selectedStoreId, currentOrderType, onConfirm, siteConfig }) {
-    const { t } = React.useContext(LangContext);
+    const { t, lang } = React.useContext(LangContext);
     if (!isOpen)
         return null;
     const [tempStoreId, setTempStoreId] = React.useState(selectedStoreId && selectedStoreId !== 'ortigia' ? selectedStoreId : 'catania');
@@ -3183,7 +3203,7 @@ function LocationOrderModal({ isOpen, onClose, selectedStoreId, currentOrderType
                         React.createElement("span", null, t(`1. Seleziona la Sede (${STORE_LOCATIONS.length} botteghe)`, `1. Select Store (${STORE_LOCATIONS.length} locations)`))),
                     React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-2.5" }, STORE_LOCATIONS.map(loc => {
                         const isSelected = tempStoreId === loc.id;
-                        const sched = getStoreScheduleStatus(loc.id, new Date(), tempOrderType);
+                        const sched = getStoreScheduleStatus(loc.id, new Date(), tempOrderType, lang);
                         return (React.createElement("button", { key: loc.id, type: "button", disabled: sched.isWip, onClick: () => {
                                 if (sched.isWip)
                                     return;
@@ -3228,7 +3248,7 @@ function LocationOrderModal({ isOpen, onClose, selectedStoreId, currentOrderType
                                 React.createElement("div", { className: "font-display font-black text-sm" }, t('Ritiro al Locale (Asporto)', 'Store Pickup (Takeaway)')),
                                 React.createElement("div", { className: `text-[11px] mt-0.5 ${tempOrderType === 'asporto' ? 'text-zinc-800' : 'text-zinc-400'}` }, t('Pronto al banco in ~15-20 min • Zero costi', 'Ready at the counter in ~15-20 min • Free')))),
                         (() => {
-                            const selectedSched = tempStoreId ? getStoreScheduleStatus(tempStoreId, new Date(), 'domicilio') : null;
+                            const selectedSched = tempStoreId ? getStoreScheduleStatus(tempStoreId, new Date(), 'domicilio', lang) : null;
                             const deliveryBlockedNow = selectedSched && selectedSched.pickupOnlyNow;
                             return (React.createElement("button", { type: "button", disabled: Boolean(deliveryBlockedNow), onClick: () => !deliveryBlockedNow && setTempOrderType('domicilio'), className: `p-4 rounded-2xl border text-left transition-all flex items-center gap-3.5 ${deliveryBlockedNow
                                     ? 'bg-zinc-900/70 text-zinc-500 border-zinc-800 cursor-not-allowed opacity-75'
@@ -3407,10 +3427,11 @@ function ManagementLoginView({ onLoginSuccess, onBackToStore }) {
                         : 'border-zinc-700 bg-zinc-800/60'}` }))))),
             error && (React.createElement("div", { className: "text-xs text-red-400 bg-red-950/60 border border-red-500/30 rounded-xl py-2 px-3 mb-4 text-center font-medium animate-pulse" }, error)),
             React.createElement("div", { className: "grid grid-cols-3 gap-2.5 max-w-[240px] mx-auto mb-5" },
-                ['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(d => (React.createElement("button", { key: d, type: "button", disabled: isLocked, onClick: () => handleDigit(d), className: "h-12 rounded-2xl bg-[#181C28] hover:bg-zinc-700 text-lg font-mono font-bold text-white transition-all active:scale-95 border border-zinc-700/60 shadow-sm" }, d))),
+                ['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(d => (React.createElement("button", { key: d, type: "button", disabled: isLocked, type: "button", "aria-label": `Inserisci cifra ${d}`, onClick: () => handleDigit(d), className: "h-12 rounded-2xl bg-[#181C28] hover:bg-zinc-700 text-lg font-mono font-bold text-white transition-all active:scale-95 border border-zinc-700/60 shadow-sm" }, d))),
                 React.createElement("button", { type: "button", "aria-label": "Cancella tutto il PIN", onClick: () => setPin(''), className: "h-12 rounded-2xl bg-[#181C28] hover:bg-zinc-700 text-xs font-bold text-zinc-400 border border-zinc-700/60" }, "C"),
-                React.createElement("button", { type: "button", disabled: isLocked, onClick: () => handleDigit('0'), className: "h-12 rounded-2xl bg-[#181C28] hover:bg-zinc-700 text-lg font-mono font-bold text-white transition-all active:scale-95 border border-zinc-700/60 shadow-sm" }, "0"),
+                React.createElement("button", { type: "button", disabled: isLocked, type: "button", "aria-label": "Inserisci cifra 0", onClick: () => handleDigit('0'), className: "h-12 rounded-2xl bg-[#181C28] hover:bg-zinc-700 text-lg font-mono font-bold text-white transition-all active:scale-95 border border-zinc-700/60 shadow-sm" }, "0"),
                 React.createElement("button", { type: "button", "aria-label": "Cancella ultima cifra", onClick: handleBackspace, className: "h-12 rounded-2xl bg-[#181C28] hover:bg-zinc-700 text-sm font-bold text-zinc-300 border border-zinc-700/60" }, "\u232B")),
+            React.createElement("p", { className: "hidden sm:block text-center text-[11px] text-zinc-500 -mt-3 mb-4" }, "\u2328\uFE0F Puoi usare anche la tastiera fisica (0-9, Invio, Cancella)"),
             React.createElement("button", { type: "button", disabled: pin.length < 4 || isLocked, onClick: handleSubmit, className: `w-full py-4 rounded-2xl font-display font-black text-xs uppercase tracking-wider transition-all shadow-xl ${pin.length >= 4 && !isLocked
                     ? 'bg-[#ffee00] hover:bg-[#ffe600] text-black shadow-[#ffee00]/25 cursor-pointer transform hover:scale-[1.01] active:scale-95'
                     : 'bg-zinc-800 text-zinc-500 cursor-not-allowed'}` }, loginTab === 'superadmin' ? 'Accedi come Superadmin →' : 'Accedi a KDS Bottega →'),
@@ -4389,7 +4410,7 @@ function SiteStructuralCmsView({ session, siteConfig, onSaveSiteConfig, onResetS
                         }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white outline-none focus:border-[#ffee00]" })),
                 React.createElement("div", null,
                     React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Testo Bottone"),
-                    React.createElement("input", { type: "text", value: formConfig.instagram?.buttonText || 'Segui su Instagram ->', onChange: (e) => setFormConfig({
+                    React.createElement("input", { type: "text", value: formConfig.instagram?.buttonText || 'Segui su Instagram', onChange: (e) => setFormConfig({
                             ...formConfig,
                             instagram: { ...formConfig.instagram, buttonText: e.target.value }
                         }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white outline-none focus:border-[#ffee00]" }))),
@@ -4563,7 +4584,7 @@ function SiteStructuralCmsView({ session, siteConfig, onSaveSiteConfig, onResetS
 // =========================================================
 // PANNELLO DI GESTIONE MULTI-SEDE & KDS (STAFF & SUPERADMIN)
 // =========================================================
-function ManagementDashboardView({ session, orders, onUpdateOrderStatus, onRefundOrder, products, storeAvailability, onToggleStoreProductAvailability, onSaveProduct, onDeleteProduct, onResetMenu, siteConfig, onSaveSiteConfig, onResetSiteConfig, soundEnabled, onToggleSound, onLogout, onSwitchToClient }) {
+function ManagementDashboardView({ session, orders, kdsSyncStatus = { ok: true, lastAt: null }, nowTick = Date.now(), onUpdateOrderStatus, onRefundOrder, products, storeAvailability, onToggleStoreProductAvailability, onSaveProduct, onDeleteProduct, onResetMenu, siteConfig, onSaveSiteConfig, onResetSiteConfig, soundEnabled, onToggleSound, onLogout, onSwitchToClient }) {
     const isSuperadmin = session.role === 'superadmin';
     const [activeTab, setActiveTab] = React.useState('kds'); // 'kds' | 'reports' | 'availability' | 'menu_editor' | 'cms_structural'
     const [superadminStoreFilter, setSuperadminStoreFilter] = React.useState('all');
@@ -4692,12 +4713,23 @@ function ManagementDashboardView({ session, orders, onUpdateOrderStatus, onRefun
         const borderAccent = stage === 'in_preparazione'
             ? 'border-orange-500/60'
             : (stage === 'pronto' ? 'border-emerald-500/60' : 'border-zinc-700/90 hover:border-[#ffee00]/60');
-        return (React.createElement("div", { key: order.id, className: `bg-[#171A24] border-2 ${borderAccent} rounded-2xl p-4 space-y-3 shadow-lg transition-all` },
+        const createdMs = order.createdAt ? new Date(order.createdAt).getTime() : NaN;
+        const ageMin = Number.isFinite(createdMs) ? Math.max(0, Math.floor(((nowTick || Date.now()) - createdMs) / 60000)) : null;
+        const isAgingUrgent = (stage === 'ricevuto' || stage === 'in_preparazione') && ageMin !== null && ageMin >= 18;
+        const isAgingWarn = (stage === 'ricevuto' || stage === 'in_preparazione') && ageMin !== null && ageMin >= 10 && ageMin < 18;
+        return (React.createElement("div", { key: order.id, className: `bg-[#171A24] border-2 ${isAgingUrgent ? 'border-red-500/80 shadow-red-950/30' : borderAccent} rounded-2xl p-4 space-y-3 shadow-lg transition-all` },
             React.createElement("div", { className: "flex items-center justify-between gap-2" },
                 React.createElement("div", { className: "flex items-center gap-2 flex-wrap" },
                     React.createElement("span", { className: "font-mono font-black text-base text-white bg-black/50 px-2.5 py-0.5 rounded-lg border border-zinc-700" },
                         "#",
                         order.id),
+                    ageMin !== null && (React.createElement("span", { className: `text-[10px] font-mono font-black px-2 py-0.5 rounded-md border ${isAgingUrgent
+                            ? 'bg-red-500/25 text-red-300 border-red-500/60 animate-pulse'
+                            : isAgingWarn
+                                ? 'bg-amber-500/20 text-amber-300 border-amber-500/50'
+                                : 'bg-zinc-800/80 text-zinc-300 border-zinc-700'}`, title: "Tempo trascorso dall'arrivo della comanda" },
+                        "\u23F1 ",
+                        ageMin === 0 ? 'ora' : `da ${ageMin}m`)),
                     isSuperadmin && (React.createElement("span", { className: "text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-md font-bold uppercase" },
                         "\uD83D\uDCCD ",
                         storeLabel))),
@@ -4806,7 +4838,16 @@ function ManagementDashboardView({ session, orders, onUpdateOrderStatus, onRefun
                     React.createElement("span", { className: "text-emerald-400" }, "\uD83D\uDCCD"),
                     React.createElement("span", { className: "font-bold text-white" }, session.storeName),
                     React.createElement("span", { className: "text-[10px] text-zinc-400 font-medium" }, "Solo questa sede")))),
-                React.createElement("div", { className: "flex items-center gap-2" },
+                React.createElement("div", { className: "flex items-center gap-2 flex-wrap justify-end" },
+                    React.createElement("div", { title: kdsSyncStatus?.ok === false ? 'Sincronizzazione interrotta, tentativo automatico in corso' : 'Connessione cucina attiva (sync ogni 4s)', className: `px-2.5 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 ${kdsSyncStatus?.ok === false
+                            ? 'bg-red-950/70 border-red-500/60 text-red-300 animate-pulse'
+                            : 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300'}` },
+                        React.createElement("span", { className: `w-2 h-2 rounded-full ${kdsSyncStatus?.ok === false ? 'bg-red-500' : 'bg-emerald-400 animate-pulse'}` }),
+                        React.createElement("span", { className: "whitespace-nowrap" }, kdsSyncStatus?.ok === false
+                            ? 'Connessione persa'
+                            : (kdsSyncStatus?.lastAt
+                                ? `Live · ${new Date(kdsSyncStatus.lastAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`
+                                : 'Live Sync'))),
                     React.createElement("button", { type: "button", onClick: onToggleSound, className: "p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs border border-zinc-700 cursor-pointer", title: soundEnabled ? "Notifiche audio attive" : "Notifiche audio mute" }, soundEnabled ? '🔔' : '🔕'),
                     React.createElement("button", { type: "button", onClick: onSwitchToClient, className: "px-3.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold border border-zinc-700 transition-colors flex items-center gap-1.5 cursor-pointer", title: "Torna all'App Cliente" },
                         React.createElement("span", null, "\uD83C\uDFEA"),
@@ -5448,8 +5489,9 @@ function App() {
             localStorage.removeItem('nip_orders_v2');
         }
         catch (e) { }
-        if (window.location.hash === '#admin' || window.location.hash === '#gestione') {
-            history.replaceState(null, '', window.location.pathname);
+        const h = (window.location.hash || '').toLowerCase();
+        if (h === '#admin' || h === '#gestione' || h.startsWith('#admin')) {
+            history.replaceState(null, '', window.location.pathname + window.location.search);
         }
         setViewMode('client');
     };
@@ -5510,13 +5552,14 @@ function App() {
         return localStorage.getItem('nip_selected_store') || null;
     });
     const [nowTick, setNowTick] = useState(() => Date.now());
+    const [kdsSyncStatus, setKdsSyncStatus] = useState({ ok: true, lastAt: null });
     useEffect(() => {
         const t = setInterval(() => setNowTick(Date.now()), 30000);
         return () => clearInterval(t);
     }, []);
     const activeStoreSchedule = useMemo(() => {
-        return selectedStoreId ? getStoreScheduleStatus(selectedStoreId, new Date(nowTick), orderType) : null;
-    }, [selectedStoreId, nowTick, orderType]);
+        return selectedStoreId ? getStoreScheduleStatus(selectedStoreId, new Date(nowTick), orderType, lang) : null;
+    }, [selectedStoreId, nowTick, orderType, lang]);
     const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
     const [isAllergenModalOpen, setIsAllergenModalOpen] = useState(false);
     const [pendingProduct, setPendingProduct] = useState(null);
@@ -5590,8 +5633,14 @@ function App() {
         localStorage.setItem('nip_order_type', type);
         setIsLocationModalOpen(false);
         if (pendingProduct) {
-            setSelectedProduct(pendingProduct);
+            const targetProd = pendingProduct;
             setPendingProduct(null);
+            if (isProductCustomizable(targetProd)) {
+                setSelectedProduct(targetProd);
+            }
+            else {
+                handleQuickAddToCart(targetProd, storeId);
+            }
         }
     };
     // Close cart dropdown on click outside
@@ -5932,13 +5981,20 @@ function App() {
             if (tok)
                 reqHeaders['Authorization'] = 'Bearer ' + tok;
             fetch('/api/orders', { credentials: 'same-origin', headers: reqHeaders })
-                .then(res => (res.ok ? res.json() : null))
+                .then(res => {
+                if (!res.ok)
+                    throw new Error('HTTP ' + res.status);
+                return res.json();
+            })
                 .then(data => {
                 if (data?.success && Array.isArray(data.orders)) {
                     setOrders(data.orders);
+                    setKdsSyncStatus({ ok: true, lastAt: Date.now() });
                 }
             })
-                .catch(() => { });
+                .catch(() => {
+                setKdsSyncStatus(prev => ({ ok: false, lastAt: prev?.lastAt || null }));
+            });
         };
         syncOrders();
         const kdsTimer = setInterval(syncOrders, 4000);
@@ -6222,7 +6278,31 @@ function App() {
     const discountAmount = 0;
     const totalAmount = Math.max(0, subtotal + deliveryFee);
     const totalCartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
-    const handleAddToCart = (customizedItem) => {
+    const [clientToast, setClientToast] = useState(null);
+    const clientToastTimerRef = useRef(null);
+    const showClientToast = (message) => {
+        if (clientToastTimerRef.current)
+            clearTimeout(clientToastTimerRef.current);
+        const id = Date.now();
+        setClientToast({ id, message });
+        clientToastTimerRef.current = setTimeout(() => {
+            setClientToast(prev => (prev && prev.id === id ? null : prev));
+        }, 2800);
+    };
+    const isProductCustomizable = (prod) => {
+        if (!prod)
+            return false;
+        if (prod.category === 'combo' || prod.isCombo || prod.category === 'burgers' || prod.category === 'novita')
+            return true;
+        if (Array.isArray(prod.sizeOptions) && prod.sizeOptions.length > 1)
+            return true;
+        if (Array.isArray(prod.removableIngredients) && prod.removableIngredients.length > 0)
+            return true;
+        if (Array.isArray(prod.extraToppings) && prod.extraToppings.length > 0)
+            return true;
+        return false;
+    };
+    const handleAddToCart = (customizedItem, opts = { openCart: true }) => {
         const itemWithImage = {
             ...customizedItem,
             image: customizedItem.image || getItemImage(customizedItem)
@@ -6246,7 +6326,33 @@ function App() {
             }
         });
         setSelectedProduct(null);
-        setIsCartOpen(true);
+        if (opts?.openCart !== false) {
+            setIsCartOpen(true);
+        }
+    };
+    const handleQuickAddToCart = (product, storeOverride = selectedStoreId) => {
+        if (!product || !storeOverride)
+            return;
+        if (!isProductAvailableAtStore(product.id, storeOverride))
+            return;
+        const unitPrice = getStorePrice(product, storeOverride) ?? (parseFloat(product.price) || 0);
+        const defaultSize = product.sizeOptions?.find(s => s.default)?.label || product.sizeOptions?.[0]?.label || null;
+        handleAddToCart({
+            productId: product.id,
+            name: product.name,
+            image: product.image,
+            size: defaultSize,
+            dietOption: null,
+            friesOption: null,
+            drinkOption: null,
+            removed: [],
+            extras: [],
+            notes: '',
+            unitPrice,
+            quantity: 1,
+            storeId: storeOverride
+        }, { openCart: false });
+        showClientToast(`✓ ${trLabel(product.name)} ${t('aggiunto al carrello', 'added to cart')}`);
     };
     const handleUpdateCartQuantity = (cartId, delta) => {
         setCart(prev => prev.map(item => {
@@ -6751,8 +6857,9 @@ function App() {
         }
     };
     const exitMgmtToClient = () => {
-        if (window.location.hash === '#admin' || window.location.hash === '#gestione') {
-            history.replaceState(null, '', window.location.pathname);
+        const h = (window.location.hash || '').toLowerCase();
+        if (h === '#admin' || h === '#gestione' || h.startsWith('#admin')) {
+            history.replaceState(null, '', window.location.pathname + window.location.search);
         }
         setViewMode('client');
     };
@@ -6764,7 +6871,7 @@ function App() {
         if (!mgmtSession) {
             return (React.createElement(ManagementLoginView, { onLoginSuccess: handleMgmtLoginSuccess, onBackToStore: exitMgmtToClient }));
         }
-        return (React.createElement(ManagementDashboardView, { session: mgmtSession, orders: orders, onUpdateOrderStatus: handleUpdateOrderStatus, onRefundOrder: handleRefundOrder, products: products, storeAvailability: storeAvailability, onToggleStoreProductAvailability: handleToggleStoreProductAvailability, onSaveProduct: handleSaveProduct, onDeleteProduct: handleDeleteProduct, onResetMenu: handleResetMenu, siteConfig: siteConfig, onSaveSiteConfig: handleSaveSiteConfig, onResetSiteConfig: handleResetSiteConfig, soundEnabled: soundEnabled, onToggleSound: () => setSoundEnabled(!soundEnabled), onLogout: handleMgmtLogout, onSwitchToClient: exitMgmtToClient }));
+        return (React.createElement(ManagementDashboardView, { session: mgmtSession, orders: orders, kdsSyncStatus: kdsSyncStatus, nowTick: nowTick, onUpdateOrderStatus: handleUpdateOrderStatus, onRefundOrder: handleRefundOrder, products: products, storeAvailability: storeAvailability, onToggleStoreProductAvailability: handleToggleStoreProductAvailability, onSaveProduct: handleSaveProduct, onDeleteProduct: handleDeleteProduct, onResetMenu: handleResetMenu, siteConfig: siteConfig, onSaveSiteConfig: handleSaveSiteConfig, onResetSiteConfig: handleResetSiteConfig, soundEnabled: soundEnabled, onToggleSound: () => setSoundEnabled(!soundEnabled), onLogout: handleMgmtLogout, onSwitchToClient: exitMgmtToClient }));
     }
     return (React.createElement(LangContext.Provider, { value: { lang, setLang: toggleLang, t, trLabel } },
         React.createElement("div", { className: "min-h-screen flex flex-col bg-[#0C0E12] text-zinc-100 antialiased font-sans" },
@@ -6856,10 +6963,12 @@ function App() {
                                     t('Il carrello è vuoto.', 'Your cart is empty.'),
                                     React.createElement("br", null),
                                     t('Aggiungi qualche delizia dal menù!', 'Add something delicious from the menu!'))) : (cart.map(item => (React.createElement("div", { key: item.cartId, className: "bg-white/95 border border-stone-200/90 rounded-2xl p-2.5 flex gap-3 items-center shadow-sm hover:border-amber-300 transition-colors" },
-                                    React.createElement("img", { src: getItemImage(item), alt: item.name, className: "w-14 h-14 rounded-xl object-cover shrink-0 border border-stone-200 shadow-sm" }),
+                                    React.createElement("img", { src: getItemImage(item), alt: item.name, className: `w-14 h-14 rounded-xl shrink-0 border border-stone-200 shadow-sm ${products.find(p => p.id === item.productId)?.category === 'drinks'
+                                            ? 'object-contain bg-zinc-950 p-1'
+                                            : 'object-cover'}` }),
                                     React.createElement("div", { className: "flex-1 min-w-0 text-left" },
                                         React.createElement("div", { className: "flex justify-between items-start gap-1.5" },
-                                            React.createElement("h5", { className: "font-bold text-xs text-zinc-950 truncate" }, item.name),
+                                            React.createElement("h5", { className: "font-bold text-xs text-zinc-950 truncate" }, trLabel(item.name)),
                                             React.createElement("span", { className: "font-mono text-xs font-black text-zinc-950 bg-[#ffee00]/35 px-1.5 py-0.5 rounded-md shrink-0" },
                                                 "\u20AC",
                                                 (item.unitPrice * item.quantity).toFixed(2))),
@@ -6943,15 +7052,15 @@ function App() {
                             React.createElement("span", null, t(siteConfig?.hero?.badgeText || "AUTENTICA CARNE BLACK ANGUS SULLA PIASTRA", "AUTHENTIC BLACK ANGUS SMASHED ON THE GRILL"))),
                         React.createElement("h1", { className: "font-display font-black text-5xl sm:text-7xl lg:text-8xl text-white tracking-tight uppercase leading-[0.92] drop-shadow-[0_12px_35px_rgba(0,0,0,0.95)] mb-6" }, siteConfig?.hero?.title || "SMASH REVOLUTION"),
                         React.createElement("p", { className: "text-base sm:text-xl text-zinc-100 font-medium leading-relaxed max-w-2xl mx-auto drop-shadow-lg mb-10" }, t(siteConfig?.hero?.subtitle || "Carne di prima scelta, pane artigianale proveniente da forni vicini alle nostre location. Uno smash come si deve!", "Prime beef, artisan buns baked fresh near our locations. A proper smash burger!")),
-                        React.createElement("div", { className: "flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-5 w-full max-w-md mx-auto" },
+                        React.createElement("div", { className: "flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-5 w-full max-w-xl mx-auto" },
                             React.createElement("button", { onClick: () => {
                                     scrollToSection('menu');
                                     if (!selectedStoreId) {
                                         setIsLocationModalOpen(true);
                                     }
-                                }, className: "w-full sm:w-auto bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-sm sm:text-base px-8 py-4 rounded-full shadow-2xl shadow-[#ffee00]/30 transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center border border-[#ffee00]" },
+                                }, className: "w-full sm:w-auto bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-sm sm:text-base px-7 sm:px-8 py-4 rounded-full shadow-2xl shadow-[#ffee00]/30 transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center whitespace-nowrap border border-[#ffee00]" },
                                 React.createElement("span", null, t(siteConfig?.hero?.ctaMenuText || "SCOPRI IL MENU", "EXPLORE THE MENU"))),
-                            React.createElement("button", { onClick: () => scrollToSection('dove-trovarci'), className: "w-full sm:w-auto bg-black/45 hover:bg-black/75 backdrop-blur-md border border-white/25 hover:border-white/50 text-white font-display font-bold text-sm sm:text-base px-8 py-4 rounded-full shadow-2xl transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center gap-2.5 group" },
+                            React.createElement("button", { onClick: () => scrollToSection('dove-trovarci'), className: "w-full sm:w-auto bg-black/45 hover:bg-black/75 backdrop-blur-md border border-white/25 hover:border-white/50 text-white font-display font-bold text-sm sm:text-base px-7 sm:px-8 py-4 rounded-full shadow-2xl transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center gap-2.5 whitespace-nowrap group" },
                                 React.createElement("span", null, t(siteConfig?.hero?.ctaLocationsText || "TROVA IL LOCALE", "FIND A LOCATION")),
                                 React.createElement("span", { className: "text-[#ffee00] font-bold group-hover:translate-x-1 transition-transform" }, "\u2192")))),
                     React.createElement("div", { onClick: () => scrollToSection('menu'), className: "relative z-10 flex flex-col items-center gap-1.5 cursor-pointer select-none group mt-6", title: "Scorri verso il basso" },
@@ -6995,7 +7104,7 @@ function App() {
                             React.createElement("span", null, "SMASH IN TOWN")),
                         React.createElement("span", { className: "text-black/40 font-bold" }, "\u2022")))))),
                 React.createElement("div", { className: "w-full bg-white text-zinc-950 py-5 sm:py-6 px-4 border-y border-zinc-200/90 shadow-sm flex items-center justify-center text-center" },
-                    React.createElement("h3", { className: "font-display font-black text-xl sm:text-3xl tracking-widest uppercase text-zinc-950" }, "Ogni morso, una firma.")),
+                    React.createElement("h3", { className: "font-display font-black text-xl sm:text-3xl tracking-widest uppercase text-zinc-950" }, t('Ogni morso, una firma.', 'Every bite, a signature.'))),
                 React.createElement("section", { id: "menu", className: "scroll-mt-24 py-12 sm:py-16 bg-gradient-to-b from-white via-[#FFFDF0] to-[#FFFBE6] text-zinc-900 border-b border-zinc-200 relative overflow-x-clip" },
                     React.createElement("div", { className: "absolute inset-0 bg-[radial-gradient(#ffee00_1.5px,transparent_1.5px)] [background-size:26px_26px] opacity-30 pointer-events-none" }),
                     React.createElement("div", { className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10" },
@@ -7027,7 +7136,8 @@ function App() {
                                                 " \u2022 ",
                                                 activeStoreSchedule.nextInfo),
                                             activeStoreSchedule.deliveryCutoffLabel && (React.createElement("span", { className: "text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full" },
-                                                "\uD83D\uDEF5 Rider fino alle ",
+                                                t('🛵 Rider fino alle', '🛵 Delivery until'),
+                                                " ",
                                                 activeStoreSchedule.deliveryCutoffLabel)))))),
                                 React.createElement("div", { className: "flex items-center gap-2.5 flex-wrap sm:flex-nowrap" },
                                     React.createElement("div", { className: "flex bg-stone-100 p-1 rounded-xl border border-zinc-200" },
@@ -7109,7 +7219,9 @@ function App() {
                             return (React.createElement("div", { key: product.id, className: `bg-white rounded-3xl border border-zinc-200/90 shadow-md hover:shadow-2xl transition-all duration-300 flex flex-col justify-between overflow-hidden group ${selectedStoreId && !isAvailable ? 'opacity-70 grayscale-[25%] border-zinc-300' : 'hover:border-amber-400/80'}` },
                                 React.createElement("div", null,
                                     React.createElement("div", { className: "relative h-52 overflow-hidden bg-zinc-100" },
-                                        React.createElement("img", { src: product.image, alt: product.name, className: `w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ${selectedStoreId && !isAvailable ? 'opacity-40 grayscale' : ''}`, loading: "lazy" }),
+                                        React.createElement("img", { src: product.image, alt: product.name, className: `w-full h-full ${product.category === 'drinks'
+                                                ? 'object-contain bg-zinc-950 p-3 group-hover:scale-105'
+                                                : 'object-cover group-hover:scale-105'} transition-transform duration-500 ${selectedStoreId && !isAvailable ? 'opacity-40 grayscale' : ''}`, loading: "lazy" }),
                                         React.createElement("div", { className: "absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60" }),
                                         selectedStoreId && !isAvailable && (React.createElement("div", { className: "absolute top-3 right-3 bg-red-600 text-white text-[10px] font-black uppercase px-2.5 py-1 rounded-full shadow-lg border border-red-400 flex items-center gap-1 z-20" },
                                             React.createElement("span", null, "\u2715"),
@@ -7140,11 +7252,16 @@ function App() {
                                                 setPendingProduct(product);
                                                 setIsLocationModalOpen(true);
                                             }
-                                            else {
+                                            else if (isProductCustomizable(product)) {
                                                 setSelectedProduct(product);
                                             }
-                                        }, className: "bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-xs px-5 py-3 rounded-2xl border border-black/10 transition-transform transform active:scale-95 flex items-center gap-2 shadow-md shadow-[#ffee00]/25 cursor-pointer" },
-                                        React.createElement("span", null, selectedStoreId ? t('Personalizza', 'Customize') : t('Scegli Sede', 'Choose Store')),
+                                            else {
+                                                handleQuickAddToCart(product);
+                                            }
+                                        }, className: "bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-xs px-5 py-3 rounded-2xl border border-black/10 transition-transform transform active:scale-95 flex items-center gap-2 shadow-md shadow-[#ffee00]/25 cursor-pointer whitespace-nowrap" },
+                                        React.createElement("span", null, selectedStoreId
+                                            ? (isProductCustomizable(product) ? t('Personalizza', 'Customize') : t('Aggiungi', 'Add'))
+                                            : t('Scegli Sede', 'Choose Store')),
                                         React.createElement("span", null, selectedStoreId ? '+' : '📍'))))));
                         })))),
                 React.createElement("section", { id: "novita", className: "scroll-mt-24 py-20 sm:py-28 bg-[#180d24] border-b border-[#e36468]/30 relative overflow-hidden" },
@@ -7283,7 +7400,7 @@ function App() {
                                         React.createElement("span", { className: "font-bold text-zinc-800" }, "@nip.burger"),
                                         t(' nelle tue storie!', ' in your stories!')))),
                             React.createElement("a", { href: siteConfig?.instagram?.link || "https://instagram.com/nip.burger", target: "_blank", rel: "noopener noreferrer", className: "inline-flex items-center gap-2 self-start sm:self-auto bg-black hover:bg-zinc-800 text-white font-display font-bold text-xs sm:text-sm py-3 px-6 rounded-2xl shadow-md transition-all hover:scale-105 active:scale-95 group" },
-                                React.createElement("span", null, t(siteConfig?.instagram?.buttonText || "Segui su Instagram", "Follow on Instagram")),
+                                React.createElement("span", null, t((siteConfig?.instagram?.buttonText || "Segui su Instagram").replace(/\s*(?:->|→)\s*$/, ''), "Follow on Instagram")),
                                 React.createElement("span", { className: "text-[#ffee00] font-black group-hover:translate-x-1 transition-transform" }, "\u2192"))),
                         React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 lg:gap-5" }, (isInstagramLive && instagramFeed && instagramFeed.length > 0 ? instagramFeed : (siteConfig?.instagram?.posts || instagramFeed || INSTAGRAM_POSTS)).slice(0, 6).map((post, idx) => (React.createElement("a", { key: post.id || idx, href: sanitizeExternalUrl(post.permalink || siteConfig?.instagram?.link || "https://instagram.com/nip.burger", "https://instagram.com/nip.burger"), target: "_blank", rel: "noopener noreferrer", className: "group relative aspect-square rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-stone-200/80 bg-stone-100 block" },
                             isVideoMedia(post.image, post.media_type) ? (React.createElement("video", { key: post.image, src: post.image, autoPlay: true, loop: true, muted: true, playsInline: true, className: "w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" })) : (React.createElement("img", { src: post.image, alt: post.caption || "Post Instagram Nip Burger", className: "w-full h-full object-cover group-hover:scale-110 transition-transform duration-700", loading: "lazy" })),
@@ -7299,7 +7416,7 @@ function App() {
                             React.createElement("p", { className: "text-zinc-500 text-xs sm:text-sm mt-2" }, t('Seleziona la tua sede per ritirare il tuo smash caldo e croccante.', 'Select your kitchen to pick up your hot & crispy smash burger.'))),
                         React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto" }, STORE_LOCATIONS.map((loc) => {
                             const isActive = activeLocationId === loc.id;
-                            const sched = getStoreScheduleStatus(loc.id, new Date(nowTick));
+                            const sched = getStoreScheduleStatus(loc.id, new Date(nowTick), null, lang);
                             return (React.createElement("div", { key: loc.id, onClick: () => setActiveLocationId(isActive ? null : loc.id), className: `group rounded-3xl p-6 sm:p-7 transition-all duration-300 cursor-pointer flex items-center justify-between gap-4 border select-none ${sched.isWip
                                     ? 'bg-stone-100/90 border-stone-300/80 opacity-90'
                                     : isActive
@@ -7328,7 +7445,7 @@ function App() {
                                                 e.stopPropagation();
                                                 setMapsModalLocation(loc);
                                             }, className: "inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-red-600 hover:text-red-700 tracking-wide transition-colors py-1 group/btn text-left" },
-                                            React.createElement("span", null, t('APRI IN MAPS ->', 'OPEN IN MAPS ->'))),
+                                            React.createElement("span", null, t('APRI IN MAPS →', 'OPEN IN MAPS →'))),
                                         sched.isWip ? (React.createElement("div", { className: "py-2 px-3 rounded-xl text-xs font-display font-bold bg-stone-200 text-zinc-600 text-center border border-stone-300 cursor-not-allowed" }, t('Work in progress • Presto aperto', 'Work in progress • Opening soon'))) : (React.createElement("button", { type: "button", onClick: (e) => {
                                                 e.stopPropagation();
                                                 setSelectedStoreId(loc.id);
@@ -7337,7 +7454,7 @@ function App() {
                                             }, className: `py-2 px-3 rounded-xl text-xs font-display font-black transition-all flex items-center justify-center gap-1.5 shadow-sm cursor-pointer ${selectedStoreId === loc.id
                                                 ? 'bg-black text-[#ffee00]'
                                                 : 'bg-black hover:bg-zinc-800 text-white'}` },
-                                            React.createElement("span", null, selectedStoreId === loc.id ? '✓ Sede Attiva per Ordini' : 'Ordina da questa sede →'))))),
+                                            React.createElement("span", null, selectedStoreId === loc.id ? t('✓ Sede Attiva per Ordini', '✓ Active Store') : t('Ordina da questa sede →', 'Order from this store →')))))),
                                 React.createElement(BurgerLocationIcon, { isRotated: isActive })));
                         })))),
                 React.createElement("section", { id: "contatti", className: "scroll-mt-24 py-16 sm:py-24 bg-[#fdfcf8] text-zinc-950 border-b border-zinc-200/80" },
@@ -7436,6 +7553,12 @@ function App() {
             React.createElement(AllergenModal, { isOpen: isAllergenModalOpen, onClose: () => setIsAllergenModalOpen(false), products: products }),
             React.createElement(PrivacyModal, { isOpen: isPrivacyModalOpen, onClose: () => setIsPrivacyModalOpen(false), legal: siteConfig?.legal }),
             React.createElement(LocationOrderModal, { isOpen: isLocationModalOpen, onClose: () => setIsLocationModalOpen(false), selectedStoreId: selectedStoreId, currentOrderType: orderType, onConfirm: handleConfirmStoreSelection, siteConfig: siteConfig }),
+            clientToast && (React.createElement("div", { className: "fixed bottom-24 sm:bottom-6 right-4 sm:right-6 z-[65] max-w-[calc(100vw-2rem)] bg-zinc-950/95 text-white border border-[#ffee00]/40 rounded-2xl px-4 py-3 shadow-2xl flex items-center gap-3 backdrop-blur-md animate-in fade-in slide-in-from-bottom-3 duration-200" },
+                React.createElement("span", { className: "text-xs sm:text-sm font-bold text-[#ffee00]" }, clientToast.message),
+                React.createElement("button", { type: "button", onClick: () => {
+                        setClientToast(null);
+                        setIsCartOpen(true);
+                    }, className: "text-[11px] font-black uppercase bg-[#ffee00] text-zinc-950 px-2.5 py-1 rounded-xl shrink-0 cursor-pointer hover:bg-[#ffe600] transition-colors" }, t('Carrello →', 'Cart →')))),
             isTrackerOpen && activeOrder && (React.createElement("div", { role: "dialog", "aria-modal": "true", "aria-label": "Stato della Comanda", className: "fixed inset-0 z-[70] flex items-center justify-center p-4 sm:p-6" },
                 React.createElement("div", { className: "fixed inset-0 bg-black/80 backdrop-blur-md animate-backdrop-fade", onClick: () => setIsTrackerOpen(false) }),
                 React.createElement("div", { className: "relative bg-[#151822] mobile-liquid-glass-modal border border-zinc-700/80 rounded-3xl max-w-xl w-full max-h-[82dvh] sm:max-h-[86vh] overflow-y-auto overscroll-contain custom-scrollbar p-5 sm:p-8 shadow-2xl shadow-black z-10 animate-slide-up-modal", style: { WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' } },
@@ -7969,7 +8092,9 @@ function App() {
                                                 }, onFocus: () => setIsStreetDropdownOpen(true), onBlur: () => setTimeout(() => setIsStreetDropdownOpen(false), 160), onKeyDown: (e) => {
                                                     if (e.key === 'Escape')
                                                         setIsStreetDropdownOpen(false);
-                                                }, placeholder: "es. Via Etnea, Corso Italia...", className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-xs text-white placeholder-zinc-500 focus:border-[#ffee00] outline-none" }),
+                                                }, placeholder: CITY_STREETS[selectedStoreId]?.streets?.length
+                                                    ? `${t('es.', 'e.g.')} ${CITY_STREETS[selectedStoreId].streets.slice(0, 2).join(', ')}...`
+                                                    : t('es. Via Roma, Corso Italia...', 'e.g. Via Roma, Corso Italia...'), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-xs text-white placeholder-zinc-500 focus:border-[#ffee00] outline-none" }),
                                             isStreetDropdownOpen && (() => {
                                                 const defaultCap = CITY_STREETS[selectedStoreId]?.defaultCap || '95124';
                                                 const qLower = (deliveryStreet || '').trim().toLowerCase();
@@ -8017,7 +8142,7 @@ function App() {
                                                 React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1 flex items-center justify-between" },
                                                     React.createElement("span", null, "CAP *"),
                                                     React.createElement("span", { className: "text-red-400 text-[10px]" }, "5 cifre")),
-                                                React.createElement("input", { type: "text", required: true, maxLength: 5, pattern: "[0-9]{5}", value: deliveryCap, onChange: (e) => setDeliveryCap(e.target.value.replace(/[^\d]/g, '').slice(0, 5)), placeholder: "es. 95124", className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-xs text-white placeholder-zinc-500 focus:border-[#ffee00] outline-none font-mono font-bold" }))),
+                                                React.createElement("input", { type: "text", required: true, maxLength: 5, pattern: "[0-9]{5}", value: deliveryCap, onChange: (e) => setDeliveryCap(e.target.value.replace(/[^\d]/g, '').slice(0, 5)), placeholder: `${t('es.', 'e.g.')} ${CITY_STREETS[selectedStoreId]?.defaultCap || '95124'}`, className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-xs text-white placeholder-zinc-500 focus:border-[#ffee00] outline-none font-mono font-bold" }))),
                                         (() => {
                                             const coverage = checkDeliveryCoverage(selectedStoreId, deliveryCap, deliveryStreet);
                                             return (React.createElement("div", { className: "pt-0.5" },
@@ -8262,7 +8387,7 @@ function App() {
 // MODALE REGISTRO UFFICIALE ALLERGENI & PROTOCOLLO HACCP (REG. UE 1169/2011)
 // =========================================================================
 function AllergenModal({ isOpen, onClose, products = [] }) {
-    const { t } = React.useContext(LangContext);
+    const { t, lang } = React.useContext(LangContext);
     if (!isOpen)
         return null;
     const catLabels = {
@@ -8341,7 +8466,7 @@ function AllergenModal({ isOpen, onClose, products = [] }) {
 // MODALE INFORMATIVA PRIVACY & TRATTAMENTO DATI (REG. UE 2016/679 - GDPR)
 // =========================================================================
 function PrivacyModal({ isOpen, onClose, legal }) {
-    const { t } = React.useContext(LangContext);
+    const { t, lang } = React.useContext(LangContext);
     if (!isOpen)
         return null;
     return (React.createElement("div", { className: "fixed inset-0 z-50 flex items-center justify-center p-4" },
@@ -8487,22 +8612,22 @@ function ProductModal({ product, storeId, orderType, onClose, onAdd, onOpenAller
     return (React.createElement("div", { className: "fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 overflow-hidden" },
         React.createElement("div", { className: "fixed inset-0 bg-black/80 backdrop-blur-md", onClick: onClose }),
         React.createElement("div", { className: "relative bg-[#151822] mobile-liquid-glass-modal border border-zinc-700/90 rounded-3xl max-w-md sm:max-w-lg md:max-w-xl w-full overflow-hidden shadow-2xl z-10 flex flex-col max-h-[82dvh] sm:max-h-[86vh] animate-in fade-in zoom-in-95 duration-200" },
-            React.createElement("div", { className: "relative h-28 sm:h-36 md:h-44 bg-zinc-900 shrink-0" },
-                React.createElement("img", { src: product.image, alt: product.name, className: "w-full h-full object-cover" }),
-                React.createElement("div", { className: "absolute inset-0 bg-gradient-to-t from-[#151822] via-black/45 to-black/20" }),
-                React.createElement("button", { onClick: onClose, className: "absolute top-3 right-3 bg-black/75 hover:bg-black text-white w-8 h-8 md:w-9 md:h-9 rounded-full flex items-center justify-center cursor-pointer transition-transform hover:scale-105" }, "\u2715"),
-                React.createElement("div", { className: "absolute bottom-3 left-4 right-4 md:left-6 md:right-6 flex items-end justify-between gap-3" },
-                    React.createElement("div", { className: "min-w-0" },
-                        React.createElement("span", { className: "text-[10px] md:text-xs font-bold text-[#ffee00] uppercase tracking-wider block mb-0.5" },
-                            "\uD83D\uDCCD ",
-                            t(`Bottega di ${store?.name || 'Sede Nip'}`, `${store?.name || 'Nip'} Kitchen`)),
-                        React.createElement("h3", { className: "font-display font-black text-lg sm:text-xl md:text-2xl text-white leading-tight truncate" }, product.name),
-                        React.createElement("p", { className: "text-[11px] md:text-xs text-amber-300 font-medium line-clamp-1" }, product.tagline)),
-                    React.createElement("div", { className: "bg-black/80 border border-[#ffee00]/40 px-2.5 py-1 md:px-3 md:py-1.5 rounded-2xl shrink-0 text-right" },
-                        React.createElement("span", { className: "text-[9px] md:text-[10px] text-zinc-400 block leading-none" }, t('Totale ora', 'Current total')),
-                        React.createElement("span", { className: "font-mono font-black text-sm md:text-base text-[#ffee00] whitespace-nowrap" },
-                            "\u20AC",
-                            unitPrice.toFixed(2))))),
+            React.createElement("div", { className: `relative h-36 sm:h-44 md:h-48 shrink-0 ${product.category === 'drinks' ? 'bg-zinc-950' : 'bg-zinc-900'}` },
+                React.createElement("img", { src: product.image, alt: product.name, className: `w-full h-full ${product.category === 'drinks' ? 'object-contain p-3' : 'object-cover'}` }),
+                React.createElement("div", { className: "pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-black/45 to-transparent" }),
+                React.createElement("button", { type: "button", onClick: onClose, "aria-label": t('Chiudi modale', 'Close modal'), className: "absolute top-3 right-3 bg-black/75 hover:bg-black text-white w-9 h-9 rounded-full flex items-center justify-center cursor-pointer transition-transform hover:scale-105 border border-white/15 shadow-lg" }, "\u2715")),
+            React.createElement("div", { className: "px-4 sm:px-5 md:px-6 py-3 bg-[#12151f] border-b border-zinc-800/80 flex items-center justify-between gap-3 shrink-0" },
+                React.createElement("div", { className: "min-w-0" },
+                    React.createElement("span", { className: "text-[10px] md:text-xs font-bold text-[#ffee00] uppercase tracking-wider block mb-0.5 truncate" },
+                        "\uD83D\uDCCD ",
+                        t(`Bottega di ${store?.name || 'Sede Nip'}`, `${store?.name || 'Nip'} Kitchen`)),
+                    React.createElement("h3", { className: "font-display font-black text-base sm:text-xl md:text-2xl text-white leading-tight truncate" }, trLabel(product.name)),
+                    product.tagline && (React.createElement("p", { className: "text-[11px] md:text-xs text-amber-300/90 font-medium line-clamp-1" }, product.tagline))),
+                React.createElement("div", { className: "bg-black/75 border border-[#ffee00]/40 px-3 py-1.5 rounded-2xl shrink-0 text-right shadow-inner" },
+                    React.createElement("span", { className: "text-[9px] md:text-[10px] text-zinc-400 block leading-none" }, t('Totale ora', 'Current total')),
+                    React.createElement("span", { className: "font-mono font-black text-sm md:text-base text-[#ffee00] whitespace-nowrap" },
+                        "\u20AC",
+                        unitPrice.toFixed(2)))),
             React.createElement("div", { className: "p-4 sm:p-5 md:p-6 overflow-y-auto overscroll-contain space-y-4 custom-scrollbar flex-1 min-h-0 text-xs md:text-sm", style: { WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' } },
                 React.createElement("div", { className: "space-y-0.5" },
                     wizardSteps.length > 1 && (React.createElement("span", { className: "text-[10px] md:text-xs font-display font-black text-[#ffee00] uppercase tracking-wider block" }, t(`Passaggio ${safeStepIdx + 1} di ${wizardSteps.length}`, `Step ${safeStepIdx + 1} of ${wizardSteps.length}`))),

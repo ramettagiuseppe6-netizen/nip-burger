@@ -56,7 +56,7 @@
   </script>
 
   <!-- Local Compiled Tailwind CSS & React Vendor Scripts (Zero CDN dependency) -->
-  <link rel="stylesheet" href="/vendor/tailwind.css?v=ce0b1f8f">
+  <link rel="stylesheet" href="/vendor/tailwind.css?v=d2aff9d1">
   <script src="/vendor/react.production.min.js"></script>
   <script src="/vendor/react-dom.production.min.js"></script>
   <script src="/vendor/confetti.browser.js"></script>
@@ -2363,10 +2363,30 @@ const INITIAL_PRODUCTS = [
       return `${hh}:${mi}`;
     }
 
-    function getStoreScheduleStatus(storeId, now = new Date(), orderType = null) {
+    function translateWeeklyLine(line, lang = 'it') {
+      if (lang !== 'en' || !line) return line;
+      return String(line)
+        .replace('Tutti i giorni:', 'Daily:')
+        .replace('orario continuato', 'all-day service')
+        .replace('Consegna Rider: fino alle', 'Rider Delivery: until')
+        .replace('oltre solo Ritiro', 'Pickup only after')
+        .replace('solo Ritiro', 'Pickup only')
+        .replace('Cena Dom – Gio:', 'Dinner Sun – Thu:')
+        .replace('Cena Ven – Sab:', 'Dinner Fri – Sat:')
+        .replace('Lun – Gio:', 'Mon – Thu:')
+        .replace('Ven – Sab:', 'Fri – Sat:')
+        .replace('Domenica: solo', 'Sunday: only')
+        .replace('Pranzo (tutti i giorni):', 'Lunch (daily):')
+        .replace('Pranzo (Lun – Sab):', 'Lunch (Mon – Sat):')
+        .replace('Dom chiuso a pranzo', 'Closed Sun lunch')
+        .replace('Work in progress per apertura nuova sede — per ora chiuso', 'Work in progress for new opening — closed for now');
+    }
+
+    function getStoreScheduleStatus(storeId, now = new Date(), orderType = null, lang = 'it') {
       const store = STORE_LOCATIONS.find(s => s.id === storeId);
       const sched = STORE_SCHEDULES[storeId];
       const storeName = store?.name || storeId || 'Sede';
+      const s = (itText, enText) => (lang === 'en' ? enText : itText);
       if (!sched) {
         return {
           isOpen: true,
@@ -2375,7 +2395,7 @@ const INITIAL_PRODUCTS = [
           pickupOnlyNow: false,
           isWip: false,
           deliveryCutoffLabel: null,
-          badgeText: 'Aperto ora',
+          badgeText: s('Aperto ora', 'Open now'),
           nextInfo: '',
           todayLabel: '',
           weeklyLines: [],
@@ -2390,11 +2410,14 @@ const INITIAL_PRODUCTS = [
           pickupOnlyNow: false,
           isWip: true,
           deliveryCutoffLabel: null,
-          badgeText: 'In Apertura • Chiuso',
-          nextInfo: 'Work in progress per apertura nuova sede, per ora chiuso',
-          todayLabel: 'Work in progress — apertura prossimamente',
-          weeklyLines: sched.weeklyLines,
-          errorMessage: `La sede di ${storeName} è al momento chiusa (Work in progress per apertura nuova sede). Seleziona un'altra sede per ordinare.`
+          badgeText: s('In Apertura • Chiuso', 'Opening Soon • Closed'),
+          nextInfo: s('Work in progress per apertura nuova sede, per ora chiuso', 'Work in progress for new store opening, currently closed'),
+          todayLabel: s('Work in progress — apertura prossimamente', 'Work in progress — opening soon'),
+          weeklyLines: sched.weeklyLines.map(l => translateWeeklyLine(l, lang)),
+          errorMessage: s(
+            `La sede di ${storeName} è al momento chiusa (Work in progress per apertura nuova sede). Seleziona un'altra sede per ordinare.`,
+            `Our ${storeName} store is currently closed (work in progress). Please select another store to order.`
+          )
         };
       }
 
@@ -2405,11 +2428,11 @@ const INITIAL_PRODUCTS = [
       const prevWins = sched.windowsByDay[prevDay] || [];
 
       const todayLabel = todayWins.length > 0
-        ? `Oggi: ${todayWins.map(([s, e]) => `${formatScheduleMin(s)}-${formatScheduleMin(e)}`).join(' / ')}`
-        : 'Oggi: Solo fascia serale / Chiuso a pranzo';
+        ? `${s('Oggi', 'Today')}: ${todayWins.map(([st, en]) => `${formatScheduleMin(st)}-${formatScheduleMin(en)}`).join(' / ')}`
+        : s('Oggi: Solo fascia serale / Chiuso a pranzo', 'Today: Dinner shift only / Closed for lunch');
 
-      const todayMatch = todayWins.find(([s, e]) => mins >= s && mins < e);
-      const prevMatch = prevWins.find(([s, e]) => e > 1440 && (mins + 1440) >= s && (mins + 1440) < e);
+      const todayMatch = todayWins.find(([st, en]) => mins >= st && mins < en);
+      const prevMatch = prevWins.find(([st, en]) => en > 1440 && (mins + 1440) >= st && (mins + 1440) < en);
       const pickupMatch = todayMatch || prevMatch;
       const isPickupOpen = Boolean(pickupMatch);
 
@@ -2428,22 +2451,31 @@ const INITIAL_PRODUCTS = [
           pickupOnlyNow: true,
           isWip: false,
           deliveryCutoffLabel,
-          badgeText: 'Solo Ritiro',
-          nextInfo: `Rider chiusi alle ${deliveryCutoffLabel} • Ritiro fino alle ${pickupClosesStr}`,
+          badgeText: s('Solo Ritiro', 'Pickup Only'),
+          nextInfo: s(
+            `Rider chiusi alle ${deliveryCutoffLabel} • Ritiro fino alle ${pickupClosesStr}`,
+            `Delivery ended at ${deliveryCutoffLabel} • Pickup until ${pickupClosesStr}`
+          ),
           todayLabel,
-          weeklyLines: sched.weeklyLines,
-          errorMessage: `Le ordinazioni a domicilio con rider per ${storeName} terminano alle ${deliveryCutoffLabel}. Puoi comunque ordinare con Ritiro al Locale fino alle ${pickupClosesStr}.`
+          weeklyLines: sched.weeklyLines.map(l => translateWeeklyLine(l, lang)),
+          errorMessage: s(
+            `Le ordinazioni a domicilio con rider per ${storeName} terminano alle ${deliveryCutoffLabel}. Puoi comunque ordinare con Ritiro al Locale fino alle ${pickupClosesStr}.`,
+            `Delivery orders for ${storeName} end at ${deliveryCutoffLabel}. You can still place a Store Pickup order until ${pickupClosesStr}.`
+          )
         };
       }
 
       if (isPickupOpen) {
         const nextInfoText = pickupOnlyNow
-          ? `Ritiro aperto fino alle ${pickupClosesStr} (Rider terminati alle ${deliveryCutoffLabel})`
+          ? s(
+              `Ritiro aperto fino alle ${pickupClosesStr} (Rider terminati alle ${deliveryCutoffLabel})`,
+              `Pickup open until ${pickupClosesStr} (Delivery ended at ${deliveryCutoffLabel})`
+            )
           : (todayMatch
               ? (cutoff != null && todayMatch[1] > cutoff
-                  ? `Aperto fino alle ${pickupClosesStr} (Rider max ${deliveryCutoffLabel})`
-                  : `Ordini aperti fino alle ${pickupClosesStr}`)
-              : `Turno notturno aperto fino alle ${pickupClosesStr}`);
+                  ? s(`Aperto fino alle ${pickupClosesStr} (Rider max ${deliveryCutoffLabel})`, `Open until ${pickupClosesStr} (Delivery max ${deliveryCutoffLabel})`)
+                  : s(`Ordini aperti fino alle ${pickupClosesStr}`, `Orders open until ${pickupClosesStr}`))
+              : s(`Turno notturno aperto fino alle ${pickupClosesStr}`, `Late shift open until ${pickupClosesStr}`));
         return {
           isOpen: true,
           isPickupOpen: true,
@@ -2451,22 +2483,22 @@ const INITIAL_PRODUCTS = [
           pickupOnlyNow,
           isWip: false,
           deliveryCutoffLabel,
-          badgeText: pickupOnlyNow ? 'Solo Ritiro' : 'Aperto ora',
+          badgeText: pickupOnlyNow ? s('Solo Ritiro', 'Pickup Only') : s('Aperto ora', 'Open now'),
           nextInfo: nextInfoText,
           todayLabel,
-          weeklyLines: sched.weeklyLines,
+          weeklyLines: sched.weeklyLines.map(l => translateWeeklyLine(l, lang)),
           errorMessage: ''
         };
       }
 
-      const nextToday = todayWins.find(([s]) => s > mins);
-      let nextInfo = 'Attualmente chiuso';
+      const nextToday = todayWins.find(([st]) => st > mins);
+      let nextInfo = s('Attualmente chiuso', 'Currently closed');
       if (nextToday) {
-        nextInfo = `Riapre oggi alle ${formatScheduleMin(nextToday[0])}`;
+        nextInfo = s(`Riapre oggi alle ${formatScheduleMin(nextToday[0])}`, `Reopens today at ${formatScheduleMin(nextToday[0])}`);
       } else {
         const tomorrowWins = sched.windowsByDay[(day + 1) % 7] || [];
         if (tomorrowWins.length > 0) {
-          nextInfo = `Riapre domani alle ${formatScheduleMin(tomorrowWins[0][0])}`;
+          nextInfo = s(`Riapre domani alle ${formatScheduleMin(tomorrowWins[0][0])}`, `Reopens tomorrow at ${formatScheduleMin(tomorrowWins[0][0])}`);
         }
       }
 
@@ -2477,11 +2509,14 @@ const INITIAL_PRODUCTS = [
         pickupOnlyNow: false,
         isWip: false,
         deliveryCutoffLabel,
-        badgeText: 'Chiuso ora',
+        badgeText: s('Chiuso ora', 'Closed now'),
         nextInfo,
         todayLabel,
-        weeklyLines: sched.weeklyLines,
-        errorMessage: `Ordinazioni chiuse per ${storeName} (${todayLabel}). ${nextInfo}.`
+        weeklyLines: sched.weeklyLines.map(l => translateWeeklyLine(l, lang)),
+        errorMessage: s(
+          `Ordinazioni chiuse per ${storeName} (${todayLabel}). ${nextInfo}.`,
+          `Ordering closed for ${storeName} (${todayLabel}). ${nextInfo}.`
+        )
       };
     }
 
@@ -3194,7 +3229,7 @@ const INITIAL_PRODUCTS = [
       instagram: {
         "handle": "@nip.burger",
         "link": "https://instagram.com/nip.burger",
-        "buttonText": "Segui su Instagram ->",
+        "buttonText": "Segui su Instagram",
         "accessToken": "",
         "lastSync": null,
         "posts": [
@@ -3481,7 +3516,7 @@ const INITIAL_PRODUCTS = [
 
     // MODALE SELEZIONE SEDE E MODALITÀ ORDINE (RITIRO O CONSEGNA)
     function LocationOrderModal({ isOpen, onClose, selectedStoreId, currentOrderType, onConfirm, siteConfig }) {
-      const { t } = React.useContext(LangContext);
+      const { t, lang } = React.useContext(LangContext);
       if (!isOpen) return null;
 
       const [tempStoreId, setTempStoreId] = React.useState(
@@ -3546,7 +3581,7 @@ const INITIAL_PRODUCTS = [
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {STORE_LOCATIONS.map(loc => {
                     const isSelected = tempStoreId === loc.id;
-                    const sched = getStoreScheduleStatus(loc.id, new Date(), tempOrderType);
+                    const sched = getStoreScheduleStatus(loc.id, new Date(), tempOrderType, lang);
                     return (
                       <button
                         key={loc.id}
@@ -3638,7 +3673,7 @@ const INITIAL_PRODUCTS = [
                   </button>
 
                   {(() => {
-                    const selectedSched = tempStoreId ? getStoreScheduleStatus(tempStoreId, new Date(), 'domicilio') : null;
+                    const selectedSched = tempStoreId ? getStoreScheduleStatus(tempStoreId, new Date(), 'domicilio', lang) : null;
                     const deliveryBlockedNow = selectedSched && selectedSched.pickupOnlyNow;
                     return (
                       <button
@@ -3918,6 +3953,8 @@ const INITIAL_PRODUCTS = [
                   key={d}
                   type="button"
                   disabled={isLocked}
+                  type="button"
+                  aria-label={`Inserisci cifra ${d}`}
                   onClick={() => handleDigit(d)}
                   className="h-12 rounded-2xl bg-[#181C28] hover:bg-zinc-700 text-lg font-mono font-bold text-white transition-all active:scale-95 border border-zinc-700/60 shadow-sm"
                 >
@@ -3935,6 +3972,8 @@ const INITIAL_PRODUCTS = [
               <button
                 type="button"
                 disabled={isLocked}
+                type="button"
+                aria-label="Inserisci cifra 0"
                 onClick={() => handleDigit('0')}
                 className="h-12 rounded-2xl bg-[#181C28] hover:bg-zinc-700 text-lg font-mono font-bold text-white transition-all active:scale-95 border border-zinc-700/60 shadow-sm"
               >
@@ -3949,6 +3988,9 @@ const INITIAL_PRODUCTS = [
                 ⌫
               </button>
             </div>
+            <p className="hidden sm:block text-center text-[11px] text-zinc-500 -mt-3 mb-4">
+              ⌨️ Puoi usare anche la tastiera fisica (0-9, Invio, Cancella)
+            </p>
 
             <button
               type="button"
@@ -5896,7 +5938,7 @@ function SiteStructuralCmsView({
               <label className="block text-[11px] font-bold text-zinc-300 mb-1">Testo Bottone</label>
               <input
                 type="text"
-                value={formConfig.instagram?.buttonText || 'Segui su Instagram ->'}
+                value={formConfig.instagram?.buttonText || 'Segui su Instagram'}
                 onChange={(e) => setFormConfig({
                   ...formConfig,
                   instagram: { ...formConfig.instagram, buttonText: e.target.value }
@@ -6284,6 +6326,8 @@ function SiteStructuralCmsView({
 function ManagementDashboardView({
   session,
   orders,
+  kdsSyncStatus = { ok: true, lastAt: null },
+  nowTick = Date.now(),
   onUpdateOrderStatus,
   onRefundOrder,
   products,
@@ -6437,14 +6481,33 @@ function ManagementDashboardView({
       ? 'border-orange-500/60'
       : (stage === 'pronto' ? 'border-emerald-500/60' : 'border-zinc-700/90 hover:border-[#ffee00]/60');
 
+    const createdMs = order.createdAt ? new Date(order.createdAt).getTime() : NaN;
+    const ageMin = Number.isFinite(createdMs) ? Math.max(0, Math.floor(((nowTick || Date.now()) - createdMs) / 60000)) : null;
+    const isAgingUrgent = (stage === 'ricevuto' || stage === 'in_preparazione') && ageMin !== null && ageMin >= 18;
+    const isAgingWarn = (stage === 'ricevuto' || stage === 'in_preparazione') && ageMin !== null && ageMin >= 10 && ageMin < 18;
+
     return (
-      <div key={order.id} className={`bg-[#171A24] border-2 ${borderAccent} rounded-2xl p-4 space-y-3 shadow-lg transition-all`}>
-        {/* Riga superiore: Numero Ordine + Ritiro/Consegna */}
+      <div key={order.id} className={`bg-[#171A24] border-2 ${isAgingUrgent ? 'border-red-500/80 shadow-red-950/30' : borderAccent} rounded-2xl p-4 space-y-3 shadow-lg transition-all`}>
+        {/* Riga superiore: Numero Ordine + Età + Ritiro/Consegna */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-mono font-black text-base text-white bg-black/50 px-2.5 py-0.5 rounded-lg border border-zinc-700">
               #{order.id}
             </span>
+            {ageMin !== null && (
+              <span
+                className={`text-[10px] font-mono font-black px-2 py-0.5 rounded-md border ${
+                  isAgingUrgent
+                    ? 'bg-red-500/25 text-red-300 border-red-500/60 animate-pulse'
+                    : isAgingWarn
+                      ? 'bg-amber-500/20 text-amber-300 border-amber-500/50'
+                      : 'bg-zinc-800/80 text-zinc-300 border-zinc-700'
+                }`}
+                title="Tempo trascorso dall'arrivo della comanda"
+              >
+                ⏱ {ageMin === 0 ? 'ora' : `da ${ageMin}m`}
+              </span>
+            )}
             {isSuperadmin && (
               <span className="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-md font-bold uppercase">
                 📍 {storeLabel}
@@ -6648,8 +6711,25 @@ function ManagementDashboardView({
             )}
           </div>
 
-          {/* Destra: Azioni rapide (Suono, Torna al Negozio, Logout) */}
-          <div className="flex items-center gap-2">
+          {/* Destra: Stato Sync Live + Azioni rapide (Suono, Torna al Negozio, Logout) */}
+          <div className="flex items-center gap-2 flex-wrap justify-end">
+            <div
+              title={kdsSyncStatus?.ok === false ? 'Sincronizzazione interrotta, tentativo automatico in corso' : 'Connessione cucina attiva (sync ogni 4s)'}
+              className={`px-2.5 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 ${
+                kdsSyncStatus?.ok === false
+                  ? 'bg-red-950/70 border-red-500/60 text-red-300 animate-pulse'
+                  : 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300'
+              }`}
+            >
+              <span className={`w-2 h-2 rounded-full ${kdsSyncStatus?.ok === false ? 'bg-red-500' : 'bg-emerald-400 animate-pulse'}`}></span>
+              <span className="whitespace-nowrap">
+                {kdsSyncStatus?.ok === false
+                  ? 'Connessione persa'
+                  : (kdsSyncStatus?.lastAt
+                      ? `Live · ${new Date(kdsSyncStatus.lastAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`
+                      : 'Live Sync')}
+              </span>
+            </div>
             <button
               type="button"
               onClick={onToggleSound}
@@ -7629,8 +7709,9 @@ function ManagementDashboardView({
           localStorage.removeItem('nip_auth_token');
           localStorage.removeItem('nip_orders_v2');
         } catch (e) {}
-        if (window.location.hash === '#admin' || window.location.hash === '#gestione') {
-          history.replaceState(null, '', window.location.pathname);
+        const h = (window.location.hash || '').toLowerCase();
+        if (h === '#admin' || h === '#gestione' || h.startsWith('#admin')) {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
         }
         setViewMode('client');
       };
@@ -7694,13 +7775,14 @@ function ManagementDashboardView({
         return localStorage.getItem('nip_selected_store') || null;
       });
       const [nowTick, setNowTick] = useState(() => Date.now());
+      const [kdsSyncStatus, setKdsSyncStatus] = useState({ ok: true, lastAt: null });
       useEffect(() => {
         const t = setInterval(() => setNowTick(Date.now()), 30000);
         return () => clearInterval(t);
       }, []);
       const activeStoreSchedule = useMemo(() => {
-        return selectedStoreId ? getStoreScheduleStatus(selectedStoreId, new Date(nowTick), orderType) : null;
-      }, [selectedStoreId, nowTick, orderType]);
+        return selectedStoreId ? getStoreScheduleStatus(selectedStoreId, new Date(nowTick), orderType, lang) : null;
+      }, [selectedStoreId, nowTick, orderType, lang]);
       const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
       const [isAllergenModalOpen, setIsAllergenModalOpen] = useState(false);
       const [pendingProduct, setPendingProduct] = useState(null);
@@ -7777,8 +7859,13 @@ function ManagementDashboardView({
         localStorage.setItem('nip_order_type', type);
         setIsLocationModalOpen(false);
         if (pendingProduct) {
-          setSelectedProduct(pendingProduct);
+          const targetProd = pendingProduct;
           setPendingProduct(null);
+          if (isProductCustomizable(targetProd)) {
+            setSelectedProduct(targetProd);
+          } else {
+            handleQuickAddToCart(targetProd, storeId);
+          }
         }
       };
 
@@ -8129,13 +8216,19 @@ function ManagementDashboardView({
           const tok = getAdminToken();
           if (tok) reqHeaders['Authorization'] = 'Bearer ' + tok;
           fetch('/api/orders', { credentials: 'same-origin', headers: reqHeaders })
-            .then(res => (res.ok ? res.json() : null))
+            .then(res => {
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              return res.json();
+            })
             .then(data => {
               if (data?.success && Array.isArray(data.orders)) {
                 setOrders(data.orders);
+                setKdsSyncStatus({ ok: true, lastAt: Date.now() });
               }
             })
-            .catch(() => {});
+            .catch(() => {
+              setKdsSyncStatus(prev => ({ ok: false, lastAt: prev?.lastAt || null }));
+            });
         };
         syncOrders();
         const kdsTimer = setInterval(syncOrders, 4000);
@@ -8409,7 +8502,27 @@ function ManagementDashboardView({
       const totalAmount = Math.max(0, subtotal + deliveryFee);
       const totalCartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
-      const handleAddToCart = (customizedItem) => {
+      const [clientToast, setClientToast] = useState(null);
+      const clientToastTimerRef = useRef(null);
+      const showClientToast = (message) => {
+        if (clientToastTimerRef.current) clearTimeout(clientToastTimerRef.current);
+        const id = Date.now();
+        setClientToast({ id, message });
+        clientToastTimerRef.current = setTimeout(() => {
+          setClientToast(prev => (prev && prev.id === id ? null : prev));
+        }, 2800);
+      };
+
+      const isProductCustomizable = (prod) => {
+        if (!prod) return false;
+        if (prod.category === 'combo' || prod.isCombo || prod.category === 'burgers' || prod.category === 'novita') return true;
+        if (Array.isArray(prod.sizeOptions) && prod.sizeOptions.length > 1) return true;
+        if (Array.isArray(prod.removableIngredients) && prod.removableIngredients.length > 0) return true;
+        if (Array.isArray(prod.extraToppings) && prod.extraToppings.length > 0) return true;
+        return false;
+      };
+
+      const handleAddToCart = (customizedItem, opts = { openCart: true }) => {
         const itemWithImage = {
           ...customizedItem,
           image: customizedItem.image || getItemImage(customizedItem)
@@ -8435,7 +8548,32 @@ function ManagementDashboardView({
           }
         });
         setSelectedProduct(null);
-        setIsCartOpen(true);
+        if (opts?.openCart !== false) {
+          setIsCartOpen(true);
+        }
+      };
+
+      const handleQuickAddToCart = (product, storeOverride = selectedStoreId) => {
+        if (!product || !storeOverride) return;
+        if (!isProductAvailableAtStore(product.id, storeOverride)) return;
+        const unitPrice = getStorePrice(product, storeOverride) ?? (parseFloat(product.price) || 0);
+        const defaultSize = product.sizeOptions?.find(s => s.default)?.label || product.sizeOptions?.[0]?.label || null;
+        handleAddToCart({
+          productId: product.id,
+          name: product.name,
+          image: product.image,
+          size: defaultSize,
+          dietOption: null,
+          friesOption: null,
+          drinkOption: null,
+          removed: [],
+          extras: [],
+          notes: '',
+          unitPrice,
+          quantity: 1,
+          storeId: storeOverride
+        }, { openCart: false });
+        showClientToast(`✓ ${trLabel(product.name)} ${t('aggiunto al carrello', 'added to cart')}`);
       };
 
       const handleUpdateCartQuantity = (cartId, delta) => {
@@ -8973,8 +9111,9 @@ function ManagementDashboardView({
       };
 
       const exitMgmtToClient = () => {
-        if (window.location.hash === '#admin' || window.location.hash === '#gestione') {
-          history.replaceState(null, '', window.location.pathname);
+        const h = (window.location.hash || '').toLowerCase();
+        if (h === '#admin' || h === '#gestione' || h.startsWith('#admin')) {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
         }
         setViewMode('client');
       };
@@ -9002,6 +9141,8 @@ function ManagementDashboardView({
           <ManagementDashboardView
             session={mgmtSession}
             orders={orders}
+            kdsSyncStatus={kdsSyncStatus}
+            nowTick={nowTick}
             onUpdateOrderStatus={handleUpdateOrderStatus}
             onRefundOrder={handleRefundOrder}
             products={products}
@@ -9286,13 +9427,17 @@ function ManagementDashboardView({
                               <img 
                                 src={getItemImage(item)} 
                                 alt={item.name} 
-                                className="w-14 h-14 rounded-xl object-cover shrink-0 border border-stone-200 shadow-sm"
+                                className={`w-14 h-14 rounded-xl shrink-0 border border-stone-200 shadow-sm ${
+                                  products.find(p => p.id === item.productId)?.category === 'drinks'
+                                    ? 'object-contain bg-zinc-950 p-1'
+                                    : 'object-cover'
+                                }`}
                               />
 
                               {/* Dettagli piatto */}
                               <div className="flex-1 min-w-0 text-left">
                                 <div className="flex justify-between items-start gap-1.5">
-                                  <h5 className="font-bold text-xs text-zinc-950 truncate">{item.name}</h5>
+                                  <h5 className="font-bold text-xs text-zinc-950 truncate">{trLabel(item.name)}</h5>
                                   <span className="font-mono text-xs font-black text-zinc-950 bg-[#ffee00]/35 px-1.5 py-0.5 rounded-md shrink-0">
                                     €{(item.unitPrice * item.quantity).toFixed(2)}
                                   </span>
@@ -9491,7 +9636,7 @@ function ManagementDashboardView({
                     </p>
 
                     {/* I DUE PULSANTI AL CENTRO */}
-                    <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-5 w-full max-w-md mx-auto">
+                    <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-5 w-full max-w-xl mx-auto">
                       
                       {/* Pulsante Sinistro: SCOPRI IL MENU (Giallo #ffee00, senza icona hamburger) */}
                       <button
@@ -9501,7 +9646,7 @@ function ManagementDashboardView({
                             setIsLocationModalOpen(true);
                           }
                         }}
-                        className="w-full sm:w-auto bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-sm sm:text-base px-8 py-4 rounded-full shadow-2xl shadow-[#ffee00]/30 transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center border border-[#ffee00]"
+                        className="w-full sm:w-auto bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-sm sm:text-base px-7 sm:px-8 py-4 rounded-full shadow-2xl shadow-[#ffee00]/30 transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center whitespace-nowrap border border-[#ffee00]"
                       >
                         <span>{t(siteConfig?.hero?.ctaMenuText || "SCOPRI IL MENU", "EXPLORE THE MENU")}</span>
                       </button>
@@ -9509,7 +9654,7 @@ function ManagementDashboardView({
                       {/* Pulsante Destro: TROVA IL LOCALE -> (effetto vetro scuro trasparente) */}
                       <button
                         onClick={() => scrollToSection('dove-trovarci')}
-                        className="w-full sm:w-auto bg-black/45 hover:bg-black/75 backdrop-blur-md border border-white/25 hover:border-white/50 text-white font-display font-bold text-sm sm:text-base px-8 py-4 rounded-full shadow-2xl transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center gap-2.5 group"
+                        className="w-full sm:w-auto bg-black/45 hover:bg-black/75 backdrop-blur-md border border-white/25 hover:border-white/50 text-white font-display font-bold text-sm sm:text-base px-7 sm:px-8 py-4 rounded-full shadow-2xl transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center gap-2.5 whitespace-nowrap group"
                       >
                         <span>{t(siteConfig?.hero?.ctaLocationsText || "TROVA IL LOCALE", "FIND A LOCATION")}</span>
                         <span className="text-[#ffee00] font-bold group-hover:translate-x-1 transition-transform">→</span>
@@ -9602,7 +9747,7 @@ function ManagementDashboardView({
                 {/* ========================================================= */}
                 <div className="w-full bg-white text-zinc-950 py-5 sm:py-6 px-4 border-y border-zinc-200/90 shadow-sm flex items-center justify-center text-center">
                   <h3 className="font-display font-black text-xl sm:text-3xl tracking-widest uppercase text-zinc-950">
-                    Ogni morso, una firma.
+                    {t('Ogni morso, una firma.', 'Every bite, a signature.')}
                   </h3>
                 </div>
 
@@ -9666,7 +9811,7 @@ function ManagementDashboardView({
                                   </span>
                                   {activeStoreSchedule.deliveryCutoffLabel && (
                                     <span className="text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
-                                      🛵 Rider fino alle {activeStoreSchedule.deliveryCutoffLabel}
+                                      {t('🛵 Rider fino alle', '🛵 Delivery until')} {activeStoreSchedule.deliveryCutoffLabel}
                                     </span>
                                   )}
                                 </div>
@@ -9881,9 +10026,13 @@ function ManagementDashboardView({
                               {/* Immagine */}
                               <div className="relative h-52 overflow-hidden bg-zinc-100">
                                 <img 
-                                  src={product.image} 
+                                  src={product.image}
                                   alt={product.name}
-                                  className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ${selectedStoreId && !isAvailable ? 'opacity-40 grayscale' : ''}`}
+                                  className={`w-full h-full ${
+                                    product.category === 'drinks'
+                                      ? 'object-contain bg-zinc-950 p-3 group-hover:scale-105'
+                                      : 'object-cover group-hover:scale-105'
+                                  } transition-transform duration-500 ${selectedStoreId && !isAvailable ? 'opacity-40 grayscale' : ''}`}
                                   loading="lazy"
                                 />
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60"></div>
@@ -9949,13 +10098,19 @@ function ManagementDashboardView({
                                     if (!selectedStoreId) {
                                       setPendingProduct(product);
                                       setIsLocationModalOpen(true);
-                                    } else {
+                                    } else if (isProductCustomizable(product)) {
                                       setSelectedProduct(product);
+                                    } else {
+                                      handleQuickAddToCart(product);
                                     }
                                   }}
-                                  className="bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-xs px-5 py-3 rounded-2xl border border-black/10 transition-transform transform active:scale-95 flex items-center gap-2 shadow-md shadow-[#ffee00]/25 cursor-pointer"
+                                  className="bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-xs px-5 py-3 rounded-2xl border border-black/10 transition-transform transform active:scale-95 flex items-center gap-2 shadow-md shadow-[#ffee00]/25 cursor-pointer whitespace-nowrap"
                                 >
-                                  <span>{selectedStoreId ? t('Personalizza', 'Customize') : t('Scegli Sede', 'Choose Store')}</span>
+                                  <span>
+                                    {selectedStoreId
+                                      ? (isProductCustomizable(product) ? t('Personalizza', 'Customize') : t('Aggiungi', 'Add'))
+                                      : t('Scegli Sede', 'Choose Store')}
+                                  </span>
                                   <span>{selectedStoreId ? '+' : '📍'}</span>
                                 </button>
                               )}
@@ -10368,7 +10523,7 @@ function ManagementDashboardView({
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-2 self-start sm:self-auto bg-black hover:bg-zinc-800 text-white font-display font-bold text-xs sm:text-sm py-3 px-6 rounded-2xl shadow-md transition-all hover:scale-105 active:scale-95 group"
                       >
-                        <span>{t(siteConfig?.instagram?.buttonText || "Segui su Instagram", "Follow on Instagram")}</span>
+                        <span>{t((siteConfig?.instagram?.buttonText || "Segui su Instagram").replace(/\s*(?:->|→)\s*$/, ''), "Follow on Instagram")}</span>
                         <span className="text-[#ffee00] font-black group-hover:translate-x-1 transition-transform">→</span>
                       </a>
 
@@ -10438,7 +10593,7 @@ function ManagementDashboardView({
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
                       {STORE_LOCATIONS.map((loc) => {
                         const isActive = activeLocationId === loc.id;
-                        const sched = getStoreScheduleStatus(loc.id, new Date(nowTick));
+                        const sched = getStoreScheduleStatus(loc.id, new Date(nowTick), null, lang);
                         return (
                           <div
                             key={loc.id}
@@ -10502,7 +10657,7 @@ function ManagementDashboardView({
                                   }}
                                   className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-red-600 hover:text-red-700 tracking-wide transition-colors py-1 group/btn text-left"
                                 >
-                                  <span>{t('APRI IN MAPS ->', 'OPEN IN MAPS ->')}</span>
+                                  <span>{t('APRI IN MAPS →', 'OPEN IN MAPS →')}</span>
                                 </button>
 
                                 {sched.isWip ? (
@@ -10524,7 +10679,7 @@ function ManagementDashboardView({
                                         : 'bg-black hover:bg-zinc-800 text-white'
                                     }`}
                                   >
-                                    <span>{selectedStoreId === loc.id ? '✓ Sede Attiva per Ordini' : 'Ordina da questa sede →'}</span>
+                                    <span>{selectedStoreId === loc.id ? t('✓ Sede Attiva per Ordini', '✓ Active Store') : t('Ordina da questa sede →', 'Order from this store →')}</span>
                                   </button>
                                 )}
                               </div>
@@ -10827,6 +10982,23 @@ function ManagementDashboardView({
             onConfirm={handleConfirmStoreSelection}
             siteConfig={siteConfig}
           />
+
+          {/* NON-BLOCKING CLIENT TOAST (QUICK ADD BIBITE / SALSE) */}
+          {clientToast && (
+            <div className="fixed bottom-24 sm:bottom-6 right-4 sm:right-6 z-[65] max-w-[calc(100vw-2rem)] bg-zinc-950/95 text-white border border-[#ffee00]/40 rounded-2xl px-4 py-3 shadow-2xl flex items-center gap-3 backdrop-blur-md animate-in fade-in slide-in-from-bottom-3 duration-200">
+              <span className="text-xs sm:text-sm font-bold text-[#ffee00]">{clientToast.message}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setClientToast(null);
+                  setIsCartOpen(true);
+                }}
+                className="text-[11px] font-black uppercase bg-[#ffee00] text-zinc-950 px-2.5 py-1 rounded-xl shrink-0 cursor-pointer hover:bg-[#ffe600] transition-colors"
+              >
+                {t('Carrello →', 'Cart →')}
+              </button>
+            </div>
+          )}
 
           {/* MODALE CENTRALE STATO DELLA COMANDA (CON ANIMAZIONE DAL BASSO) */}
           {isTrackerOpen && activeOrder && (
@@ -11851,7 +12023,9 @@ function ManagementDashboardView({
                             onKeyDown={(e) => {
                               if (e.key === 'Escape') setIsStreetDropdownOpen(false);
                             }}
-                            placeholder="es. Via Etnea, Corso Italia..." 
+                            placeholder={CITY_STREETS[selectedStoreId]?.streets?.length
+                              ? `${t('es.', 'e.g.')} ${CITY_STREETS[selectedStoreId].streets.slice(0, 2).join(', ')}...`
+                              : t('es. Via Roma, Corso Italia...', 'e.g. Via Roma, Corso Italia...')}
                             className="w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-xs text-white placeholder-zinc-500 focus:border-[#ffee00] outline-none" 
                           />
 
@@ -11950,7 +12124,7 @@ function ManagementDashboardView({
                               pattern="[0-9]{5}"
                               value={deliveryCap} 
                               onChange={(e) => setDeliveryCap(e.target.value.replace(/[^\d]/g, '').slice(0, 5))}
-                              placeholder="es. 95124" 
+                              placeholder={`${t('es.', 'e.g.')} ${CITY_STREETS[selectedStoreId]?.defaultCap || '95124'}`}
                               className="w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-xs text-white placeholder-zinc-500 focus:border-[#ffee00] outline-none font-mono font-bold" 
                             />
                           </div>
@@ -12463,7 +12637,7 @@ function ManagementDashboardView({
     // MODALE REGISTRO UFFICIALE ALLERGENI & PROTOCOLLO HACCP (REG. UE 1169/2011)
     // =========================================================================
     function AllergenModal({ isOpen, onClose, products = [] }) {
-      const { t } = React.useContext(LangContext);
+      const { t, lang } = React.useContext(LangContext);
       if (!isOpen) return null;
 
       const catLabels = {
@@ -12610,7 +12784,7 @@ function ManagementDashboardView({
     // MODALE INFORMATIVA PRIVACY & TRATTAMENTO DATI (REG. UE 2016/679 - GDPR)
     // =========================================================================
     function PrivacyModal({ isOpen, onClose, legal }) {
-      const { t } = React.useContext(LangContext);
+      const { t, lang } = React.useContext(LangContext);
       if (!isOpen) return null;
 
       return (
@@ -12791,23 +12965,37 @@ function ManagementDashboardView({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 overflow-hidden">
           <div className="fixed inset-0 bg-black/80 backdrop-blur-md" onClick={onClose}></div>
           <div className="relative bg-[#151822] mobile-liquid-glass-modal border border-zinc-700/90 rounded-3xl max-w-md sm:max-w-lg md:max-w-xl w-full overflow-hidden shadow-2xl z-10 flex flex-col max-h-[82dvh] sm:max-h-[86vh] animate-in fade-in zoom-in-95 duration-200">
-            {/* Header Immagine */}
-            <div className="relative h-28 sm:h-36 md:h-44 bg-zinc-900 shrink-0">
-              <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#151822] via-black/45 to-black/20"></div>
-              <button onClick={onClose} className="absolute top-3 right-3 bg-black/75 hover:bg-black text-white w-8 h-8 md:w-9 md:h-9 rounded-full flex items-center justify-center cursor-pointer transition-transform hover:scale-105">✕</button>
-              <div className="absolute bottom-3 left-4 right-4 md:left-6 md:right-6 flex items-end justify-between gap-3">
-                <div className="min-w-0">
-                  <span className="text-[10px] md:text-xs font-bold text-[#ffee00] uppercase tracking-wider block mb-0.5">
-                    📍 {t(`Bottega di ${store?.name || 'Sede Nip'}`, `${store?.name || 'Nip'} Kitchen`)}
-                  </span>
-                  <h3 className="font-display font-black text-lg sm:text-xl md:text-2xl text-white leading-tight truncate">{product.name}</h3>
-                  <p className="text-[11px] md:text-xs text-amber-300 font-medium line-clamp-1">{product.tagline}</p>
-                </div>
-                <div className="bg-black/80 border border-[#ffee00]/40 px-2.5 py-1 md:px-3 md:py-1.5 rounded-2xl shrink-0 text-right">
-                  <span className="text-[9px] md:text-[10px] text-zinc-400 block leading-none">{t('Totale ora', 'Current total')}</span>
-                  <span className="font-mono font-black text-sm md:text-base text-[#ffee00] whitespace-nowrap">€{unitPrice.toFixed(2)}</span>
-                </div>
+            {/* Header Immagine Pulita + Testata Sotto Foto (nessuna icona sopra al panino su mobile) */}
+            <div className={`relative h-36 sm:h-44 md:h-48 shrink-0 ${product.category === 'drinks' ? 'bg-zinc-950' : 'bg-zinc-900'}`}>
+              <img
+                src={product.image}
+                alt={product.name}
+                className={`w-full h-full ${product.category === 'drinks' ? 'object-contain p-3' : 'object-cover'}`}
+              />
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-black/45 to-transparent"></div>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label={t('Chiudi modale', 'Close modal')}
+                className="absolute top-3 right-3 bg-black/75 hover:bg-black text-white w-9 h-9 rounded-full flex items-center justify-center cursor-pointer transition-transform hover:scale-105 border border-white/15 shadow-lg"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="px-4 sm:px-5 md:px-6 py-3 bg-[#12151f] border-b border-zinc-800/80 flex items-center justify-between gap-3 shrink-0">
+              <div className="min-w-0">
+                <span className="text-[10px] md:text-xs font-bold text-[#ffee00] uppercase tracking-wider block mb-0.5 truncate">
+                  📍 {t(`Bottega di ${store?.name || 'Sede Nip'}`, `${store?.name || 'Nip'} Kitchen`)}
+                </span>
+                <h3 className="font-display font-black text-base sm:text-xl md:text-2xl text-white leading-tight truncate">{trLabel(product.name)}</h3>
+                {product.tagline && (
+                  <p className="text-[11px] md:text-xs text-amber-300/90 font-medium line-clamp-1">{product.tagline}</p>
+                )}
+              </div>
+              <div className="bg-black/75 border border-[#ffee00]/40 px-3 py-1.5 rounded-2xl shrink-0 text-right shadow-inner">
+                <span className="text-[9px] md:text-[10px] text-zinc-400 block leading-none">{t('Totale ora', 'Current total')}</span>
+                <span className="font-mono font-black text-sm md:text-base text-[#ffee00] whitespace-nowrap">€{unitPrice.toFixed(2)}</span>
               </div>
             </div>
 
@@ -13287,6 +13475,6 @@ function ManagementDashboardView({
     root.render(<App />);
   </script>
 
-  <script src="/app.compiled.js?v=09f1812a" defer></script>
+  <script src="/app.compiled.js?v=64cd46e6" defer></script>
 </body>
 </html>
