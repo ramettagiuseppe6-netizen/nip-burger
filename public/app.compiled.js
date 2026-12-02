@@ -4796,9 +4796,7 @@ function SiteStructuralCmsView({ session, siteConfig, onSaveSiteConfig, onResetS
                             " \u2014 ",
                             dayObj.day,
                             " Dicembre"),
-                        React.createElement("span", { className: "font-mono text-[11px] text-zinc-400" },
-                            "Codice: ",
-                            dayObj.promoCode)),
+                        React.createElement("span", { className: "text-[11px] font-bold text-emerald-400" }, "Attivazione automatica in 1 clic (senza codice)")),
                     React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" },
                         React.createElement("div", null,
                             React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Titolo Offerta (IT)"),
@@ -4806,9 +4804,6 @@ function SiteStructuralCmsView({ session, siteConfig, onSaveSiteConfig, onResetS
                         React.createElement("div", null,
                             React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Titolo Offerta (EN)"),
                             React.createElement("input", { type: "text", value: dayObj.titleEn || '', onChange: (e) => updateAdventDayField('titleEn', e.target.value), className: "w-full bg-[#12141F] border border-zinc-700 rounded-xl p-2 text-white outline-none focus:border-[#ffee00]" })),
-                        React.createElement("div", null,
-                            React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Codice Promo"),
-                            React.createElement("input", { type: "text", value: dayObj.promoCode, onChange: (e) => updateAdventDayField('promoCode', e.target.value.toUpperCase()), className: "w-full bg-[#12141F] border border-zinc-700 rounded-xl p-2 font-mono uppercase text-[#ffee00] outline-none focus:border-[#ffee00]" })),
                         React.createElement("div", null,
                             React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Tipo Sconto"),
                             React.createElement("select", { value: dayObj.discountType, onChange: (e) => updateAdventDayField('discountType', e.target.value), className: "w-full bg-[#12141F] border border-zinc-700 rounded-xl p-2 text-white outline-none focus:border-[#ffee00]" },
@@ -5723,14 +5718,6 @@ function App() {
     const [serverClockAnchor, setServerClockAnchor] = useState(null);
     const [serverPromoEval, setServerPromoEval] = useState(null);
     const [promoCode, setPromoCode] = useState(() => {
-        try {
-            return (localStorage.getItem('nip_advent_promo') || '').trim().toUpperCase();
-        }
-        catch (e) {
-            return '';
-        }
-    });
-    const [promoInput, setPromoInput] = useState(() => {
         try {
             return (localStorage.getItem('nip_advent_promo') || '').trim().toUpperCase();
         }
@@ -6677,10 +6664,23 @@ function App() {
         : (orderType === 'domicilio' ? (subtotal >= 25 ? 0 : 2.50) : 0);
     const totalAmount = Math.max(0, Math.round((subtotal - discountAmount + deliveryFee) * 100) / 100);
     const totalCartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+    // Auto-purge stale/expired promo if localStorage held yesterday's Advent offer
+    useEffect(() => {
+        if (!romeDateInfo.ready || !promoCode)
+            return;
+        const activeTodayCode = todayAdventOffer?.promoCode || '';
+        if (!activeTodayCode || promoCode !== activeTodayCode) {
+            setPromoCode('');
+            setServerPromoEval(null);
+            try {
+                localStorage.removeItem('nip_advent_promo');
+            }
+            catch (e) { }
+        }
+    }, [romeDateInfo.ready, promoCode, todayAdventOffer]);
     const handleApplyPromoCode = (rawCode, opts = {}) => {
         const clean = String(rawCode || '').trim().toUpperCase();
         setPromoCode(clean);
-        setPromoInput(clean);
         if (!clean)
             setServerPromoEval(null);
         try {
@@ -6692,10 +6692,10 @@ function App() {
         catch (e) { }
         if (clean && opts.announce !== false) {
             if (todayAdventOffer && clean === todayAdventOffer.promoCode) {
-                showClientToast(`✓ ${t('Codice', 'Code')} ${clean} ${t('attivato! Verifica automatica in cassa', 'activated! Verified in checkout')}`);
+                showClientToast(`✓ ${t('Offerta di oggi attivata! Lo sconto verrà applicato in cassa', 'Today’s offer activated! Discount applied in checkout')}`);
             }
             else {
-                showClientToast(`⏳ ${t('Verifica codice', 'Checking code')} ${clean} ${t('sul server...', 'on server...')}`);
+                showClientToast(`⏳ ${t('Verifica offerta sul server...', 'Checking offer on server...')}`);
             }
         }
     };
@@ -7441,13 +7441,13 @@ function App() {
                                                         ? 'text-emerald-900'
                                                         : 'text-zinc-950'}` }, promoCode === todayAdventOffer.promoCode
                                                 ? (adventEval.applied
-                                                    ? `✓ Avvento ${todayAdventOffer.promoCode} (-€${(adventEval.discount || 0).toFixed(2)}): ${t(todayAdventOffer.title, todayAdventOffer.titleEn)}`
-                                                    : `⚠️ ${todayAdventOffer.promoCode}: ${t('Requisito mancante', 'Missing requirement')}`)
-                                                : `${t('Avvento Oggi:', 'Today’s Advent:')} ${t(todayAdventOffer.title, todayAdventOffer.titleEn)}`),
+                                                    ? `✓ ${t('Offerta Oggi', 'Today’s Deal')} (-€${(adventEval.discount || 0).toFixed(2)}): ${t(todayAdventOffer.title, todayAdventOffer.titleEn)}`
+                                                    : `⚠️ ${t(todayAdventOffer.title, todayAdventOffer.titleEn)}: ${t('Requisito mancante', 'Missing requirement')}`)
+                                                : `${t('Offerta Oggi:', 'Today’s Deal:')} ${t(todayAdventOffer.title, todayAdventOffer.titleEn)}`),
                                             promoCode && !adventEval.applied && adventEval.error && (React.createElement("span", { className: "text-[10px] text-red-800 block leading-snug mt-0.5" }, adventEval.error))),
-                                        promoCode === todayAdventOffer.promoCode ? (React.createElement("button", { type: "button", onClick: () => handleApplyPromoCode('', { announce: false }), className: "text-[10px] font-bold text-red-700 hover:underline shrink-0 cursor-pointer" }, t('Rimuovi', 'Remove'))) : (React.createElement("button", { type: "button", onClick: () => handleApplyPromoCode(todayAdventOffer.promoCode), className: "bg-[#ffee00] hover:bg-[#ffe600] text-zinc-950 border border-black/15 font-black text-[10px] px-2.5 py-1 rounded-lg shrink-0 cursor-pointer" }, t('Applica', 'Apply'))))),
+                                        promoCode === todayAdventOffer.promoCode ? (React.createElement("button", { type: "button", onClick: () => handleApplyPromoCode('', { announce: false }), className: "text-[10px] font-bold text-red-700 hover:underline shrink-0 cursor-pointer" }, t('Disattiva', 'Disable'))) : (React.createElement("button", { type: "button", onClick: () => handleApplyPromoCode(todayAdventOffer.promoCode), className: "bg-[#ffee00] hover:bg-[#ffe600] text-zinc-950 border border-black/15 font-black text-[10px] px-2.5 py-1 rounded-lg shrink-0 cursor-pointer" }, t('Attiva', 'Activate'))))),
                                     discountAmount > 0 && (React.createElement("div", { className: "flex justify-between items-center text-[11px] text-emerald-700 font-bold" },
-                                        React.createElement("span", null, t(`Sconto (${promoCode}):`, `Discount (${promoCode}):`)),
+                                        React.createElement("span", null, t('Sconto Offerta Avvento:', 'Advent Deal Discount:')),
                                         React.createElement("span", { className: "font-mono" },
                                             "-\u20AC",
                                             discountAmount.toFixed(2)))),
@@ -7777,9 +7777,6 @@ function App() {
                                         React.createElement("h3", { className: "font-display font-black text-xl sm:text-2xl text-white" }, t(todayAdventOffer.title, todayAdventOffer.titleEn)),
                                         React.createElement("p", { className: "text-xs sm:text-sm text-zinc-300 leading-relaxed" }, t(todayAdventOffer.description, todayAdventOffer.descriptionEn)))),
                                 React.createElement("div", { className: "flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0" },
-                                    React.createElement("div", { className: "bg-black/60 border border-[#ffee00]/45 rounded-2xl px-4 py-2.5 text-center" },
-                                        React.createElement("span", { className: "text-[9px] text-zinc-400 uppercase font-bold tracking-widest block" }, t('Codice Oggi', 'Today Code')),
-                                        React.createElement("span", { className: "font-mono font-black text-base sm:text-lg text-[#ffee00] tracking-wider" }, todayAdventOffer.promoCode)),
                                     React.createElement("button", { type: "button", onClick: () => {
                                             handleApplyPromoCode(todayAdventOffer.promoCode);
                                             const targetId = Array.isArray(todayAdventOffer.targetProductIds) ? todayAdventOffer.targetProductIds[0] : null;
@@ -7809,7 +7806,7 @@ function App() {
                                             ? 'bg-emerald-500 text-zinc-950 hover:bg-emerald-400'
                                             : 'bg-[#ffee00] text-zinc-950 hover:bg-[#ffe600]'}` },
                                         React.createElement("span", null, promoCode === todayAdventOffer.promoCode
-                                            ? (cart.length > 0 ? t('✓ Codice Attivo • Vai al Carrello →', '✓ Code Active • Open Cart →') : t('✓ Codice Attivo • Ordina Ora →', '✓ Code Active • Order Now →'))
+                                            ? (cart.length > 0 ? t('✓ Offerta Attiva • Vai al Carrello →', '✓ Deal Active • Open Cart →') : t('✓ Offerta Attiva • Ordina Ora →', '✓ Deal Active • Order Now →'))
                                             : t('Attiva Offerta di Oggi →', 'Activate Today’s Deal →'))))))) : (React.createElement("div", { className: "bg-white/90 border border-amber-200 rounded-3xl p-5 text-center text-xs sm:text-sm text-zinc-700 shadow-sm" }, !romeDateInfo.ready
                             ? t('Sincronizzazione calendario con orario ufficiale del server...', 'Syncing calendar with official server time...')
                             : t("Il Calendario dell'Avvento di Nip è attivo ogni giorno dall'1 al 25 Dicembre secondo l'orario italiano del server.", 'The NIP Advent Calendar unlocks daily offers from December 1 to 25 (Italian server time).'))),
@@ -7821,8 +7818,14 @@ function App() {
                             const isUnlocked = isToday || isPast;
                             const isApplied = isToday && promoCode === offer.promoCode;
                             const isChristmasDay = offer.day === 25;
-                            return (React.createElement("button", { key: offer.day, type: "button", onClick: () => {
-                                    if (!isUnlocked) {
+                            return (React.createElement("button", { key: offer.day, type: "button", "aria-disabled": isPast || !isUnlocked ? 'true' : undefined, onClick: () => {
+                                    if (isPast) {
+                                        const msg = t(`L'offerta del ${offer.day} Dicembre è scaduta e non è più utilizzabile.`, `December ${offer.day} deal has expired and is no longer available.`);
+                                        setAdventNotice(msg);
+                                        showClientToast(msg);
+                                        return;
+                                    }
+                                    if (!isToday) {
                                         const msg = t(`La casella #${String(offer.day).padStart(2, '0')} si sblocca il ${offer.day} Dicembre (orario italiano server)!`, `Door #${String(offer.day).padStart(2, '0')} unlocks on December ${offer.day} (server time)!`);
                                         setAdventNotice(msg);
                                         showClientToast(msg);
@@ -7830,13 +7833,13 @@ function App() {
                                     }
                                     setAdventNotice('');
                                     setSelectedAdventOffer(offer);
-                                }, className: `relative rounded-2xl p-3 sm:p-4 text-left transition-all duration-200 flex flex-col justify-between min-h-[120px] sm:min-h-[134px] border cursor-pointer active:scale-95 overflow-hidden ${isToday
-                                    ? 'bg-gradient-to-br from-[#12141E] via-[#1c1217] to-[#12141E] border-2 border-[#ffee00] ring-4 ring-[#ffee00]/30 shadow-xl text-white hover:scale-[1.03]'
+                                }, className: `relative rounded-2xl p-3 sm:p-4 text-left transition-all duration-200 flex flex-col justify-between min-h-[120px] sm:min-h-[134px] border overflow-hidden ${isToday
+                                    ? 'bg-gradient-to-br from-[#12141E] via-[#1c1217] to-[#12141E] border-2 border-[#ffee00] ring-4 ring-[#ffee00]/30 shadow-xl text-white hover:scale-[1.03] cursor-pointer active:scale-95'
                                     : isPast
-                                        ? 'bg-white/70 border-zinc-200/90 hover:border-amber-300 text-zinc-600 shadow-sm'
+                                        ? 'bg-white/60 border-zinc-200/80 text-zinc-500 cursor-not-allowed opacity-75'
                                         : isChristmasDay
-                                            ? 'bg-gradient-to-br from-[#1b1116] via-[#2c1219] to-[#12141E] border-2 border-[#ffee00]/90 hover:border-[#ffee00] shadow-lg text-white'
-                                            : 'bg-white/95 border-amber-200/90 hover:border-[#ffee00] hover:shadow-md text-zinc-900 shadow-sm'}` },
+                                            ? 'bg-gradient-to-br from-[#1b1116] via-[#2c1219] to-[#12141E] border-2 border-[#ffee00]/90 hover:border-[#ffee00] shadow-lg text-white cursor-pointer active:scale-95'
+                                            : 'bg-white/95 border-amber-200/90 hover:border-[#ffee00] hover:shadow-md text-zinc-900 shadow-sm cursor-pointer active:scale-95'}` },
                                 (isToday || isChristmasDay) ? (React.createElement("div", { className: "absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-red-600 via-[#ffee00] to-red-600" })) : !isPast ? (React.createElement("div", { className: "absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-red-500/75 via-[#ffee00]/90 to-red-500/75" })) : null,
                                 React.createElement("div", { className: "flex items-start justify-between gap-1 pt-0.5" },
                                     React.createElement("span", { className: `font-display font-black text-xl sm:text-2xl leading-none ${isToday || isChristmasDay
@@ -7844,10 +7847,10 @@ function App() {
                                             : isPast
                                                 ? 'text-zinc-400'
                                                 : 'text-red-700'}` }, String(offer.day).padStart(2, '0')),
-                                    isToday ? (React.createElement("span", { className: `text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${isApplied ? 'bg-emerald-500 text-zinc-950' : 'bg-[#ffee00] text-zinc-950 animate-pulse'}` }, isApplied ? t('ATTIVO', 'ACTIVE') : t('OGGI', 'TODAY'))) : isPast ? (React.createElement("span", { className: "text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-zinc-200/80 text-zinc-600" }, t('Passata', 'Past'))) : isChristmasDay ? (React.createElement(NipIcon, { name: "admin", className: "w-4 h-4" })) : (React.createElement(NipIcon, { name: "lucchetto", className: "w-4 h-4 opacity-90" }))),
+                                    isToday ? (React.createElement("span", { className: `text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${isApplied ? 'bg-emerald-500 text-zinc-950' : 'bg-[#ffee00] text-zinc-950 animate-pulse'}` }, isApplied ? t('ATTIVO', 'ACTIVE') : t('OGGI', 'TODAY'))) : isPast ? (React.createElement("span", { className: "text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-zinc-200 text-zinc-500" }, t('Scaduta', 'Expired'))) : isChristmasDay ? (React.createElement(NipIcon, { name: "admin", className: "w-4 h-4" })) : (React.createElement(NipIcon, { name: "lucchetto", className: "w-4 h-4 opacity-90" }))),
                                 React.createElement("div", { className: "mt-2" }, isUnlocked ? (React.createElement(React.Fragment, null,
-                                    React.createElement("p", { className: `text-[11px] sm:text-xs font-bold leading-snug line-clamp-2 ${isToday ? 'text-white' : 'text-zinc-700'}` }, t(offer.title, offer.titleEn)),
-                                    offer.promoCode && (React.createElement("span", { className: `text-[9px] font-mono mt-1 block truncate ${isToday ? 'text-[#ffee00]' : 'text-zinc-500'}` }, offer.promoCode)))) : (React.createElement(React.Fragment, null,
+                                    React.createElement("p", { className: `text-[11px] sm:text-xs font-bold leading-snug line-clamp-2 ${isToday ? 'text-white' : 'text-zinc-500 line-through'}` }, t(offer.title, offer.titleEn)),
+                                    isToday && (React.createElement("span", { className: "text-[9px] font-bold text-[#ffee00] block mt-1" }, isApplied ? t('✓ Attiva nel carrello', '✓ Active in cart') : t('Tocca per attivare →', 'Tap to activate →'))))) : (React.createElement(React.Fragment, null,
                                     React.createElement("p", { className: `text-[10px] sm:text-[11px] font-bold leading-tight ${isChristmasDay ? 'text-amber-100' : 'text-zinc-700'}` }, isChristmasDay
                                         ? t('Sorpresa di Natale', 'Christmas Surprise')
                                         : t('Offerta Segreta', 'Secret Deal')),
@@ -8181,17 +8184,6 @@ function App() {
                         React.createElement("p", { className: "text-xs sm:text-sm text-zinc-300 leading-relaxed bg-black/35 border border-zinc-800 rounded-2xl p-3.5" },
                             t(selectedAdventOffer.description, selectedAdventOffer.descriptionEn),
                             selectedAdventOffer.minOrder > 0 && (React.createElement("span", { className: "block mt-2 text-xs font-bold text-[#ffee00]" }, t(`Ordine minimo: €${Number(selectedAdventOffer.minOrder).toFixed(2)}`, `Minimum order: €${Number(selectedAdventOffer.minOrder).toFixed(2)}`)))),
-                        selectedAdventOffer.promoCode && (React.createElement("div", { className: "bg-black/50 border border-zinc-800 rounded-2xl px-4 py-3 flex items-center justify-between gap-3" },
-                            React.createElement("div", null,
-                                React.createElement("span", { className: "text-[10px] uppercase tracking-widest text-zinc-400 font-bold block" }, t('Codice Promozionale', 'Promo Code')),
-                                React.createElement("span", { className: "font-mono font-black text-lg text-[#ffee00] tracking-wider" }, selectedAdventOffer.promoCode)),
-                            React.createElement("button", { type: "button", onClick: () => {
-                                    try {
-                                        navigator.clipboard?.writeText(selectedAdventOffer.promoCode);
-                                    }
-                                    catch (e) { }
-                                    showClientToast(`✓ ${t('Codice copiato:', 'Copied:')} ${selectedAdventOffer.promoCode}`);
-                                }, className: "px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold border border-zinc-700 cursor-pointer" }, t('Copia', 'Copy')))),
                         isTodayModal ? (React.createElement("button", { type: "button", onClick: () => {
                                 handleApplyPromoCode(selectedAdventOffer.promoCode);
                                 setSelectedAdventOffer(null);
@@ -8210,14 +8202,14 @@ function App() {
                                     scrollToSection('menu');
                                 }
                             }, className: `w-full py-3.5 px-5 rounded-2xl font-display font-black text-sm shadow-xl cursor-pointer transition-all active:scale-95 ${isActiveCode ? 'bg-emerald-500 text-zinc-950 hover:bg-emerald-400' : 'bg-[#ffee00] text-zinc-950 hover:bg-[#ffe600]'}` }, isActiveCode
-                            ? (cart.length > 0 ? t('✓ Codice Attivo • Apri Carrello →', '✓ Code Active • Open Cart →') : t('✓ Codice Attivo • Scegli dal Menù →', '✓ Code Active • Go to Menu →'))
+                            ? (cart.length > 0 ? t('✓ Offerta Attiva • Apri Carrello →', '✓ Deal Active • Open Cart →') : t('✓ Offerta Attiva • Scegli dal Menù →', '✓ Deal Active • Go to Menu →'))
                             : (targetProd && !alreadyInCart && selectedStoreId
                                 ? t(`Attiva & Aggiungi ${targetProd.name} →`, `Activate & Add ${targetProd.name} →`)
-                                : t('Attiva Sconto & Ordina Ora →', 'Activate Deal & Order →')))) : (React.createElement("div", { className: "text-center text-xs font-bold text-zinc-400 bg-zinc-900/80 border border-zinc-800 rounded-2xl py-3 px-4" }, !romeDateInfo.ready
+                                : t('Attiva Offerta & Ordina Ora →', 'Activate Deal & Order →')))) : (React.createElement("div", { className: "text-center text-xs font-bold text-zinc-400 bg-zinc-900/80 border border-zinc-800 rounded-2xl py-3 px-4" }, !romeDateInfo.ready
                             ? t('Verifica orario server in corso...', 'Checking server clock...')
                             : isFutureModal
                                 ? t(`Questa casella è bloccata fino al ${selectedAdventOffer.day} Dicembre (orario server Roma).`, `This door is locked until Dec ${selectedAdventOffer.day} (Rome server time).`)
-                                : t('Questa casella si è chiusa a mezzanotte. Scopri la sorpresa di oggi nella prima scheda!', 'This door closed at midnight. Check today’s active box!'))))));
+                                : t('Questa offerta è scaduta a mezzanotte e non può più essere utilizzata.', 'This offer expired at midnight and can no longer be used.'))))));
             })(),
             selectedProduct && (React.createElement(ProductModal, { key: selectedProduct.id, product: selectedProduct, storeId: selectedStoreId, orderType: orderType, onClose: () => setSelectedProduct(null), onAdd: handleAddToCart, onOpenAllergens: () => setIsAllergenModalOpen(true) })),
             React.createElement(AllergenModal, { isOpen: isAllergenModalOpen, onClose: () => setIsAllergenModalOpen(false), products: products }),
@@ -8864,17 +8856,20 @@ function App() {
                                             customerPhone,
                                             orderType === 'domicilio' && deliveryStreet ? ` • ${deliveryStreet}, ${deliveryCivico} (${deliveryCap})` : ''),
                                         React.createElement("div", { className: "pt-2 border-t border-zinc-700/70 space-y-2" },
-                                            React.createElement("div", { className: "bg-[#12151E] border border-zinc-800 rounded-xl p-2.5 space-y-1.5" },
+                                            todayAdventOffer && (React.createElement("div", { className: `border rounded-xl p-2.5 space-y-1.5 ${promoCode === todayAdventOffer.promoCode && adventEval.applied
+                                                    ? 'bg-emerald-950/35 border-emerald-500/40'
+                                                    : promoCode === todayAdventOffer.promoCode && !adventEval.applied
+                                                        ? 'bg-red-950/35 border-red-500/40'
+                                                        : 'bg-[#12151E] border-zinc-800'}` },
                                                 React.createElement("div", { className: "flex items-center justify-between gap-2" },
-                                                    React.createElement("span", { className: "text-[10px] font-black uppercase tracking-wider text-zinc-400" }, t('Codice Avvento / Promo', 'Advent / Promo Code')),
-                                                    todayAdventOffer && promoCode !== todayAdventOffer.promoCode && (React.createElement("button", { type: "button", onClick: () => handleApplyPromoCode(todayAdventOffer.promoCode), className: "text-[10px] font-bold text-[#ffee00] hover:underline cursor-pointer" }, t(`Usa oggi: ${todayAdventOffer.promoCode}`, `Use today: ${todayAdventOffer.promoCode}`)))),
-                                                React.createElement("div", { className: "flex items-center gap-1.5" },
-                                                    React.createElement("input", { type: "text", value: promoInput, onChange: (e) => setPromoInput(e.target.value.toUpperCase()), placeholder: "es. AVVENTO02", className: "flex-1 min-w-0 bg-[#1A1E29] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs font-mono uppercase text-white placeholder-zinc-500 outline-none focus:border-[#ffee00]" }),
-                                                    promoCode ? (React.createElement("button", { type: "button", onClick: () => handleApplyPromoCode('', { announce: false }), className: "px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-red-300 text-[11px] font-bold border border-zinc-700 cursor-pointer shrink-0" }, t('Rimuovi', 'Remove'))) : (React.createElement("button", { type: "button", onClick: () => handleApplyPromoCode(promoInput), className: "px-3 py-1.5 rounded-lg bg-[#ffee00] hover:bg-[#ffe600] text-black text-[11px] font-black cursor-pointer shrink-0" }, t('Applica', 'Apply')))),
-                                                promoCode && adventEval.applied && (React.createElement("p", { className: "text-[10px] text-emerald-400 font-bold" },
+                                                    React.createElement("div", { className: "min-w-0" },
+                                                        React.createElement("span", { className: "text-[10px] font-black uppercase tracking-wider text-[#ffee00] block" }, t('Offerta Avvento di Oggi', 'Today’s Advent Deal')),
+                                                        React.createElement("span", { className: "text-xs font-bold text-white block truncate" }, t(todayAdventOffer.title, todayAdventOffer.titleEn))),
+                                                    promoCode === todayAdventOffer.promoCode ? (React.createElement("button", { type: "button", onClick: () => handleApplyPromoCode('', { announce: false }), className: "px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-red-300 text-[11px] font-bold border border-zinc-700 cursor-pointer shrink-0" }, t('Disattiva', 'Disable'))) : (React.createElement("button", { type: "button", onClick: () => handleApplyPromoCode(todayAdventOffer.promoCode), className: "px-3 py-1.5 rounded-lg bg-[#ffee00] hover:bg-[#ffe600] text-black text-[11px] font-black cursor-pointer shrink-0" }, t('Attiva Offerta', 'Activate Deal')))),
+                                                promoCode === todayAdventOffer.promoCode && adventEval.applied && (React.createElement("p", { className: "text-[10px] text-emerald-400 font-bold" },
                                                     "\u2713 ",
-                                                    t(`Offerta attiva: ${adventEval.offer?.title}`, `Active deal: ${adventEval.offer?.titleEn}`))),
-                                                promoCode && !adventEval.applied && adventEval.error && (React.createElement("p", { className: "text-[10px] text-amber-300 font-medium" }, adventEval.error))),
+                                                    t('Offerta attiva e verificata in cassa', 'Deal active and verified in checkout'))),
+                                                promoCode === todayAdventOffer.promoCode && !adventEval.applied && adventEval.error && (React.createElement("p", { className: "text-[10px] text-amber-300 font-medium leading-snug" }, adventEval.error)))),
                                             React.createElement("div", { className: "space-y-1" },
                                                 React.createElement("div", { className: "flex justify-between text-[11px] text-zinc-400" },
                                                     React.createElement("span", null,
@@ -8888,7 +8883,7 @@ function App() {
                                                         "\u20AC",
                                                         subtotal.toFixed(2))),
                                                 discountAmount > 0 && (React.createElement("div", { className: "flex justify-between text-[11px] text-emerald-400 font-bold" },
-                                                    React.createElement("span", null, t(`Sconto (${promoCode})`, `Discount (${promoCode})`)),
+                                                    React.createElement("span", null, t(`Sconto Avvento (${adventEval.offer?.title || todayAdventOffer?.title || 'Oggi'})`, `Advent Discount (${adventEval.offer?.titleEn || todayAdventOffer?.titleEn || 'Today'})`)),
                                                     React.createElement("span", { className: "font-mono" },
                                                         "-\u20AC",
                                                         discountAmount.toFixed(2)))),

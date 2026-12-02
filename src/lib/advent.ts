@@ -529,7 +529,7 @@ export function getServerAdventTimeSnapshot(now: Date = new Date()) {
   };
 }
 
-// Security hardening: public clients never see future offer titles, rewards, conditions, or promo codes until the exact day
+// Security hardening: public clients never see future offer details, and NEVER receive codes for past or future days
 export function redactAdventConfigForPublic(
   rawConfig: unknown,
   now: Date = new Date(),
@@ -542,8 +542,15 @@ export function redactAdventConfigForPublic(
   return {
     ...cfg,
     offers: cfg.offers.map((offer) => {
-      const unlocked = snap.month === 12 && offer.day <= snap.day;
-      if (unlocked) return offer;
+      const isToday = snap.month === 12 && offer.day === snap.day;
+      if (isToday) return offer;
+      const isPast = snap.month === 12 && offer.day < snap.day;
+      if (isPast) {
+        return {
+          ...offer,
+          promoCode: '',
+        };
+      }
       return {
         day: offer.day,
         badge: `${offer.day} DICEMBRE`,
@@ -641,10 +648,10 @@ export function resolveActiveAdventOffer(
     if (matchedOther && matchedOther.day < snap.day) {
       return {
         applied: false,
-        error: `L'offerta del ${matchedOther.day} Dicembre (${code}) è scaduta. Oggi puoi usare ${todayOffer.promoCode}!`,
+        error: `L'offerta del ${matchedOther.day} Dicembre è scaduta e non può più essere utilizzata.`,
       };
     }
-    return { applied: false, error: `Codice promozionale "${code}" non valido per oggi.` };
+    return { applied: false, error: 'Offerta non valida per la data odierna.' };
   }
 
   // Enforce time window (e.g. Dec 24 lunch <= 16:00, Dec 25 dinner >= 18:00) using server time or scheduled slot
