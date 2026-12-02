@@ -6763,7 +6763,7 @@ function App() {
             name: product.name,
             image: product.image,
             size: defaultSize,
-            dietOption: null,
+            dietOption: product.category === 'burgers' ? 'Classico' : null,
             friesOption: null,
             drinkOption: null,
             removed: [],
@@ -7429,12 +7429,22 @@ function App() {
                                                 React.createElement("span", { className: "font-mono text-[11px] font-bold text-zinc-950 px-1" }, item.quantity),
                                                 React.createElement("button", { onClick: (e) => { e.stopPropagation(); handleUpdateCartQuantity(item.cartId, 1); }, className: "text-zinc-700 hover:text-zinc-950 text-xs px-1 font-bold cursor-pointer" }, "+"))))))))),
                                 cart.length > 0 && (React.createElement("div", { className: "p-4 bg-[#f5f2e3]/95 border-t border-stone-200 space-y-3" },
-                                    todayAdventOffer && (React.createElement("div", { className: "bg-amber-50 border border-amber-300/90 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-[11px]" },
+                                    todayAdventOffer && (React.createElement("div", { className: `border rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-[11px] ${promoCode === todayAdventOffer.promoCode && !adventEval.applied
+                                            ? 'bg-red-50 border-red-300'
+                                            : promoCode === todayAdventOffer.promoCode && adventEval.applied
+                                                ? 'bg-emerald-50 border-emerald-300'
+                                                : 'bg-amber-50 border-amber-300/90'}` },
                                         React.createElement("div", { className: "min-w-0" },
-                                            React.createElement("span", { className: "font-black text-zinc-950 block truncate" }, promoCode === todayAdventOffer.promoCode
-                                                ? `✓ Avvento ${todayAdventOffer.promoCode}: ${t(todayAdventOffer.title, todayAdventOffer.titleEn)}`
+                                            React.createElement("span", { className: `font-black block ${promoCode === todayAdventOffer.promoCode && !adventEval.applied
+                                                    ? 'text-red-900'
+                                                    : promoCode === todayAdventOffer.promoCode && adventEval.applied
+                                                        ? 'text-emerald-900'
+                                                        : 'text-zinc-950'}` }, promoCode === todayAdventOffer.promoCode
+                                                ? (adventEval.applied
+                                                    ? `✓ Avvento ${todayAdventOffer.promoCode} (-€${(adventEval.discount || 0).toFixed(2)}): ${t(todayAdventOffer.title, todayAdventOffer.titleEn)}`
+                                                    : `⚠️ ${todayAdventOffer.promoCode}: ${t('Requisito mancante', 'Missing requirement')}`)
                                                 : `${t('Avvento Oggi:', 'Today’s Advent:')} ${t(todayAdventOffer.title, todayAdventOffer.titleEn)}`),
-                                            promoCode && !adventEval.applied && adventEval.error && (React.createElement("span", { className: "text-[10px] text-amber-800 block truncate" }, adventEval.error))),
+                                            promoCode && !adventEval.applied && adventEval.error && (React.createElement("span", { className: "text-[10px] text-red-800 block leading-snug mt-0.5" }, adventEval.error))),
                                         promoCode === todayAdventOffer.promoCode ? (React.createElement("button", { type: "button", onClick: () => handleApplyPromoCode('', { announce: false }), className: "text-[10px] font-bold text-red-700 hover:underline shrink-0 cursor-pointer" }, t('Rimuovi', 'Remove'))) : (React.createElement("button", { type: "button", onClick: () => handleApplyPromoCode(todayAdventOffer.promoCode), className: "bg-[#ffee00] hover:bg-[#ffe600] text-zinc-950 border border-black/15 font-black text-[10px] px-2.5 py-1 rounded-lg shrink-0 cursor-pointer" }, t('Applica', 'Apply'))))),
                                     discountAmount > 0 && (React.createElement("div", { className: "flex justify-between items-center text-[11px] text-emerald-700 font-bold" },
                                         React.createElement("span", null, t(`Sconto (${promoCode}):`, `Discount (${promoCode}):`)),
@@ -7692,22 +7702,20 @@ function App() {
                                             "\u2715 ",
                                             t('Esaurito a', 'Sold out in'),
                                             " ",
-                                            STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name))) : (React.createElement("button", { onClick: () => {
-                                            if (!selectedStoreId) {
-                                                setPendingProduct(product);
-                                                setIsLocationModalOpen(true);
-                                            }
-                                            else if (isProductCustomizable(product)) {
-                                                setSelectedProduct(product);
-                                            }
-                                            else {
-                                                handleQuickAddToCart(product);
-                                            }
+                                            STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name))) : !selectedStoreId ? (React.createElement("button", { type: "button", onClick: () => {
+                                            setPendingProduct(product);
+                                            setIsLocationModalOpen(true);
                                         }, className: "bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-xs px-5 py-3 rounded-2xl border border-black/10 transition-transform transform active:scale-95 flex items-center gap-2 shadow-md shadow-[#ffee00]/25 cursor-pointer whitespace-nowrap" },
-                                        React.createElement("span", null, selectedStoreId
-                                            ? (isProductCustomizable(product) ? t('Personalizza', 'Customize') : t('Aggiungi', 'Add'))
-                                            : t('Scegli Sede', 'Choose Store')),
-                                        React.createElement("span", null, selectedStoreId ? '+' : React.createElement(NipIcon, { name: "location", className: "w-3.5 h-3.5" })))))));
+                                        React.createElement("span", null, t('Scegli Sede', 'Choose Store')),
+                                        React.createElement(NipIcon, { name: "location", className: "w-3.5 h-3.5" }))) : (product.category === 'combo' || product.isCombo) ? (React.createElement("button", { type: "button", onClick: () => setSelectedProduct(product), className: "bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-xs px-5 py-3 rounded-2xl border border-black/10 transition-transform transform active:scale-95 flex items-center gap-2 shadow-md shadow-[#ffee00]/25 cursor-pointer whitespace-nowrap" },
+                                        React.createElement("span", null, t('Personalizza', 'Customize')),
+                                        React.createElement("span", null, "+"))) : (React.createElement("div", { className: "flex items-center gap-2 shrink-0" },
+                                        React.createElement("button", { type: "button", onClick: () => handleQuickAddToCart(product), className: "bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-xs px-4 sm:px-5 py-3 rounded-2xl border border-black/10 transition-transform transform active:scale-95 flex items-center gap-1.5 shadow-md shadow-[#ffee00]/25 cursor-pointer whitespace-nowrap" },
+                                            React.createElement("span", null, t('Aggiungi', 'Add')),
+                                            React.createElement("span", null, "+")),
+                                        isProductCustomizable(product) && (React.createElement("button", { type: "button", onClick: () => setSelectedProduct(product), title: t('Personalizza ingredienti ed extra', 'Customize ingredients & extras'), "aria-label": t(`Personalizza ${product.name}`, `Customize ${product.name}`), className: "bg-zinc-950 hover:bg-zinc-800 text-[#ffee00] border border-black/15 p-3 rounded-2xl shadow-md transition-all transform active:scale-95 cursor-pointer flex items-center justify-center shrink-0" },
+                                            React.createElement("svg", { className: "w-4 h-4", fill: "none", stroke: "currentColor", strokeWidth: "2.2", viewBox: "0 0 24 24", "aria-hidden": "true" },
+                                                React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", d: "M4 7h9m4 0h3M15 7a2 2 0 11-4 0 2 2 0 014 0zM4 17h3m4 0h9M9 17a2 2 0 11-4 0 2 2 0 014 0zM10 12h10M4 12h2M8 12a2 2 0 11-4 0 2 2 0 014 0z" })))))))));
                         })))),
                 adventConfig.enabled && (React.createElement("section", { id: "avvento", className: "scroll-mt-24 pt-12 sm:pt-16 pb-28 sm:pb-36 bg-gradient-to-b from-[#FFFBE6] via-[#FFF6D6] to-[#FCECC8] text-zinc-900 relative overflow-hidden" },
                     React.createElement("div", { className: "absolute inset-0 bg-[radial-gradient(#ffee00_1.5px,transparent_1.5px)] [background-size:26px_26px] opacity-30 pointer-events-none" }),
@@ -7904,17 +7912,21 @@ function App() {
                                 selectedStoreId && !isAvailable ? (React.createElement("button", { type: "button", disabled: true, className: "w-full bg-zinc-800 text-zinc-400 font-display font-black text-xs py-3.5 px-4 rounded-2xl border border-zinc-700 cursor-not-allowed flex items-center justify-center opacity-70 mt-auto" },
                                     React.createElement("span", null,
                                         "\u2715 Esaurito a ",
-                                        STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name))) : (React.createElement("button", { onClick: () => {
-                                        if (!selectedStoreId) {
-                                            setPendingProduct(item);
-                                            setIsLocationModalOpen(true);
-                                        }
-                                        else {
-                                            setSelectedProduct(item);
-                                        }
+                                        STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name))) : !selectedStoreId ? (React.createElement("button", { type: "button", onClick: () => {
+                                        setPendingProduct(item);
+                                        setIsLocationModalOpen(true);
                                     }, className: "w-full bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#f59062] hover:from-[#9e4c83] hover:to-[#f9af6e] text-white font-display font-black text-xs py-3.5 px-4 rounded-2xl shadow-lg shadow-[#e36468]/30 hover:shadow-[#e36468]/50 flex items-center justify-between transition-all transform active:scale-95 border border-[#fce29a]/30 mt-auto cursor-pointer" },
-                                    React.createElement("span", null, selectedStoreId ? 'ORDINA NOVITÀ' : 'SCEGLI SEDE PER ORDINARE'),
-                                    React.createElement("span", { className: "bg-black/25 px-2 py-0.5 rounded-lg text-white font-mono text-xs inline-flex items-center" }, selectedStoreId ? '+' : React.createElement(NipIcon, { name: "location", className: "w-3.5 h-3.5" }))))));
+                                    React.createElement("span", null, "SCEGLI SEDE PER ORDINARE"),
+                                    React.createElement("span", { className: "bg-black/25 px-2 py-0.5 rounded-lg text-white font-mono text-xs inline-flex items-center" },
+                                        React.createElement(NipIcon, { name: "location", className: "w-3.5 h-3.5" })))) : (item.category === 'combo' || item.isCombo) ? (React.createElement("button", { type: "button", onClick: () => setSelectedProduct(item), className: "w-full bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#f59062] hover:from-[#9e4c83] hover:to-[#f9af6e] text-white font-display font-black text-xs py-3.5 px-4 rounded-2xl shadow-lg shadow-[#e36468]/30 hover:shadow-[#e36468]/50 flex items-center justify-between transition-all transform active:scale-95 border border-[#fce29a]/30 mt-auto cursor-pointer" },
+                                    React.createElement("span", null, "PERSONALIZZA MEN\u00D9"),
+                                    React.createElement("span", { className: "bg-black/25 px-2 py-0.5 rounded-lg text-white font-mono text-xs inline-flex items-center" }, "+"))) : (React.createElement("div", { className: "flex items-center gap-2 mt-auto" },
+                                    React.createElement("button", { type: "button", onClick: () => handleQuickAddToCart(item), className: "flex-1 bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#f59062] hover:from-[#9e4c83] hover:to-[#f9af6e] text-white font-display font-black text-xs py-3.5 px-4 rounded-2xl shadow-lg shadow-[#e36468]/30 hover:shadow-[#e36468]/50 flex items-center justify-between transition-all transform active:scale-95 border border-[#fce29a]/30 cursor-pointer" },
+                                        React.createElement("span", null, t('AGGIUNGI', 'ADD')),
+                                        React.createElement("span", { className: "bg-black/25 px-2 py-0.5 rounded-lg text-white font-mono text-xs inline-flex items-center" }, "+")),
+                                    isProductCustomizable(item) && (React.createElement("button", { type: "button", onClick: () => setSelectedProduct(item), title: t('Personalizza ingredienti ed extra', 'Customize ingredients & extras'), "aria-label": t(`Personalizza ${item.name}`, `Customize ${item.name}`), className: "bg-black/45 hover:bg-black/70 text-[#fce29a] border border-[#fce29a]/35 p-3.5 rounded-2xl shadow-lg transition-all transform active:scale-95 cursor-pointer flex items-center justify-center shrink-0" },
+                                        React.createElement("svg", { className: "w-4 h-4", fill: "none", stroke: "currentColor", strokeWidth: "2.2", viewBox: "0 0 24 24", "aria-hidden": "true" },
+                                            React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", d: "M4 7h9m4 0h3M15 7a2 2 0 11-4 0 2 2 0 014 0zM4 17h3m4 0h9M9 17a2 2 0 11-4 0 2 2 0 014 0zM10 12h10M4 12h2M8 12a2 2 0 11-4 0 2 2 0 014 0z" }))))))));
                         })))),
                 React.createElement("div", { className: "w-full bg-white py-3 border-y border-zinc-200/90 overflow-hidden select-none" },
                     React.createElement("div", { className: "w-full h-5 relative flex items-center overflow-hidden" },

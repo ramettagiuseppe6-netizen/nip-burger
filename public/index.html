@@ -56,7 +56,7 @@
   </script>
 
   <!-- Local Compiled Tailwind CSS & React Vendor Scripts (Zero CDN dependency) -->
-  <link rel="stylesheet" href="/vendor/tailwind.css?v=a17f155f">
+  <link rel="stylesheet" href="/vendor/tailwind.css?v=4987b7e0">
   <script src="/vendor/react.production.min.js"></script>
   <script src="/vendor/react-dom.production.min.js"></script>
   <script src="/vendor/confetti.browser.js"></script>
@@ -9071,7 +9071,7 @@ function ManagementDashboardView({
           name: product.name,
           image: product.image,
           size: defaultSize,
-          dietOption: null,
+          dietOption: product.category === 'burgers' ? 'Classico' : null,
           friesOption: null,
           drinkOption: null,
           removed: [],
@@ -10017,15 +10017,29 @@ function ManagementDashboardView({
                       {cart.length > 0 && (
                         <div className="p-4 bg-[#f5f2e3]/95 border-t border-stone-200 space-y-3">
                           {todayAdventOffer && (
-                            <div className="bg-amber-50 border border-amber-300/90 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
+                            <div className={`border rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-[11px] ${
+                              promoCode === todayAdventOffer.promoCode && !adventEval.applied
+                                ? 'bg-red-50 border-red-300'
+                                : promoCode === todayAdventOffer.promoCode && adventEval.applied
+                                  ? 'bg-emerald-50 border-emerald-300'
+                                  : 'bg-amber-50 border-amber-300/90'
+                            }`}>
                               <div className="min-w-0">
-                                <span className="font-black text-zinc-950 block truncate">
+                                <span className={`font-black block ${
+                                  promoCode === todayAdventOffer.promoCode && !adventEval.applied
+                                    ? 'text-red-900'
+                                    : promoCode === todayAdventOffer.promoCode && adventEval.applied
+                                      ? 'text-emerald-900'
+                                      : 'text-zinc-950'
+                                }`}>
                                   {promoCode === todayAdventOffer.promoCode
-                                    ? `✓ Avvento ${todayAdventOffer.promoCode}: ${t(todayAdventOffer.title, todayAdventOffer.titleEn)}`
+                                    ? (adventEval.applied
+                                        ? `✓ Avvento ${todayAdventOffer.promoCode} (-€${(adventEval.discount || 0).toFixed(2)}): ${t(todayAdventOffer.title, todayAdventOffer.titleEn)}`
+                                        : `⚠️ ${todayAdventOffer.promoCode}: ${t('Requisito mancante', 'Missing requirement')}`)
                                     : `${t('Avvento Oggi:', 'Today’s Advent:')} ${t(todayAdventOffer.title, todayAdventOffer.titleEn)}`}
                                 </span>
                                 {promoCode && !adventEval.applied && adventEval.error && (
-                                  <span className="text-[10px] text-amber-800 block truncate">{adventEval.error}</span>
+                                  <span className="text-[10px] text-red-800 block leading-snug mt-0.5">{adventEval.error}</span>
                                 )}
                               </div>
                               {promoCode === todayAdventOffer.promoCode ? (
@@ -10655,27 +10669,51 @@ function ManagementDashboardView({
                                 >
                                   <span>✕ {t('Esaurito a', 'Sold out in')} {STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name}</span>
                                 </button>
-                              ) : (
+                              ) : !selectedStoreId ? (
                                 <button
+                                  type="button"
                                   onClick={() => {
-                                    if (!selectedStoreId) {
-                                      setPendingProduct(product);
-                                      setIsLocationModalOpen(true);
-                                    } else if (isProductCustomizable(product)) {
-                                      setSelectedProduct(product);
-                                    } else {
-                                      handleQuickAddToCart(product);
-                                    }
+                                    setPendingProduct(product);
+                                    setIsLocationModalOpen(true);
                                   }}
                                   className="bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-xs px-5 py-3 rounded-2xl border border-black/10 transition-transform transform active:scale-95 flex items-center gap-2 shadow-md shadow-[#ffee00]/25 cursor-pointer whitespace-nowrap"
                                 >
-                                  <span>
-                                    {selectedStoreId
-                                      ? (isProductCustomizable(product) ? t('Personalizza', 'Customize') : t('Aggiungi', 'Add'))
-                                      : t('Scegli Sede', 'Choose Store')}
-                                  </span>
-                                  <span>{selectedStoreId ? '+' : <NipIcon name="location" className="w-3.5 h-3.5" />}</span>
+                                  <span>{t('Scegli Sede', 'Choose Store')}</span>
+                                  <NipIcon name="location" className="w-3.5 h-3.5" />
                                 </button>
+                              ) : (product.category === 'combo' || product.isCombo) ? (
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedProduct(product)}
+                                  className="bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-xs px-5 py-3 rounded-2xl border border-black/10 transition-transform transform active:scale-95 flex items-center gap-2 shadow-md shadow-[#ffee00]/25 cursor-pointer whitespace-nowrap"
+                                >
+                                  <span>{t('Personalizza', 'Customize')}</span>
+                                  <span>+</span>
+                                </button>
+                              ) : (
+                                <div className="flex items-center gap-2 shrink-0">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleQuickAddToCart(product)}
+                                    className="bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-xs px-4 sm:px-5 py-3 rounded-2xl border border-black/10 transition-transform transform active:scale-95 flex items-center gap-1.5 shadow-md shadow-[#ffee00]/25 cursor-pointer whitespace-nowrap"
+                                  >
+                                    <span>{t('Aggiungi', 'Add')}</span>
+                                    <span>+</span>
+                                  </button>
+                                  {isProductCustomizable(product) && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setSelectedProduct(product)}
+                                      title={t('Personalizza ingredienti ed extra', 'Customize ingredients & extras')}
+                                      aria-label={t(`Personalizza ${product.name}`, `Customize ${product.name}`)}
+                                      className="bg-zinc-950 hover:bg-zinc-800 text-[#ffee00] border border-black/15 p-3 rounded-2xl shadow-md transition-all transform active:scale-95 cursor-pointer flex items-center justify-center shrink-0"
+                                    >
+                                      <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h9m4 0h3M15 7a2 2 0 11-4 0 2 2 0 014 0zM4 17h3m4 0h9M9 17a2 2 0 11-4 0 2 2 0 014 0zM10 12h10M4 12h2M8 12a2 2 0 11-4 0 2 2 0 014 0z" />
+                                      </svg>
+                                    </button>
+                                  )}
+                                </div>
                               )}
                             </div>
                           </div>
@@ -11134,21 +11172,51 @@ function ManagementDashboardView({
                               >
                                 <span>✕ Esaurito a {STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name}</span>
                               </button>
-                            ) : (
+                            ) : !selectedStoreId ? (
                               <button
+                                type="button"
                                 onClick={() => {
-                                  if (!selectedStoreId) {
-                                    setPendingProduct(item);
-                                    setIsLocationModalOpen(true);
-                                  } else {
-                                    setSelectedProduct(item);
-                                  }
+                                  setPendingProduct(item);
+                                  setIsLocationModalOpen(true);
                                 }}
                                 className="w-full bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#f59062] hover:from-[#9e4c83] hover:to-[#f9af6e] text-white font-display font-black text-xs py-3.5 px-4 rounded-2xl shadow-lg shadow-[#e36468]/30 hover:shadow-[#e36468]/50 flex items-center justify-between transition-all transform active:scale-95 border border-[#fce29a]/30 mt-auto cursor-pointer"
                               >
-                                <span>{selectedStoreId ? 'ORDINA NOVITÀ' : 'SCEGLI SEDE PER ORDINARE'}</span>
-                                <span className="bg-black/25 px-2 py-0.5 rounded-lg text-white font-mono text-xs inline-flex items-center">{selectedStoreId ? '+' : <NipIcon name="location" className="w-3.5 h-3.5" />}</span>
+                                <span>SCEGLI SEDE PER ORDINARE</span>
+                                <span className="bg-black/25 px-2 py-0.5 rounded-lg text-white font-mono text-xs inline-flex items-center"><NipIcon name="location" className="w-3.5 h-3.5" /></span>
                               </button>
+                            ) : (item.category === 'combo' || item.isCombo) ? (
+                              <button
+                                type="button"
+                                onClick={() => setSelectedProduct(item)}
+                                className="w-full bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#f59062] hover:from-[#9e4c83] hover:to-[#f9af6e] text-white font-display font-black text-xs py-3.5 px-4 rounded-2xl shadow-lg shadow-[#e36468]/30 hover:shadow-[#e36468]/50 flex items-center justify-between transition-all transform active:scale-95 border border-[#fce29a]/30 mt-auto cursor-pointer"
+                              >
+                                <span>PERSONALIZZA MENÙ</span>
+                                <span className="bg-black/25 px-2 py-0.5 rounded-lg text-white font-mono text-xs inline-flex items-center">+</span>
+                              </button>
+                            ) : (
+                              <div className="flex items-center gap-2 mt-auto">
+                                <button
+                                  type="button"
+                                  onClick={() => handleQuickAddToCart(item)}
+                                  className="flex-1 bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#f59062] hover:from-[#9e4c83] hover:to-[#f9af6e] text-white font-display font-black text-xs py-3.5 px-4 rounded-2xl shadow-lg shadow-[#e36468]/30 hover:shadow-[#e36468]/50 flex items-center justify-between transition-all transform active:scale-95 border border-[#fce29a]/30 cursor-pointer"
+                                >
+                                  <span>{t('AGGIUNGI', 'ADD')}</span>
+                                  <span className="bg-black/25 px-2 py-0.5 rounded-lg text-white font-mono text-xs inline-flex items-center">+</span>
+                                </button>
+                                {isProductCustomizable(item) && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setSelectedProduct(item)}
+                                    title={t('Personalizza ingredienti ed extra', 'Customize ingredients & extras')}
+                                    aria-label={t(`Personalizza ${item.name}`, `Customize ${item.name}`)}
+                                    className="bg-black/45 hover:bg-black/70 text-[#fce29a] border border-[#fce29a]/35 p-3.5 rounded-2xl shadow-lg transition-all transform active:scale-95 cursor-pointer flex items-center justify-center shrink-0"
+                                  >
+                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                      <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h9m4 0h3M15 7a2 2 0 11-4 0 2 2 0 014 0zM4 17h3m4 0h9M9 17a2 2 0 11-4 0 2 2 0 014 0zM10 12h10M4 12h2M8 12a2 2 0 11-4 0 2 2 0 014 0z" />
+                                    </svg>
+                                  </button>
+                                )}
+                              </div>
                             )}
                           </div>
                         );
@@ -14552,6 +14620,6 @@ function ManagementDashboardView({
     root.render(<App />);
   </script>
 
-  <script src="/app.compiled.js?v=a4fbba02" defer></script>
+  <script src="/app.compiled.js?v=64eb610e" defer></script>
 </body>
 </html>
