@@ -1,9 +1,9 @@
 const { useState, useEffect, useMemo, useRef } = React;
 // --- MENU DATA ---
 const INITIAL_CATEGORIES = [
+    { id: 'novita', name: 'Novità: GTA VI' },
     { id: 'combo', name: 'Menù Panini (Combo)' },
     { id: 'burgers', name: 'Smash Burger' },
-    { id: 'novita', name: 'Novità: GTA VI' },
     { id: 'sides', name: 'Sfiziosità' },
     { id: 'drinks', name: 'Bibite' },
     { id: 'sauces', name: 'Salse' },
@@ -5660,7 +5660,7 @@ function App() {
     const [customerName, setCustomerName] = useState('');
     const [customerEmail, setCustomerEmail] = useState('');
     const [customerPhone, setCustomerPhone] = useState('');
-    const [selectedCategory, setSelectedCategory] = useState('combo');
+    const [selectedCategory, setSelectedCategory] = useState('novita');
     const [searchQuery, setSearchQuery] = useState('');
     const [activeSection, setActiveSection] = useState('menu');
     const [isBottomLight, setIsBottomLight] = useState(false);
@@ -6168,7 +6168,7 @@ function App() {
             // Detect active section & whether bottom mobile navbar sits over a light or dark background
             const probeY = window.innerHeight - 44;
             const activeProbeY = window.innerHeight * 0.42;
-            const sections = ['menu', 'avvento', 'novita', 'storia', 'dove-trovarci', 'contatti'];
+            const sections = ['menu', 'avvento', 'storia', 'dove-trovarci', 'contatti'];
             let nextActive = '';
             let bottomIsLight = false;
             for (const sid of sections) {
@@ -6180,10 +6180,7 @@ function App() {
                     nextActive = sid;
                 }
                 if (rect.top <= probeY && rect.bottom >= probeY) {
-                    if (sid === 'novita') {
-                        bottomIsLight = false;
-                    }
-                    else if (sid === 'storia') {
+                    if (sid === 'storia') {
                         // Top half of #storia is white, lower half contains dark blackBox card
                         bottomIsLight = probeY < rect.top + rect.height * 0.62;
                     }
@@ -7391,6 +7388,8 @@ function App() {
                     ].map(link => (React.createElement("button", { key: link.id, onClick: () => {
                             if (link.id === 'novita') {
                                 setSelectedCategory('novita');
+                                scrollToSection('menu');
+                                return;
                             }
                             scrollToSection(link.id);
                         }, className: `relative py-1 text-xs lg:text-sm font-bold tracking-wide transition-all group whitespace-nowrap ${link.isGta
@@ -7741,6 +7740,19 @@ function App() {
                                     : 'bg-white text-zinc-800 hover:bg-amber-50 hover:text-zinc-950 border-zinc-200/90 hover:border-zinc-400 shadow-sm'}` },
                                 React.createElement("img", { src: MASCOT_BY_CATEGORY[cat.id] || MASCOT_BY_CATEGORY.combo, alt: "", className: "w-7 h-8 object-contain shrink-0 pointer-events-none" }),
                                 React.createElement("span", { className: "text-left leading-tight" }, cat.id === 'desserts' ? t('Dolci', 'Desserts & Shakes') : trLabel(cat.name))))))),
+                        selectedCategory === 'novita' && (React.createElement("div", { className: "mb-7 rounded-3xl p-[2px] bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#fce29a] shadow-lg shadow-[#e36468]/20" },
+                            React.createElement("div", { className: "relative overflow-hidden bg-[#1b1025] rounded-[22px] p-4 sm:p-6 flex flex-col sm:flex-row items-center gap-4 sm:gap-6 text-center sm:text-left" },
+                                React.createElement("img", { src: "/vice-city-sunset.jpg", alt: "", "aria-hidden": "true", className: "absolute inset-0 w-full h-full object-cover opacity-25 mix-blend-screen pointer-events-none select-none" }),
+                                React.createElement("div", { className: "relative z-10 shrink-0 w-20 h-16 sm:w-24 sm:h-20 flex items-center justify-center" },
+                                    React.createElement("img", { src: "/images/logos/gta-vi.png", alt: "GTA VI", className: "w-full h-full object-contain drop-shadow-[0_6px_18px_rgba(227,100,104,0.45)]" })),
+                                React.createElement("div", { className: "relative z-10 min-w-0 flex-1 space-y-1" },
+                                    React.createElement("span", { className: "inline-flex items-center gap-1.5 bg-[#2a1638]/90 border border-[#f07460]/50 px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-[0.18em] text-[#fce29a] uppercase" },
+                                        React.createElement(NipIcon, { name: "palma", className: "w-3.5 h-3.5" }),
+                                        React.createElement("span", null, "VICE CITY SPECIAL DROP")),
+                                    React.createElement("h3", { className: "font-display font-black text-xl sm:text-2xl text-white tracking-tight uppercase italic" },
+                                        "WELCOME BACK TO ",
+                                        React.createElement("span", { className: "bg-gradient-to-r from-[#e36468] via-[#f07460] to-[#fce29a] bg-clip-text text-transparent" }, "VICE CITY")),
+                                    React.createElement("p", { className: "text-xs sm:text-sm text-pink-100/85 leading-relaxed" }, t('Edizione limitata ispirata ai tramonti di Ocean Drive: carne Black Angus smashed, bacon caramellato e salse tropicali. Le riconosci subito anche nelle altre categorie grazie alla cornice Vice City!', 'Limited edition inspired by Ocean Drive sunsets: Black Angus smash, caramelized bacon, and tropical sauces. Easily spot them in any category thanks to their Vice City frame!')))))),
                         React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8" }, filteredProducts.map(product => {
                             const storePrice = getStorePrice(product, selectedStoreId);
                             const isAvailable = isProductAvailableAtStore(product.id, selectedStoreId);
@@ -7957,71 +7969,7 @@ function App() {
                                         React.createElement("span", { className: `text-[11px] block font-medium ${isChristmasDay ? 'text-[#ffee00]' : 'text-zinc-500'}` }, t(`Si sblocca il ${offer.day} Dicembre`, `Unlocks Dec ${offer.day}`)))));
                             })),
                             React.createElement("p", { className: "sm:hidden text-center text-[10px] font-bold text-zinc-600" }, t('← Scorri orizzontalmente tutti i 25 giorni →', '← Swipe horizontally for all 25 days →')))),
-                    React.createElement("div", { className: "absolute bottom-0 inset-x-0 h-28 sm:h-36 pointer-events-none select-none z-0 bg-gradient-to-b from-transparent via-[#3d2536]/55 to-[#182a36]", "aria-hidden": "true" },
-                        React.createElement("svg", { viewBox: "0 0 1440 120", className: "w-full h-full opacity-95", preserveAspectRatio: "none" },
-                            React.createElement("defs", null,
-                                React.createElement("linearGradient", { id: "adventToViceBlend", x1: "0", y1: "0", x2: "0", y2: "1" },
-                                    React.createElement("stop", { offset: "0%", stopColor: "#182a36", stopOpacity: "0" }),
-                                    React.createElement("stop", { offset: "55%", stopColor: "#2a1733", stopOpacity: "0.45" }),
-                                    React.createElement("stop", { offset: "100%", stopColor: "#182a36", stopOpacity: "1" }))),
-                            React.createElement("path", { d: "M0,48 C360,104 1080,6 1440,56 L1440,120 L0,120 Z", fill: "url(#adventToViceBlend)" }))))),
-                React.createElement("section", { id: "novita", className: "scroll-mt-24 pt-10 sm:pt-14 pb-20 sm:pb-24 bg-[#182a36] relative overflow-hidden" },
-                    React.createElement("div", { className: "absolute inset-0 z-0 overflow-hidden pointer-events-none select-none" },
-                        React.createElement("img", { src: "/vice-city-sunset.jpg", alt: "Vice City Sunset Ocean Drive", className: "w-full h-full object-cover object-center filter brightness-[0.42] contrast-[1.12] opacity-35 mix-blend-screen" }),
-                        React.createElement("div", { className: "absolute inset-0 bg-gradient-to-b from-[#182a36] via-[#2a1733]/85 to-[#1f1229]" }),
-                        React.createElement("div", { className: "absolute top-0 right-1/4 w-96 h-96 bg-[#f07460]/18 rounded-full blur-[120px]" }),
-                        React.createElement("div", { className: "absolute bottom-8 left-1/4 w-80 h-80 bg-[#7d396a]/20 rounded-full blur-[120px]" })),
-                    React.createElement("div", { className: "max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10" },
-                        React.createElement("div", { className: "rounded-3xl p-[1.5px] bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#fce29a]/80 shadow-2xl shadow-black/40" },
-                            React.createElement("div", { className: "bg-[#1b1025]/92 backdrop-blur-xl rounded-[22px] p-5 sm:p-8 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-6" },
-                                React.createElement("div", { className: "flex-1 min-w-0 space-y-3 text-center lg:text-left" },
-                                    React.createElement("div", { className: "flex flex-col sm:flex-row items-center lg:items-center gap-3.5 sm:gap-4 justify-center lg:justify-start" },
-                                        React.createElement("img", { src: "/images/logos/gta-vi.png", alt: "GTA VI", className: "w-20 h-16 sm:w-24 sm:h-20 object-contain drop-shadow-[0_8px_20px_rgba(227,100,104,0.45)] shrink-0" }),
-                                        React.createElement("div", null,
-                                            React.createElement("span", { className: "inline-flex items-center gap-1.5 bg-[#2a1638] border border-[#f07460]/45 px-3 py-0.5 rounded-full text-[10px] font-black tracking-[0.2em] text-[#fce29a] uppercase mb-1.5" },
-                                                React.createElement(NipIcon, { name: "palma", className: "w-3.5 h-3.5" }),
-                                                React.createElement("span", null, "VICE CITY SPECIAL DROP")),
-                                            React.createElement("h2", { className: "font-display font-black text-2xl sm:text-3xl text-white tracking-tight uppercase italic leading-tight" },
-                                                "WELCOME BACK TO ",
-                                                React.createElement("span", { className: "bg-gradient-to-r from-[#e36468] via-[#f07460] to-[#fce29a] bg-clip-text text-transparent" }, "VICE CITY")))),
-                                    React.createElement("p", { className: "text-xs sm:text-sm text-pink-100/85 leading-relaxed max-w-xl mx-auto lg:mx-0" }, t('Tre ricette in edizione limitata tra neon e tramonti tropicali: carne Black Angus smashed, salse Vice City e bacon caramellato. Le riconosci subito nel Menù dalla loro cornice dedicata!', 'Three limited-edition recipes inspired by tropical neon sunsets: Black Angus smash, Vice City sauces, and caramelized bacon. Look for their special frame right in our Menu!')),
-                                    React.createElement("div", { className: "pt-1 flex justify-center lg:justify-start" },
-                                        React.createElement("button", { type: "button", onClick: () => {
-                                                setSelectedCategory('novita');
-                                                scrollToSection('menu');
-                                            }, className: "bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#f59062] hover:from-[#9e4c83] hover:to-[#f9af6e] text-white font-display font-black text-xs sm:text-sm px-5 py-3 rounded-2xl shadow-lg shadow-[#e36468]/30 border border-[#fce29a]/40 inline-flex items-center gap-2 transition-transform active:scale-95 cursor-pointer" },
-                                            React.createElement("span", null, t('Vedi le Ricette Vice City nel Menù', 'Explore Vice City in Menu')),
-                                            React.createElement("span", null, "\u2192")))),
-                                React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2.5 lg:w-[340px] shrink-0" }, products.filter(p => p.category === 'novita' || p.isGta).map(item => {
-                                    const storePrice = getStorePrice(item, selectedStoreId);
-                                    const isAvailable = isProductAvailableAtStore(item.id, selectedStoreId);
-                                    return (React.createElement("button", { key: item.id, type: "button", onClick: () => {
-                                            if (selectedStoreId && !isAvailable)
-                                                return;
-                                            if (!selectedStoreId) {
-                                                setPendingProduct(item);
-                                                setIsLocationModalOpen(true);
-                                            }
-                                            else if (item.category === 'combo' || item.isCombo) {
-                                                setSelectedProduct(item);
-                                            }
-                                            else {
-                                                setSelectedCategory('novita');
-                                                scrollToSection('menu');
-                                            }
-                                        }, className: `flex items-center gap-3 p-2.5 rounded-2xl bg-black/35 hover:bg-black/55 border border-[#e36468]/30 hover:border-[#fce29a]/60 transition-all text-left cursor-pointer group ${selectedStoreId && !isAvailable ? 'opacity-55 grayscale cursor-not-allowed' : ''}` },
-                                        React.createElement("div", { className: "p-[1.5px] rounded-xl bg-gradient-to-br from-[#8d4475] via-[#e36468] to-[#fce29a] shrink-0" },
-                                            React.createElement("img", { src: item.image, alt: item.name, className: "w-12 h-12 rounded-[10px] object-cover bg-zinc-950" })),
-                                        React.createElement("div", { className: "min-w-0 flex-1" },
-                                            React.createElement("h3", { className: "font-display font-bold text-xs sm:text-sm text-white group-hover:text-[#fce29a] truncate" }, item.name),
-                                            React.createElement("span", { className: "text-[11px] font-mono font-black text-[#fce29a] block mt-0.5" }, selectedStoreId && !isAvailable
-                                                ? t('Esaurito', 'Sold out')
-                                                : selectedStoreId
-                                                    ? `€${storePrice ? storePrice.toFixed(2) : (item.price || 0).toFixed(2)}`
-                                                    : t('Scegli sede →', 'Choose store →'))),
-                                        React.createElement("span", { className: "text-[#e36468] group-hover:text-[#fce29a] text-xs font-black pr-1" }, "\u2192")));
-                                }))))),
-                    React.createElement("div", { className: "absolute bottom-0 inset-x-0 h-14 sm:h-20 pointer-events-none select-none z-0 bg-gradient-to-b from-transparent to-white", "aria-hidden": "true" })),
+                    React.createElement("div", { className: "absolute bottom-0 inset-x-0 h-20 sm:h-28 pointer-events-none select-none z-0 bg-gradient-to-b from-transparent via-[#FFFDF5]/75 to-white", "aria-hidden": "true" }))),
                 React.createElement("div", { className: "w-full bg-white py-3 border-y border-zinc-200/90 overflow-hidden select-none" },
                     React.createElement("div", { className: "w-full h-5 relative flex items-center overflow-hidden" },
                         React.createElement("svg", { className: "w-full h-5 block", xmlns: "http://www.w3.org/2000/svg" },
@@ -8471,7 +8419,7 @@ function App() {
                         id: 'novita',
                         label: 'GTA VI',
                         isGta: true,
-                        onTap: () => { setSelectedCategory('novita'); scrollToSection('novita'); },
+                        onTap: () => { setSelectedCategory('novita'); scrollToSection('menu'); },
                         renderIcon: () => (React.createElement("span", { className: "font-display font-black text-[13px] tracking-tighter leading-none" }, "VI"))
                     },
                     {
@@ -8497,7 +8445,11 @@ function App() {
                             React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", d: "M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" })))
                     }
                 ].map(item => {
-                    const isActive = activeSection === item.id;
+                    const isActive = item.id === 'novita'
+                        ? (activeSection === 'menu' && selectedCategory === 'novita')
+                        : item.id === 'menu'
+                            ? (activeSection === 'menu' && selectedCategory !== 'novita')
+                            : activeSection === item.id;
                     return (React.createElement("button", { key: item.id, type: "button", onClick: item.onTap, className: `flex flex-col items-center justify-center py-2 px-0.5 rounded-[22px] transition-all duration-200 cursor-pointer active:scale-90 select-none ${isActive
                             ? (item.isGta
                                 ? 'bg-gradient-to-tr from-[#8d4475] via-[#e36468] to-[#f9af6e] text-white font-black shadow-md'
