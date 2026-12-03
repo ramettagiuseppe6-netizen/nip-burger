@@ -33,8 +33,11 @@ export interface AdventOffer {
 export interface AdventCalendarConfig {
   enabled: boolean;
   eyebrow: string;
+  eyebrowEn?: string;
   title: string;
+  titleEn?: string;
   subtitle: string;
+  subtitleEn?: string;
   offers: AdventOffer[];
 }
 
@@ -488,13 +491,38 @@ export function normalizeAdventCalendarConfig(raw: unknown): AdventCalendarConfi
     const timeWindow: AdventTimeWindow =
       rawWin === 'lunch' || rawWin === 'evening' ? rawWin : 'all';
 
+    const customTitle = String(found.title || '').replace(/[<>]/g, '').slice(0, 80);
+    const title = customTitle || def.title;
+    const rawTitleEn = typeof found.titleEn === 'string' ? found.titleEn.replace(/[<>]/g, '').slice(0, 80) : undefined;
+    const titleEn =
+      title !== def.title
+        ? rawTitleEn && rawTitleEn !== def.titleEn
+          ? rawTitleEn
+          : ''
+        : rawTitleEn !== undefined
+          ? rawTitleEn
+          : def.titleEn;
+
+    const customDescription = String(found.description || '').replace(/[<>]/g, '').slice(0, 240);
+    const description = customDescription || def.description;
+    const rawDescEn =
+      typeof found.descriptionEn === 'string' ? found.descriptionEn.replace(/[<>]/g, '').slice(0, 240) : undefined;
+    const descriptionEn =
+      description !== def.description
+        ? rawDescEn && rawDescEn !== def.descriptionEn
+          ? rawDescEn
+          : ''
+        : rawDescEn !== undefined
+          ? rawDescEn
+          : def.descriptionEn;
+
     return {
       day: def.day,
       badge: String(found.badge || def.badge).replace(/[<>]/g, '').slice(0, 32),
-      title: String(found.title || def.title).replace(/[<>]/g, '').slice(0, 80),
-      titleEn: String(found.titleEn || def.titleEn).replace(/[<>]/g, '').slice(0, 80),
-      description: String(found.description || def.description).replace(/[<>]/g, '').slice(0, 240),
-      descriptionEn: String(found.descriptionEn || def.descriptionEn).replace(/[<>]/g, '').slice(0, 240),
+      title,
+      titleEn,
+      description,
+      descriptionEn,
       promoCode: promoRaw || def.promoCode,
       discountType,
       discountValue,
@@ -511,8 +539,11 @@ export function normalizeAdventCalendarConfig(raw: unknown): AdventCalendarConfi
   return {
     enabled: src.enabled !== false,
     eyebrow: String(src.eyebrow || DEFAULT_ADVENT_CALENDAR_CONFIG.eyebrow).replace(/[<>]/g, '').slice(0, 80),
+    eyebrowEn: typeof src.eyebrowEn === 'string' ? src.eyebrowEn.replace(/[<>]/g, '').slice(0, 80) : '',
     title: String(src.title || DEFAULT_ADVENT_CALENDAR_CONFIG.title).replace(/[<>]/g, '').slice(0, 80),
+    titleEn: typeof src.titleEn === 'string' ? src.titleEn.replace(/[<>]/g, '').slice(0, 80) : '',
     subtitle: String(src.subtitle || DEFAULT_ADVENT_CALENDAR_CONFIG.subtitle).replace(/[<>]/g, '').slice(0, 240),
+    subtitleEn: typeof src.subtitleEn === 'string' ? src.subtitleEn.replace(/[<>]/g, '').slice(0, 240) : '',
     offers,
   };
 }

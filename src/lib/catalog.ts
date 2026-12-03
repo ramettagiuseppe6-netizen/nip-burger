@@ -60,6 +60,7 @@ export function redactPublicConfig(cfg: Record<string, any>): Record<string, any
       handle: rawIg.handle,
       link: rawIg.link,
       buttonText: rawIg.buttonText,
+      buttonTextEn: rawIg.buttonTextEn,
       posts: Array.isArray(rawIg.posts) ? JSON.parse(JSON.stringify(rawIg.posts)) : [],
       lastSync: rawIg.lastSync ?? null,
       hasAccessToken: hasToken,

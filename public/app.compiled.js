@@ -3099,8 +3099,11 @@ function normalizeClientAdventConfig(raw) {
     return {
         enabled: src.enabled !== false,
         eyebrow: src.eyebrow || def.eyebrow,
+        eyebrowEn: typeof src.eyebrowEn === 'string' ? src.eyebrowEn : '',
         title: src.title || def.title,
+        titleEn: typeof src.titleEn === 'string' ? src.titleEn : '',
         subtitle: src.subtitle || def.subtitle,
+        subtitleEn: typeof src.subtitleEn === 'string' ? src.subtitleEn : '',
         offers: def.offers.map((d) => {
             const found = rawOffers.find((o) => Number(o?.day) === d.day);
             return found ? { ...d, ...found, day: d.day } : { ...d };
@@ -4439,71 +4442,132 @@ function SiteStructuralCmsView({ session, siteConfig, onSaveSiteConfig, onResetS
                             ...formConfig,
                             hero: { ...formConfig.hero, videoUrl: val }
                         }) })),
-                React.createElement("div", { className: "md:col-span-2" },
-                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Badge Flottante"),
-                    React.createElement("input", { type: "text", value: formConfig.hero.badgeText, onChange: (e) => setFormConfig({
-                            ...formConfig,
-                            hero: { ...formConfig.hero, badgeText: e.target.value }
-                        }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white outline-none focus:border-[#ffee00]" })),
+                React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-3" },
+                    React.createElement("div", null,
+                        React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Badge Flottante (IT)"),
+                        React.createElement("input", { type: "text", value: formConfig.hero.badgeText, onChange: (e) => setFormConfig({
+                                ...formConfig,
+                                hero: { ...formConfig.hero, badgeText: e.target.value }
+                            }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white outline-none focus:border-[#ffee00]" })),
+                    React.createElement("div", null,
+                        React.createElement("label", { className: "block text-[11px] font-bold text-zinc-400 mb-1" }, "Badge Flottante (EN \u2014 opzionale)"),
+                        React.createElement("input", { type: "text", placeholder: "Lascia vuoto per usare il testo sopra", value: formConfig.hero.badgeTextEn || '', onChange: (e) => setFormConfig({
+                                ...formConfig,
+                                hero: { ...formConfig.hero, badgeTextEn: e.target.value }
+                            }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white placeholder-zinc-500 outline-none focus:border-[#ffee00]" }))),
                 React.createElement("div", null,
-                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Titolo Principale Hero"),
+                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Titolo Principale Hero (IT)"),
                     React.createElement("input", { type: "text", value: formConfig.hero.title, onChange: (e) => setFormConfig({
                             ...formConfig,
                             hero: { ...formConfig.hero, title: e.target.value }
                         }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white font-display font-black text-sm outline-none focus:border-[#ffee00]" })),
                 React.createElement("div", null,
-                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Sottotitolo Descrittivo"),
+                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-400 mb-1" }, "Titolo Principale Hero (EN \u2014 opzionale)"),
+                    React.createElement("input", { type: "text", placeholder: "Lascia vuoto per usare il titolo IT", value: formConfig.hero.titleEn || '', onChange: (e) => setFormConfig({
+                            ...formConfig,
+                            hero: { ...formConfig.hero, titleEn: e.target.value }
+                        }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white font-display font-black text-sm placeholder-zinc-500 outline-none focus:border-[#ffee00]" })),
+                React.createElement("div", null,
+                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Sottotitolo Descrittivo (IT)"),
                     React.createElement("input", { type: "text", value: formConfig.hero.subtitle, onChange: (e) => setFormConfig({
                             ...formConfig,
                             hero: { ...formConfig.hero, subtitle: e.target.value }
                         }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white outline-none focus:border-[#ffee00]" })),
                 React.createElement("div", null,
-                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Testo Bottone 1 (Giallo)"),
+                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-400 mb-1" }, "Sottotitolo Descrittivo (EN \u2014 opzionale)"),
+                    React.createElement("input", { type: "text", placeholder: "Lascia vuoto per traduzione auto / testo IT", value: formConfig.hero.subtitleEn || '', onChange: (e) => setFormConfig({
+                            ...formConfig,
+                            hero: { ...formConfig.hero, subtitleEn: e.target.value }
+                        }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white placeholder-zinc-500 outline-none focus:border-[#ffee00]" })),
+                React.createElement("div", null,
+                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Testo Bottone 1 (IT)"),
                     React.createElement("input", { type: "text", value: formConfig.hero.ctaMenuText, onChange: (e) => setFormConfig({
                             ...formConfig,
                             hero: { ...formConfig.hero, ctaMenuText: e.target.value }
                         }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white outline-none focus:border-[#ffee00]" })),
                 React.createElement("div", null,
-                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Testo Bottone 2 (Botteghe)"),
+                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-400 mb-1" }, "Testo Bottone 1 (EN \u2014 opzionale)"),
+                    React.createElement("input", { type: "text", placeholder: "es. EXPLORE THE MENU", value: formConfig.hero.ctaMenuTextEn || '', onChange: (e) => setFormConfig({
+                            ...formConfig,
+                            hero: { ...formConfig.hero, ctaMenuTextEn: e.target.value }
+                        }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white placeholder-zinc-500 outline-none focus:border-[#ffee00]" })),
+                React.createElement("div", null,
+                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Testo Bottone 2 (IT)"),
                     React.createElement("input", { type: "text", value: formConfig.hero.ctaLocationsText, onChange: (e) => setFormConfig({
                             ...formConfig,
                             hero: { ...formConfig.hero, ctaLocationsText: e.target.value }
-                        }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white outline-none focus:border-[#ffee00]" }))))),
+                        }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white outline-none focus:border-[#ffee00]" })),
+                React.createElement("div", null,
+                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-400 mb-1" }, "Testo Bottone 2 (EN \u2014 opzionale)"),
+                    React.createElement("input", { type: "text", placeholder: "es. OUR 6 KITCHENS", value: formConfig.hero.ctaLocationsTextEn || '', onChange: (e) => setFormConfig({
+                            ...formConfig,
+                            hero: { ...formConfig.hero, ctaLocationsTextEn: e.target.value }
+                        }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white placeholder-zinc-500 outline-none focus:border-[#ffee00]" }))))),
         activeSection === 'blackBox' && (React.createElement("div", { className: "bg-[#12141F] border border-zinc-800 rounded-3xl p-6 space-y-4" },
             React.createElement("h4", { className: "font-display font-black text-base text-white flex items-center gap-2 pb-3 border-b border-zinc-800" },
                 React.createElement("span", null, "\u2B1B"),
                 React.createElement("span", null, "Sezione Box Nero \"Small Spaces. Big Flavor. Massive Scale.\"")),
             React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-4 text-xs" },
                 React.createElement("div", null,
-                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Sottotitolo in alto a sinistra"),
+                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Sottotitolo in alto a sinistra (IT)"),
                     React.createElement("input", { type: "text", value: formConfig.blackBox.subtitle, onChange: (e) => setFormConfig({
                             ...formConfig,
                             blackBox: { ...formConfig.blackBox, subtitle: e.target.value }
                         }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white outline-none focus:border-[#ffee00]" })),
                 React.createElement("div", null,
-                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Titolo Riga 1"),
+                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-400 mb-1" }, "Sottotitolo (EN \u2014 opzionale)"),
+                    React.createElement("input", { type: "text", placeholder: "Lascia vuoto per usare il testo IT", value: formConfig.blackBox.subtitleEn || '', onChange: (e) => setFormConfig({
+                            ...formConfig,
+                            blackBox: { ...formConfig.blackBox, subtitleEn: e.target.value }
+                        }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white placeholder-zinc-500 outline-none focus:border-[#ffee00]" })),
+                React.createElement("div", null,
+                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Titolo Riga 1 (IT)"),
                     React.createElement("input", { type: "text", value: formConfig.blackBox.title1, onChange: (e) => setFormConfig({
                             ...formConfig,
                             blackBox: { ...formConfig.blackBox, title1: e.target.value }
                         }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white outline-none focus:border-[#ffee00]" })),
                 React.createElement("div", null,
-                    React.createElement("label", { className: "block text-[11px] font-bold text-[#ffee00] mb-1" }, "Titolo Riga 2 (in Giallo)"),
+                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-400 mb-1" }, "Titolo Riga 1 (EN \u2014 opzionale)"),
+                    React.createElement("input", { type: "text", placeholder: "Lascia vuoto per usare il testo IT", value: formConfig.blackBox.title1En || '', onChange: (e) => setFormConfig({
+                            ...formConfig,
+                            blackBox: { ...formConfig.blackBox, title1En: e.target.value }
+                        }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white placeholder-zinc-500 outline-none focus:border-[#ffee00]" })),
+                React.createElement("div", null,
+                    React.createElement("label", { className: "block text-[11px] font-bold text-[#ffee00] mb-1" }, "Titolo Riga 2 (IT \u2014 in Giallo)"),
                     React.createElement("input", { type: "text", value: formConfig.blackBox.title2, onChange: (e) => setFormConfig({
                             ...formConfig,
                             blackBox: { ...formConfig.blackBox, title2: e.target.value }
                         }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white outline-none focus:border-[#ffee00]" })),
-                React.createElement("div", { className: "md:col-span-2" },
-                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Paragrafo 1"),
+                React.createElement("div", null,
+                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-400 mb-1" }, "Titolo Riga 2 (EN \u2014 opzionale)"),
+                    React.createElement("input", { type: "text", placeholder: "Lascia vuoto per usare il testo IT", value: formConfig.blackBox.title2En || '', onChange: (e) => setFormConfig({
+                            ...formConfig,
+                            blackBox: { ...formConfig.blackBox, title2En: e.target.value }
+                        }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white placeholder-zinc-500 outline-none focus:border-[#ffee00]" })),
+                React.createElement("div", null,
+                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Paragrafo 1 (IT)"),
                     React.createElement("textarea", { rows: 2, value: formConfig.blackBox.text1, onChange: (e) => setFormConfig({
                             ...formConfig,
                             blackBox: { ...formConfig.blackBox, text1: e.target.value }
                         }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white outline-none focus:border-[#ffee00]" })),
-                React.createElement("div", { className: "md:col-span-2" },
-                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Paragrafo 2"),
+                React.createElement("div", null,
+                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-400 mb-1" }, "Paragrafo 1 (EN \u2014 opzionale)"),
+                    React.createElement("textarea", { rows: 2, placeholder: "Lascia vuoto per traduzione auto / testo IT", value: formConfig.blackBox.text1En || '', onChange: (e) => setFormConfig({
+                            ...formConfig,
+                            blackBox: { ...formConfig.blackBox, text1En: e.target.value }
+                        }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white placeholder-zinc-500 outline-none focus:border-[#ffee00]" })),
+                React.createElement("div", null,
+                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Paragrafo 2 (IT)"),
                     React.createElement("textarea", { rows: 2, value: formConfig.blackBox.text2, onChange: (e) => setFormConfig({
                             ...formConfig,
                             blackBox: { ...formConfig.blackBox, text2: e.target.value }
                         }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white outline-none focus:border-[#ffee00]" })),
+                React.createElement("div", null,
+                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-400 mb-1" }, "Paragrafo 2 (EN \u2014 opzionale)"),
+                    React.createElement("textarea", { rows: 2, placeholder: "Lascia vuoto per traduzione auto / testo IT", value: formConfig.blackBox.text2En || '', onChange: (e) => setFormConfig({
+                            ...formConfig,
+                            blackBox: { ...formConfig.blackBox, text2En: e.target.value }
+                        }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white placeholder-zinc-500 outline-none focus:border-[#ffee00]" })),
                 React.createElement("div", { className: "md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-zinc-800/80" },
                     React.createElement(CmsImageUploader, { label: 'Media Sezione "La Nostra Storia" (Foto o Video)', hint: "Immagine o video quadrato nella sezione Storia.", value: formConfig.blackBox.storyPhoto, defaultValue: INITIAL_SITE_CONFIG.blackBox.storyPhoto, token: authToken, allowVideo: true, onUploaded: (url) => applyImageUpdate(prev => ({
                             ...prev,
@@ -4582,11 +4646,17 @@ function SiteStructuralCmsView({ session, siteConfig, onSaveSiteConfig, onResetS
                             instagram: { ...formConfig.instagram, link: e.target.value }
                         }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white outline-none focus:border-[#ffee00]" })),
                 React.createElement("div", null,
-                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Testo Bottone"),
+                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Testo Bottone (IT)"),
                     React.createElement("input", { type: "text", value: formConfig.instagram?.buttonText || 'Segui su Instagram', onChange: (e) => setFormConfig({
                             ...formConfig,
                             instagram: { ...formConfig.instagram, buttonText: e.target.value }
-                        }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white outline-none focus:border-[#ffee00]" }))),
+                        }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white outline-none focus:border-[#ffee00]" })),
+                React.createElement("div", null,
+                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-400 mb-1" }, "Testo Bottone (EN \u2014 opzionale)"),
+                    React.createElement("input", { type: "text", placeholder: "es. Follow on Instagram", value: formConfig.instagram?.buttonTextEn || '', onChange: (e) => setFormConfig({
+                            ...formConfig,
+                            instagram: { ...formConfig.instagram, buttonTextEn: e.target.value }
+                        }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white placeholder-zinc-500 outline-none focus:border-[#ffee00]" }))),
             React.createElement("div", { className: "pt-2" },
                 React.createElement("div", { className: "flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-1" },
                     React.createElement("label", { className: "text-[11px] font-bold text-zinc-400 uppercase tracking-wider block" }, "I 6 Post Quadrati Attivi nella Galleria:"),
@@ -4654,23 +4724,41 @@ function SiteStructuralCmsView({ session, siteConfig, onSaveSiteConfig, onResetS
                 React.createElement("span", null, "Sezione Contatti & Footer")),
             React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-4 text-xs" },
                 React.createElement("div", null,
-                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Titolo Sezione Contatti"),
+                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Titolo Sezione Contatti (IT)"),
                     React.createElement("input", { type: "text", value: formConfig.contacts.title, onChange: (e) => setFormConfig({
                             ...formConfig,
                             contacts: { ...formConfig.contacts, title: e.target.value }
                         }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white outline-none focus:border-[#ffee00]" })),
                 React.createElement("div", null,
-                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Sottotitolo"),
+                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-400 mb-1" }, "Titolo Sezione Contatti (EN \u2014 opzionale)"),
+                    React.createElement("input", { type: "text", placeholder: "es. Hungry? Take a NIP.", value: formConfig.contacts.titleEn || '', onChange: (e) => setFormConfig({
+                            ...formConfig,
+                            contacts: { ...formConfig.contacts, titleEn: e.target.value }
+                        }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white placeholder-zinc-500 outline-none focus:border-[#ffee00]" })),
+                React.createElement("div", null,
+                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Sottotitolo (IT)"),
                     React.createElement("input", { type: "text", value: formConfig.contacts.subtitle, onChange: (e) => setFormConfig({
                             ...formConfig,
                             contacts: { ...formConfig.contacts, subtitle: e.target.value }
                         }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white outline-none focus:border-[#ffee00]" })),
                 React.createElement("div", null,
-                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Testo Bottone 1 (Nero)"),
+                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-400 mb-1" }, "Sottotitolo (EN \u2014 opzionale)"),
+                    React.createElement("input", { type: "text", placeholder: "Lascia vuoto per traduzione auto / testo IT", value: formConfig.contacts.subtitleEn || '', onChange: (e) => setFormConfig({
+                            ...formConfig,
+                            contacts: { ...formConfig.contacts, subtitleEn: e.target.value }
+                        }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white placeholder-zinc-500 outline-none focus:border-[#ffee00]" })),
+                React.createElement("div", null,
+                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Testo Bottone 1 (IT)"),
                     React.createElement("input", { type: "text", value: formConfig.contacts.btn1Text, onChange: (e) => setFormConfig({
                             ...formConfig,
                             contacts: { ...formConfig.contacts, btn1Text: e.target.value }
                         }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white outline-none focus:border-[#ffee00]" })),
+                React.createElement("div", null,
+                    React.createElement("label", { className: "block text-[11px] font-bold text-zinc-400 mb-1" }, "Testo Bottone 1 (EN \u2014 opzionale)"),
+                    React.createElement("input", { type: "text", placeholder: "es. Contact Us", value: formConfig.contacts.btn1TextEn || '', onChange: (e) => setFormConfig({
+                            ...formConfig,
+                            contacts: { ...formConfig.contacts, btn1TextEn: e.target.value }
+                        }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white placeholder-zinc-500 outline-none focus:border-[#ffee00]" })),
                 React.createElement("div", null,
                     React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Link Bottone 1 (es. mailto:... o tel:...)"),
                     React.createElement("input", { type: "text", value: formConfig.contacts.btn1Link, onChange: (e) => setFormConfig({
@@ -4778,11 +4866,23 @@ function SiteStructuralCmsView({ session, siteConfig, onSaveSiteConfig, onResetS
                             : 'bg-zinc-800 border-zinc-700 text-zinc-400'}` }, adv.enabled ? '✓ Sezione Attiva sul Sito' : '✕ Sezione Nascosta')),
                 React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-3" },
                     React.createElement("div", null,
-                        React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Titolo Sezione"),
+                        React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Eyebrow / Pillola (IT)"),
+                        React.createElement("input", { type: "text", value: adv.eyebrow, onChange: (e) => setFormConfig({ ...formConfig, adventCalendar: { ...adv, eyebrow: e.target.value } }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white outline-none focus:border-[#ffee00]" })),
+                    React.createElement("div", null,
+                        React.createElement("label", { className: "block text-[11px] font-bold text-zinc-400 mb-1" }, "Eyebrow / Pillola (EN \u2014 opzionale)"),
+                        React.createElement("input", { type: "text", placeholder: "Lascia vuoto per traduzione auto / testo IT", value: adv.eyebrowEn || '', onChange: (e) => setFormConfig({ ...formConfig, adventCalendar: { ...adv, eyebrowEn: e.target.value } }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white placeholder-zinc-500 outline-none focus:border-[#ffee00]" })),
+                    React.createElement("div", null,
+                        React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Titolo Sezione (IT)"),
                         React.createElement("input", { type: "text", value: adv.title, onChange: (e) => setFormConfig({ ...formConfig, adventCalendar: { ...adv, title: e.target.value } }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white outline-none focus:border-[#ffee00]" })),
                     React.createElement("div", null,
-                        React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Sottotitolo"),
-                        React.createElement("input", { type: "text", value: adv.subtitle, onChange: (e) => setFormConfig({ ...formConfig, adventCalendar: { ...adv, subtitle: e.target.value } }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white outline-none focus:border-[#ffee00]" }))),
+                        React.createElement("label", { className: "block text-[11px] font-bold text-zinc-400 mb-1" }, "Titolo Sezione (EN \u2014 opzionale)"),
+                        React.createElement("input", { type: "text", placeholder: "Lascia vuoto per traduzione auto / testo IT", value: adv.titleEn || '', onChange: (e) => setFormConfig({ ...formConfig, adventCalendar: { ...adv, titleEn: e.target.value } }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white placeholder-zinc-500 outline-none focus:border-[#ffee00]" })),
+                    React.createElement("div", null,
+                        React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Sottotitolo (IT)"),
+                        React.createElement("input", { type: "text", value: adv.subtitle, onChange: (e) => setFormConfig({ ...formConfig, adventCalendar: { ...adv, subtitle: e.target.value } }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white outline-none focus:border-[#ffee00]" })),
+                    React.createElement("div", null,
+                        React.createElement("label", { className: "block text-[11px] font-bold text-zinc-400 mb-1" }, "Sottotitolo (EN \u2014 opzionale)"),
+                        React.createElement("input", { type: "text", placeholder: "Lascia vuoto per traduzione auto / testo IT", value: adv.subtitleEn || '', onChange: (e) => setFormConfig({ ...formConfig, adventCalendar: { ...adv, subtitleEn: e.target.value } }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white placeholder-zinc-500 outline-none focus:border-[#ffee00]" }))),
                 React.createElement("div", null,
                     React.createElement("label", { className: "block text-[11px] font-bold text-zinc-400 uppercase mb-2" }, "Seleziona Giorno da Modificare (1 \u2013 25 Dic):"),
                     React.createElement("div", { className: "grid grid-cols-5 sm:grid-cols-9 lg:grid-cols-13 gap-1.5" }, adv.offers.map(o => (React.createElement("button", { key: o.day, type: "button", onClick: () => setEditingAdventDay(o.day), className: `py-2 rounded-xl font-mono font-black text-xs border cursor-pointer transition-all ${editingAdventDay === o.day
@@ -4832,9 +4932,13 @@ function SiteStructuralCmsView({ session, siteConfig, onSaveSiteConfig, onResetS
                                 React.createElement("option", { value: "all" }, "Tutto il giorno"),
                                 React.createElement("option", { value: "lunch" }, "Solo a Pranzo (fino 16:00)"),
                                 React.createElement("option", { value: "evening" }, "Solo la Sera (dalle 18:00)")))),
-                    React.createElement("div", null,
-                        React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Descrizione (IT)"),
-                        React.createElement("input", { type: "text", value: dayObj.description, onChange: (e) => updateAdventDayField('description', e.target.value), className: "w-full bg-[#12141F] border border-zinc-700 rounded-xl p-2 text-white outline-none focus:border-[#ffee00]" })))));
+                    React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-3" },
+                        React.createElement("div", null,
+                            React.createElement("label", { className: "block text-[11px] font-bold text-zinc-300 mb-1" }, "Descrizione (IT)"),
+                            React.createElement("input", { type: "text", value: dayObj.description, onChange: (e) => updateAdventDayField('description', e.target.value), className: "w-full bg-[#12141F] border border-zinc-700 rounded-xl p-2 text-white outline-none focus:border-[#ffee00]" })),
+                        React.createElement("div", null,
+                            React.createElement("label", { className: "block text-[11px] font-bold text-zinc-400 mb-1" }, "Descrizione (EN \u2014 opzionale)"),
+                            React.createElement("input", { type: "text", placeholder: "Lascia vuoto per mostrare la descrizione IT", value: dayObj.descriptionEn || '', onChange: (e) => updateAdventDayField('descriptionEn', e.target.value), className: "w-full bg-[#12141F] border border-zinc-700 rounded-xl p-2 text-white placeholder-zinc-500 outline-none focus:border-[#ffee00]" }))))));
         })()));
 }
 // =========================================================
@@ -5613,11 +5717,32 @@ const EN_LABEL_MAP = {
     'NOVITÀ': 'NEW',
     'EDIZIONE LIMITATA': 'LIMITED EDITION',
 };
+const EN_SITE_TEXT_MAP = {
+    'AUTENTICA CARNE BLACK ANGUS SULLA PIASTRA': 'AUTHENTIC BLACK ANGUS SMASHED ON THE GRILL',
+    'TAKE A NIP': 'TAKE A NIP',
+    'Carne di prima scelta, pane artigianale proveniente da forni vicini alle nostre location. Uno smash come si deve!': 'Prime beef, artisan buns baked fresh near our locations. A proper smash burger!',
+    'SCOPRI IL MENU': 'EXPLORE THE MENU',
+    'TROVA IL LOCALE': 'FIND A LOCATION',
+    'LE NOSTRE 6 BOTTEGHE': 'OUR 6 KITCHENS',
+    'SPECIALE DICEMBRE • 1 – 25 DICEMBRE': 'DECEMBER SPECIAL • DEC 1 – 25',
+    "Il Calendario dell'Avvento di Nip": 'Nip Advent Calendar',
+    'Ogni giorno fino a Natale una promo speciale per te! Le caselle seguono l’orario ufficiale italiano del server.': 'Every day until Christmas Day (Dec 25), unlock an exclusive smash promo synced to official Italian server time.',
+    "Ogni giorno fino a Natale una promo speciale per te! Le caselle seguono l'orario ufficiale italiano del server.": 'Every day until Christmas Day (Dec 25), unlock an exclusive smash promo synced to official Italian server time.',
+    "Nip nasce a fine 2024 dall'idea di due giovani imprenditori: un brand di smash burger pensato per crescere.": 'Nip was born in late 2024 from the vision of two young entrepreneurs: a smash burger brand built to scale.',
+    'Locali piccoli ed essenziali, pensati per take away e delivery. Niente sala, niente fronzoli: più attenzione alla piastra, più velocità per te.': 'Compact, essential kitchens designed for takeaway and delivery. No dining room, no frills: full focus on the grill, faster service for you.',
+    'Segui su Instagram': 'Follow on Instagram',
+    'Segui su Instagram ->': 'Follow on Instagram',
+    'Segui su Instagram →': 'Follow on Instagram',
+    'Fame? Take a NIP.': 'Hungry? Take a NIP.',
+    'Ordina online, ritira in negozio o seguici su Instagram per le novità.': 'Order online, pick up in store, or follow us on Instagram for drops & updates.',
+    'Contattaci': 'Contact Us',
+};
 const LangContext = React.createContext({
     lang: 'it',
     setLang: () => { },
     t: (itText) => itText,
     trLabel: (val) => val,
+    trSiteText: (val) => val,
 });
 // --- MAIN APP COMPONENT ---
 function App() {
@@ -5641,6 +5766,17 @@ function App() {
     useEffect(() => { document.documentElement.lang = lang; }, [lang]);
     const t = (itText, enText) => (lang === 'en' && enText ? enText : itText);
     const trLabel = (val) => (lang === 'en' && val && EN_LABEL_MAP[val]) ? EN_LABEL_MAP[val] : val;
+    const trSiteText = (val, customEn) => {
+        if (lang !== 'en')
+            return val;
+        if (customEn && String(customEn).trim())
+            return String(customEn).trim();
+        const key = typeof val === 'string' ? val.trim() : '';
+        if (key && Object.prototype.hasOwnProperty.call(EN_SITE_TEXT_MAP, key)) {
+            return EN_SITE_TEXT_MAP[key];
+        }
+        return val;
+    };
     // Scroll state for progress bar and frosted-glass navbar
     const [scrollProgress, setScrollProgress] = useState(0);
     const [isScrolled, setIsScrolled] = useState(false);
@@ -7368,7 +7504,7 @@ function App() {
         }
         return (React.createElement(ManagementDashboardView, { session: mgmtSession, orders: orders, kdsSyncStatus: kdsSyncStatus, nowTick: nowTick, onUpdateOrderStatus: handleUpdateOrderStatus, onRefundOrder: handleRefundOrder, products: products, storeAvailability: storeAvailability, onToggleStoreProductAvailability: handleToggleStoreProductAvailability, onSaveProduct: handleSaveProduct, onDeleteProduct: handleDeleteProduct, onResetMenu: handleResetMenu, siteConfig: siteConfig, onSaveSiteConfig: handleSaveSiteConfig, onResetSiteConfig: handleResetSiteConfig, soundEnabled: soundEnabled, onToggleSound: () => setSoundEnabled(!soundEnabled), onLogout: handleMgmtLogout, onSwitchToClient: exitMgmtToClient }));
     }
-    return (React.createElement(LangContext.Provider, { value: { lang, setLang: toggleLang, t, trLabel } },
+    return (React.createElement(LangContext.Provider, { value: { lang, setLang: toggleLang, t, trLabel, trSiteText } },
         React.createElement("div", { className: "min-h-screen flex flex-col bg-[#0C0E12] text-zinc-100 antialiased font-sans" },
             React.createElement("div", { className: "fixed top-0 left-0 right-0 z-50 h-1.5 bg-black/30 pointer-events-none" },
                 React.createElement("div", { className: "h-full bg-gradient-to-r from-[#ffee00] via-amber-300 to-[#ffee00] transition-all duration-100 shadow-[0_0_14px_rgba(255,238,0,0.9)]", style: { width: `${scrollProgress}%` } })),
@@ -7476,15 +7612,18 @@ function App() {
                                                 "\u20AC",
                                                 (item.unitPrice * item.quantity).toFixed(2))),
                                         item.friesOption && (React.createElement("p", { className: "text-[10px] text-amber-700 font-medium truncate" },
-                                            "Patatine: ",
-                                            item.friesOption)),
+                                            t('Patatine:', 'Fries:'),
+                                            " ",
+                                            trLabel(item.friesOption))),
                                         item.drinkOption && (React.createElement("p", { className: "text-[10px] text-amber-700 font-medium truncate" },
-                                            "Bibita: ",
-                                            item.drinkOption)),
-                                        item.size && (React.createElement("p", { className: "text-[10px] text-zinc-600 truncate" }, item.size)),
+                                            t('Bibita:', 'Drink:'),
+                                            " ",
+                                            trLabel(item.drinkOption))),
+                                        item.size && (React.createElement("p", { className: "text-[10px] text-zinc-600 truncate" }, trLabel(item.size))),
                                         item.dietOption && item.dietOption !== 'Classico' && (React.createElement("p", { className: "text-[10px] text-sky-700 font-semibold truncate" },
-                                            "Opzione: ",
-                                            item.dietOption)),
+                                            t('Opzione:', 'Option:'),
+                                            " ",
+                                            trLabel(item.dietOption))),
                                         item.removed?.length > 0 && (React.createElement("p", { className: "text-[10px] text-red-600 font-medium truncate" },
                                             "\u2715 ",
                                             item.removed.join(', '))),
@@ -7495,7 +7634,8 @@ function App() {
                                             React.createElement("span", { className: "text-[10px] text-zinc-500 font-medium" },
                                                 "\u20AC",
                                                 item.unitPrice.toFixed(2),
-                                                " cad."),
+                                                " ",
+                                                t('cad.', 'ea.')),
                                             React.createElement("div", { className: "flex items-center gap-1.5 bg-stone-100 rounded-lg px-1.5 py-0.5 border border-stone-300" },
                                                 React.createElement("button", { onClick: (e) => { e.stopPropagation(); handleUpdateCartQuantity(item.cartId, -1); }, className: "text-zinc-700 hover:text-zinc-950 text-xs px-1 font-bold cursor-pointer" }, "-"),
                                                 React.createElement("span", { className: "font-mono text-[11px] font-bold text-zinc-950 px-1" }, item.quantity),
@@ -7524,7 +7664,7 @@ function App() {
                                             "-\u20AC",
                                             discountAmount.toFixed(2)))),
                                     React.createElement("div", { className: "flex justify-between items-center text-xs" },
-                                        React.createElement("span", { className: "text-zinc-600 font-semibold" }, "Totale Ordine:"),
+                                        React.createElement("span", { className: "text-zinc-600 font-semibold" }, t('Totale Ordine:', 'Order Total:')),
                                         React.createElement("span", { className: "font-display font-black text-lg text-zinc-950" },
                                             "\u20AC",
                                             totalAmount.toFixed(2))),
@@ -7535,7 +7675,7 @@ function App() {
                                         activeStoreSchedule.isPickupOpen && (React.createElement("button", { type: "button", onClick: () => {
                                                 setOrderType('asporto');
                                                 localStorage.setItem('nip_order_type', 'asporto');
-                                            }, className: "w-full py-1.5 px-3 rounded-lg bg-[#ffee00] hover:bg-[#ffe600] text-zinc-950 border border-black/15 font-display font-black text-[11px] cursor-pointer transition-colors" }, "Passa a Ritiro al Locale (Aperto ora) \u2192")))),
+                                            }, className: "w-full py-1.5 px-3 rounded-lg bg-[#ffee00] hover:bg-[#ffe600] text-zinc-950 border border-black/15 font-display font-black text-[11px] cursor-pointer transition-colors" }, t('Passa a Ritiro al Locale (Aperto ora) →', 'Switch to Store Pickup (Open now) →'))))),
                                     React.createElement("button", { disabled: !canProceedCheckout, onClick: () => {
                                             setIsCartOpen(false);
                                             if (activeStoreSchedule && !activeStoreSchedule.isOpen && canBookToday) {
@@ -7574,9 +7714,9 @@ function App() {
                     React.createElement("div", { className: "relative z-10 max-w-4xl mx-auto px-4 sm:px-6 my-auto flex flex-col items-center" },
                         React.createElement("div", { className: "inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 text-[#ffee00] text-[11px] sm:text-xs font-black uppercase tracking-widest px-4 py-1.5 rounded-full mb-6 shadow-2xl" },
                             React.createElement("span", { className: "w-2 h-2 rounded-full bg-[#ffee00] animate-ping" }),
-                            React.createElement("span", null, t(siteConfig?.hero?.badgeText || "AUTENTICA CARNE BLACK ANGUS SULLA PIASTRA", "AUTHENTIC BLACK ANGUS SMASHED ON THE GRILL"))),
-                        React.createElement("h1", { className: "font-display font-black text-5xl sm:text-7xl lg:text-8xl text-white tracking-tight uppercase leading-[0.92] drop-shadow-[0_12px_35px_rgba(0,0,0,0.95)] mb-6" }, siteConfig?.hero?.title || "SMASH REVOLUTION"),
-                        React.createElement("p", { className: "text-base sm:text-xl text-zinc-100 font-medium leading-relaxed max-w-2xl mx-auto drop-shadow-lg mb-10" }, t(siteConfig?.hero?.subtitle || "Carne di prima scelta, pane artigianale proveniente da forni vicini alle nostre location. Uno smash come si deve!", "Prime beef, artisan buns baked fresh near our locations. A proper smash burger!")),
+                            React.createElement("span", null, trSiteText(siteConfig?.hero?.badgeText || "TAKE A NIP", siteConfig?.hero?.badgeTextEn))),
+                        React.createElement("h1", { className: "font-display font-black text-5xl sm:text-7xl lg:text-8xl text-white tracking-tight uppercase leading-[0.92] drop-shadow-[0_12px_35px_rgba(0,0,0,0.95)] mb-6" }, trSiteText(siteConfig?.hero?.title || "SMASH REVOLUTION", siteConfig?.hero?.titleEn)),
+                        React.createElement("p", { className: "text-base sm:text-xl text-zinc-100 font-medium leading-relaxed max-w-2xl mx-auto drop-shadow-lg mb-10" }, trSiteText(siteConfig?.hero?.subtitle || "Carne di prima scelta, pane artigianale proveniente da forni vicini alle nostre location. Uno smash come si deve!", siteConfig?.hero?.subtitleEn)),
                         React.createElement("div", { className: "flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-5 w-full max-w-xl mx-auto" },
                             React.createElement("button", { onClick: () => {
                                     scrollToSection('menu');
@@ -7584,9 +7724,9 @@ function App() {
                                         setIsLocationModalOpen(true);
                                     }
                                 }, className: "w-full sm:w-auto bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-sm sm:text-base px-7 sm:px-8 py-4 rounded-full shadow-2xl shadow-[#ffee00]/30 transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center whitespace-nowrap border border-[#ffee00]" },
-                                React.createElement("span", null, t(siteConfig?.hero?.ctaMenuText || "SCOPRI IL MENU", "EXPLORE THE MENU"))),
+                                React.createElement("span", null, trSiteText(siteConfig?.hero?.ctaMenuText || "SCOPRI IL MENU", siteConfig?.hero?.ctaMenuTextEn))),
                             React.createElement("button", { onClick: () => scrollToSection('dove-trovarci'), className: "w-full sm:w-auto bg-black/45 hover:bg-black/75 backdrop-blur-md border border-white/25 hover:border-white/50 text-white font-display font-bold text-sm sm:text-base px-7 sm:px-8 py-4 rounded-full shadow-2xl transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center gap-2.5 whitespace-nowrap group" },
-                                React.createElement("span", null, t(siteConfig?.hero?.ctaLocationsText || "TROVA IL LOCALE", "FIND A LOCATION")),
+                                React.createElement("span", null, trSiteText(siteConfig?.hero?.ctaLocationsText || "LE NOSTRE 6 BOTTEGHE", siteConfig?.hero?.ctaLocationsTextEn)),
                                 React.createElement("span", { className: "text-[#ffee00] font-bold group-hover:translate-x-1 transition-transform" }, "\u2192")))),
                     React.createElement("div", { onClick: () => scrollToSection('menu'), className: "relative z-10 flex flex-col items-center gap-1.5 cursor-pointer select-none group mt-6", title: "Scorri verso il basso" },
                         React.createElement("span", { className: "text-[10px] sm:text-[11px] font-mono font-bold tracking-[0.3em] text-zinc-300 uppercase scroll-indicator-blink" }, "SCROLL"),
@@ -7680,10 +7820,10 @@ function App() {
                             activeStoreSchedule && !activeStoreSchedule.isOpen && (React.createElement("div", { className: `${activeStoreSchedule.pickupOnlyNow ? 'bg-amber-50 border-amber-300' : 'bg-red-50 border-red-200'} border-2 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm` },
                                 React.createElement("div", { className: `text-xs ${activeStoreSchedule.pickupOnlyNow ? 'text-amber-950' : 'text-red-900'}` },
                                     React.createElement("strong", { className: "block font-display font-black text-sm" }, activeStoreSchedule.isWip
-                                        ? 'Sede attualmente chiusa — Lavori in corso'
+                                        ? t('Sede attualmente chiusa — Lavori in corso', 'Store currently closed — Work in progress')
                                         : activeStoreSchedule.pickupOnlyNow
-                                            ? `Consegne Rider terminate alle ${activeStoreSchedule.deliveryCutoffLabel} — Solo Ritiro al Locale`
-                                            : 'Ordinazioni momentaneamente chiuse per questa sede'),
+                                            ? t(`Consegne Rider terminate alle ${activeStoreSchedule.deliveryCutoffLabel} — Solo Ritiro al Locale`, `Delivery ended at ${activeStoreSchedule.deliveryCutoffLabel} — Store Pickup Only`)
+                                            : t('Ordinazioni momentaneamente chiuse per questa sede', 'Ordering is currently closed for this store')),
                                     React.createElement("span", { className: `${activeStoreSchedule.pickupOnlyNow ? 'text-amber-800' : 'text-red-700'} font-medium` }, activeStoreSchedule.errorMessage)),
                                 React.createElement("div", { className: "flex items-center gap-2 shrink-0 flex-wrap" },
                                     canBookToday && (React.createElement("button", { type: "button", onClick: () => {
@@ -7697,8 +7837,8 @@ function App() {
                                     activeStoreSchedule.pickupOnlyNow && (React.createElement("button", { type: "button", onClick: () => {
                                             setOrderType('asporto');
                                             localStorage.setItem('nip_order_type', 'asporto');
-                                        }, className: "bg-[#ffee00] hover:bg-[#ffe600] text-black border border-black/15 font-display font-black text-xs px-4 py-2.5 rounded-xl cursor-pointer transition-colors" }, "Passa a Ritiro al Locale \u2192")),
-                                    React.createElement("button", { type: "button", onClick: () => setIsLocationModalOpen(true), className: "bg-black hover:bg-zinc-800 text-[#ffee00] font-display font-black text-xs px-4 py-2.5 rounded-xl cursor-pointer transition-colors" }, "Scegli altra Sede \u2192")))))),
+                                        }, className: "bg-[#ffee00] hover:bg-[#ffe600] text-black border border-black/15 font-display font-black text-xs px-4 py-2.5 rounded-xl cursor-pointer transition-colors" }, t('Passa a Ritiro al Locale →', 'Switch to Store Pickup →'))),
+                                    React.createElement("button", { type: "button", onClick: () => setIsLocationModalOpen(true), className: "bg-black hover:bg-zinc-800 text-[#ffee00] font-display font-black text-xs px-4 py-2.5 rounded-xl cursor-pointer transition-colors" }, t('Scegli altra Sede →', 'Choose another Store →'))))))),
                         React.createElement("div", { className: "flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 sm:mb-8" },
                             React.createElement("div", { className: "flex items-center justify-between sm:justify-start gap-4" },
                                 React.createElement("div", null,
@@ -7771,7 +7911,8 @@ function App() {
                                             selectedStoreId && !isAvailable ? (React.createElement("div", { className: "absolute top-3 right-3 bg-red-600 text-white text-[10px] font-black uppercase px-2.5 py-1 rounded-full shadow-lg border border-red-400 flex items-center gap-1 z-20" },
                                                 React.createElement("span", null, "\u2715"),
                                                 React.createElement("span", null,
-                                                    "Esaurito a ",
+                                                    t('Esaurito a', 'Sold out in'),
+                                                    " ",
                                                     STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name))) : isGtaCard ? (React.createElement("div", { className: "absolute top-3 right-3 bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#f9af6e] text-white text-[9px] font-black uppercase px-2.5 py-1 rounded-full shadow-md border border-[#fce29a]/60 tracking-wider z-20 flex items-center gap-1" },
                                                 React.createElement("span", null, "VI"),
                                                 React.createElement("span", null, "VICE CITY"))) : null,
@@ -7848,9 +7989,9 @@ function App() {
                             React.createElement("div", null,
                                 React.createElement("span", { className: "inline-flex items-center gap-2 bg-[#12141E] border border-[#ffee00]/60 px-3.5 py-1 rounded-full text-[10px] sm:text-xs font-black tracking-[0.2em] text-[#ffee00] uppercase mb-3 shadow-sm" },
                                     React.createElement("span", { className: "w-2 h-2 rounded-full bg-red-500 animate-pulse" }),
-                                    React.createElement("span", null, t(adventConfig.eyebrow, 'DECEMBER SPECIAL • DEC 1 – 25')))),
-                            React.createElement("h2", { className: "font-display font-black text-3xl sm:text-5xl text-zinc-950 tracking-tight uppercase" }, t(adventConfig.title, 'Nip Advent Calendar')),
-                            React.createElement("p", { className: "text-zinc-700 text-xs sm:text-base mt-3 leading-relaxed font-medium" }, t(adventConfig.subtitle, 'Every day until Christmas Day (Dec 25), unlock an exclusive smash promo synced to official Italian server time.'))),
+                                    React.createElement("span", null, trSiteText(adventConfig.eyebrow, adventConfig.eyebrowEn)))),
+                            React.createElement("h2", { className: "font-display font-black text-3xl sm:text-5xl text-zinc-950 tracking-tight uppercase" }, trSiteText(adventConfig.title, adventConfig.titleEn)),
+                            React.createElement("p", { className: "text-zinc-700 text-xs sm:text-base mt-3 leading-relaxed font-medium" }, trSiteText(adventConfig.subtitle, adventConfig.subtitleEn))),
                         (!romeDateInfo.ready || romeDateInfo.month !== 12) && (React.createElement("div", { className: "bg-white/90 border border-amber-200 rounded-3xl p-4 text-center text-xs sm:text-sm text-zinc-700 shadow-sm" }, !romeDateInfo.ready
                             ? t('Sincronizzazione calendario con orario ufficiale del server...', 'Syncing calendar with official server time...')
                             : t("Il Calendario dell'Avvento di Nip è attivo ogni giorno dall'1 al 25 Dicembre secondo l'orario italiano del server.", 'The NIP Advent Calendar unlocks daily offers from December 1 to 25 (Italian server time).'))),
@@ -8010,13 +8151,13 @@ function App() {
                             React.createElement("div", { className: "absolute top-0 right-0 w-80 h-80 bg-[#ffee00]/5 rounded-full blur-[100px] pointer-events-none" }),
                             React.createElement("div", { className: "grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center relative z-10" },
                                 React.createElement("div", { className: "lg:col-span-7 text-left" },
-                                    React.createElement("span", { className: "text-xs sm:text-sm font-mono font-bold tracking-[0.25em] text-zinc-400 uppercase block mb-3" }, siteConfig?.blackBox?.subtitle || "Small Spaces."),
+                                    React.createElement("span", { className: "text-xs sm:text-sm font-mono font-bold tracking-[0.25em] text-zinc-400 uppercase block mb-3" }, trSiteText(siteConfig?.blackBox?.subtitle || "Small Spaces.", siteConfig?.blackBox?.subtitleEn)),
                                     React.createElement("h3", { className: "font-display font-black text-4xl sm:text-6xl lg:text-7xl tracking-tight leading-none mb-6" },
-                                        React.createElement("span", { className: "block text-white" }, siteConfig?.blackBox?.title1 || "Big Flavor."),
-                                        React.createElement("span", { className: "block text-[#ffee00] mt-1 sm:mt-2" }, siteConfig?.blackBox?.title2 || "Massive Scale.")),
+                                        React.createElement("span", { className: "block text-white" }, trSiteText(siteConfig?.blackBox?.title1 || "Big Flavor.", siteConfig?.blackBox?.title1En)),
+                                        React.createElement("span", { className: "block text-[#ffee00] mt-1 sm:mt-2" }, trSiteText(siteConfig?.blackBox?.title2 || "Massive Scale.", siteConfig?.blackBox?.title2En))),
                                     React.createElement("div", { className: "text-sm sm:text-base text-zinc-300 leading-relaxed font-light space-y-3 max-w-xl" },
-                                        React.createElement("p", null, t(siteConfig?.blackBox?.text1 || "Nip nasce a fine 2024 dall'idea di due giovani imprenditori: un brand di smash burger pensato per crescere.", "Nip was born in late 2024 from the vision of two young entrepreneurs: a smash burger brand built to scale.")),
-                                        React.createElement("p", null, t(siteConfig?.blackBox?.text2 || "Locali piccoli ed essenziali, pensati per take away e delivery. Niente sala, niente fronzoli: più attenzione alla piastra, più velocità per te.", "Compact, essential kitchens designed for takeaway and delivery. No dining room, no frills: full focus on the grill, faster service for you.")))),
+                                        React.createElement("p", null, trSiteText(siteConfig?.blackBox?.text1 || "Nip nasce a fine 2024 dall'idea di due giovani imprenditori: un brand di smash burger pensato per crescere.", siteConfig?.blackBox?.text1En)),
+                                        React.createElement("p", null, trSiteText(siteConfig?.blackBox?.text2 || "Locali piccoli ed essenziali, pensati per take away e delivery. Niente sala, niente fronzoli: più attenzione alla piastra, più velocità per te.", siteConfig?.blackBox?.text2En)))),
                                 React.createElement("div", { className: "lg:col-span-5 w-full" },
                                     React.createElement("div", { className: "grid grid-cols-2 gap-3.5 sm:gap-5 w-full" },
                                         React.createElement("div", { className: "aspect-[3/4] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl border border-zinc-800/90 relative group" },
@@ -8043,14 +8184,14 @@ function App() {
                                         React.createElement("span", { className: "font-bold text-zinc-800" }, "@nip.burger"),
                                         t(' nelle tue storie!', ' in your stories!')))),
                             React.createElement("a", { href: siteConfig?.instagram?.link || "https://instagram.com/nip.burger", target: "_blank", rel: "noopener noreferrer", className: "inline-flex items-center gap-2 self-start sm:self-auto bg-black hover:bg-zinc-800 text-white font-display font-bold text-xs sm:text-sm py-3 px-6 rounded-2xl shadow-md transition-all hover:scale-105 active:scale-95 group" },
-                                React.createElement("span", null, t((siteConfig?.instagram?.buttonText || "Segui su Instagram").replace(/\s*(?:->|→)\s*$/, ''), "Follow on Instagram")),
+                                React.createElement("span", null, trSiteText((siteConfig?.instagram?.buttonText || "Segui su Instagram").replace(/\s*(?:->|→)\s*$/, ''), siteConfig?.instagram?.buttonTextEn)),
                                 React.createElement("span", { className: "text-[#ffee00] font-black group-hover:translate-x-1 transition-transform" }, "\u2192"))),
                         React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 lg:gap-5" }, (isInstagramLive && instagramFeed && instagramFeed.length > 0 ? instagramFeed : (siteConfig?.instagram?.posts || instagramFeed || INSTAGRAM_POSTS)).slice(0, 6).map((post, idx) => (React.createElement("a", { key: post.id || idx, href: sanitizeExternalUrl(post.permalink || siteConfig?.instagram?.link || "https://instagram.com/nip.burger", "https://instagram.com/nip.burger"), target: "_blank", rel: "noopener noreferrer", className: "group relative aspect-square rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-stone-200/80 bg-stone-100 block" },
                             isVideoMedia(post.image, post.media_type) ? (React.createElement("video", { key: post.image, src: post.image, autoPlay: true, loop: true, muted: true, playsInline: true, className: "w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" })) : (React.createElement("img", { src: post.image, alt: post.caption || "Post Instagram Nip Burger", className: "w-full h-full object-cover group-hover:scale-110 transition-transform duration-700", loading: "lazy" })),
                             React.createElement("div", { className: "absolute inset-0 bg-black/65 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center p-3 text-white text-center backdrop-blur-[2px]" },
                                 React.createElement("span", { className: "text-xl sm:text-2xl mb-1 transform translate-y-2 group-hover:translate-y-0 transition-transform" }, "\u2764\uFE0F"),
                                 React.createElement("span", { className: "text-[11px] font-bold line-clamp-3 text-zinc-100 leading-snug" }, post.caption),
-                                React.createElement("span", { className: "mt-2 text-[10px] text-[#ffee00] font-bold flex items-center gap-1 bg-black/40 px-2.5 py-0.5 rounded-full border border-white/20 shadow" }, "Vedi su Instagram \u2197")))))))),
+                                React.createElement("span", { className: "mt-2 text-[10px] text-[#ffee00] font-bold flex items-center gap-1 bg-black/40 px-2.5 py-0.5 rounded-full border border-white/20 shadow" }, t('Vedi su Instagram ↗', 'View on Instagram ↗'))))))))),
                 React.createElement("section", { id: "dove-trovarci", className: "scroll-mt-24 py-20 bg-white text-zinc-900 border-b border-zinc-200" },
                     React.createElement("div", { className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" },
                         React.createElement("div", { className: "text-center max-w-xl mx-auto mb-14" },
@@ -8108,20 +8249,20 @@ function App() {
                             React.createElement("div", { className: "absolute bottom-0 left-0 w-64 h-64 bg-rose-100/30 rounded-full blur-3xl pointer-events-none -ml-20 -mb-20" }),
                             React.createElement("div", { className: "relative z-10 max-w-2xl mx-auto" }, !isContactFormOpen ? (React.createElement(React.Fragment, null,
                                 React.createElement("img", { src: "/images/mascot/mascot-phone.png", alt: "Ordina online", className: "w-20 h-24 sm:w-24 sm:h-28 mx-auto mb-3 object-contain drop-shadow-md" }),
-                                React.createElement("h2", { className: "font-display font-black text-3xl sm:text-5xl lg:text-6xl text-zinc-950 tracking-tight leading-tight" }, t(siteConfig?.contacts?.title || "Fame? Take a NIP.", "Hungry? Take a NIP.")),
-                                React.createElement("p", { className: "text-zinc-600 font-medium text-sm sm:text-base lg:text-lg mt-3 sm:mt-4 leading-relaxed" }, t(siteConfig?.contacts?.subtitle || "Ordina online, ritira in negozio o seguici su Instagram per le novità.", "Order online, pick up in store, or follow us on Instagram for drops & updates.")),
+                                React.createElement("h2", { className: "font-display font-black text-3xl sm:text-5xl lg:text-6xl text-zinc-950 tracking-tight leading-tight" }, trSiteText(siteConfig?.contacts?.title || "Fame? Take a NIP.", siteConfig?.contacts?.titleEn)),
+                                React.createElement("p", { className: "text-zinc-600 font-medium text-sm sm:text-base lg:text-lg mt-3 sm:mt-4 leading-relaxed" }, trSiteText(siteConfig?.contacts?.subtitle || "Ordina online, ritira in negozio o seguici su Instagram per le novità.", siteConfig?.contacts?.subtitleEn)),
                                 React.createElement("div", { className: "flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4 mt-8 sm:mt-10" },
                                     React.createElement("button", { type: "button", onClick: () => {
                                             setIsContactFormOpen(true);
                                             setContactSuccess(false);
                                             setContactError('');
                                         }, className: "w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-black hover:bg-zinc-800 text-white font-display font-bold text-sm sm:text-base px-8 py-4 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105 active:scale-95 group cursor-pointer" },
-                                        React.createElement("span", null, t(siteConfig?.contacts?.btn1Text || "Contattaci", "Contact Us")),
+                                        React.createElement("span", null, trSiteText(siteConfig?.contacts?.btn1Text || "Contattaci", siteConfig?.contacts?.btn1TextEn)),
                                         React.createElement("span", { className: "text-[#ffee00] font-black group-hover:translate-x-0.5 transition-transform" }, "\u2709")),
                                     React.createElement("a", { href: sanitizeExternalUrl(siteConfig?.contacts?.btn2Link || "https://instagram.com/nip.burger", "https://instagram.com/nip.burger"), target: "_blank", rel: "noopener noreferrer", className: "w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-white hover:bg-zinc-50 text-zinc-950 font-display font-black text-sm sm:text-base px-8 py-4 rounded-2xl shadow-md hover:shadow-lg border-2 border-zinc-950 transition-all duration-200 hover:scale-105 active:scale-95 group" },
                                         React.createElement("svg", { className: "w-4 h-4 fill-current text-pink-600 group-hover:scale-110 transition-transform", viewBox: "0 0 24 24" },
                                             React.createElement("path", { d: "M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" })),
-                                        React.createElement("span", null, siteConfig?.contacts?.btn2Text || "@NIP.BURGER"))))) : contactSuccess ? (React.createElement("div", { className: "py-4 space-y-5 text-center animate-in fade-in duration-200" },
+                                        React.createElement("span", null, trSiteText(siteConfig?.contacts?.btn2Text || "@NIP.BURGER", siteConfig?.contacts?.btn2TextEn)))))) : contactSuccess ? (React.createElement("div", { className: "py-4 space-y-5 text-center animate-in fade-in duration-200" },
                                 React.createElement("div", { className: "w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 border-2 border-emerald-300 flex items-center justify-center text-2xl mx-auto shadow-sm font-black" }, "\u2713"),
                                 React.createElement("div", { className: "space-y-2" },
                                     React.createElement("h3", { className: "font-display font-black text-2xl sm:text-3xl text-zinc-950" }, t('Richiesta inviata!', 'Request Sent!')),
@@ -8479,12 +8620,12 @@ function App() {
                             React.createElement("span", { className: `text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${activeOrder.status === 'annullato' ? 'bg-red-500/20 text-red-300' :
                                     activeOrder.status === 'ricevuto' ? 'bg-amber-500/20 text-amber-300' :
                                         (activeOrder.status === 'in_preparazione' ? 'bg-orange-500/20 text-orange-300' :
-                                            (activeOrder.status === 'pronto' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-blue-500/20 text-blue-300'))}` }, (activeOrder.status === 'annullato' ? (activeOrder.refundStatus === 'REFUNDED' ? 'Rimborsato 💸' : 'Annullato') :
-                                activeOrder.status === 'ricevuto' ? 'Ricevuto' :
-                                    (activeOrder.status === 'in_preparazione' ? 'In Piastra' :
-                                        (activeOrder.status === 'pronto' ? React.createElement(IconText, { text: activeOrder.orderType === 'domicilio' ? 'In Consegna 🛵' : 'Pronto al Banco 🛍️', iconClass: "w-3 h-3" }) : 'Completato'))))),
-                        React.createElement("p", { className: "text-[11px] text-zinc-400 mt-0.5" }, "Tocca per seguire lo stato in tempo reale"))),
-                React.createElement("span", { className: "text-xs font-bold text-[#ffee00] group-hover:translate-x-1 transition-transform shrink-0" }, "Dettagli \u2192"))),
+                                            (activeOrder.status === 'pronto' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-blue-500/20 text-blue-300'))}` }, (activeOrder.status === 'annullato' ? (activeOrder.refundStatus === 'REFUNDED' ? t('Rimborsato 💸', 'Refunded 💸') : t('Annullato', 'Cancelled')) :
+                                activeOrder.status === 'ricevuto' ? t('Ricevuto', 'Received') :
+                                    (activeOrder.status === 'in_preparazione' ? t('In Piastra', 'On the Grill') :
+                                        (activeOrder.status === 'pronto' ? React.createElement(IconText, { text: activeOrder.orderType === 'domicilio' ? t('In Consegna 🛵', 'Out for Delivery 🛵') : t('Pronto al Banco 🛍️', 'Ready for Pickup 🛍️'), iconClass: "w-3 h-3" }) : t('Completato', 'Completed')))))),
+                        React.createElement("p", { className: "text-[11px] text-zinc-400 mt-0.5" }, t('Tocca per seguire lo stato in tempo reale', 'Tap to track live order status')))),
+                React.createElement("span", { className: "text-xs font-bold text-[#ffee00] group-hover:translate-x-1 transition-transform shrink-0" }, t('Dettagli →', 'Details →')))),
             !cookieConsent && !selectedProduct && !isCheckoutOpen && !isLocationModalOpen && (React.createElement("aside", { role: "region", "aria-label": "Informativa Cookie e Privacy", className: "fixed bottom-0 left-0 right-0 z-50 bg-[#11131B]/95 backdrop-blur-md border-t border-zinc-800 p-4 sm:p-5 shadow-2xl max-md:bottom-[88px] max-md:left-3 max-md:right-3 max-md:rounded-3xl max-md:mobile-liquid-glass" },
                 React.createElement("div", { className: "max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4" },
                     React.createElement("div", { className: "flex items-start gap-3 text-xs text-zinc-300" },
@@ -9275,7 +9416,7 @@ const BURGER_EXTRA_VISUALS = {
     'ufo burger': { icon: '🛸', badge: 'bg-[#ffee00]/20 border-[#ffee00]/60 text-[#ffee00]', layer: 'bg-gradient-to-r from-[#ffee00] to-amber-400 text-black' }
 };
 function ProductModal({ product, storeId, orderType, onClose, onAdd, onOpenAllergens }) {
-    const { t, trLabel } = React.useContext(LangContext);
+    const { t, trLabel, lang } = React.useContext(LangContext);
     const isComboMenu = product.category === 'combo';
     const hasBurgerOptions = isComboMenu || product.category === 'burgers';
     const [quantity, setQuantity] = useState(1);
@@ -9507,7 +9648,7 @@ function ProductModal({ product, storeId, orderType, onClose, onAdd, onOpenAller
                                 "/150")),
                         React.createElement("input", { type: "text", maxLength: 150, value: notes, onChange: (e) => setNotes(e.target.value.slice(0, 150)), placeholder: "Es. Bun extra tostato, salse a parte...", className: "w-full bg-[#181C26] border border-zinc-700/80 rounded-xl p-2.5 text-xs text-white placeholder-zinc-500 focus:border-[#ffee00] outline-none" }))))),
             (() => {
-                const modalStoreSched = storeId ? getStoreScheduleStatus(storeId, new Date(), orderType) : null;
+                const modalStoreSched = storeId ? getStoreScheduleStatus(storeId, new Date(), orderType, lang) : null;
                 const modalTodaySlots = storeId ? getTodayReservationSlots(storeId, orderType, new Date()) : [];
                 const canReserveToday = modalTodaySlots.length > 0;
                 const blockedByHours = modalStoreSched && !modalStoreSched.isPickupOpen && !canReserveToday;
