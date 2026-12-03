@@ -7749,9 +7749,9 @@ function App() {
                                     React.createElement("span", { className: "inline-flex items-center gap-1.5 bg-[#2a1638]/90 border border-[#f07460]/50 px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-[0.18em] text-[#fce29a] uppercase" },
                                         React.createElement(NipIcon, { name: "palma", className: "w-3.5 h-3.5" }),
                                         React.createElement("span", null, "VICE CITY SPECIAL DROP")),
-                                    React.createElement("h3", { className: "font-display font-black text-xl sm:text-2xl text-white tracking-tight uppercase italic" },
+                                    React.createElement("h3", { className: "font-display font-black text-xl sm:text-2xl text-white tracking-tight uppercase italic leading-snug pr-1" },
                                         "WELCOME BACK TO ",
-                                        React.createElement("span", { className: "bg-gradient-to-r from-[#e36468] via-[#f07460] to-[#fce29a] bg-clip-text text-transparent" }, "VICE CITY")),
+                                        React.createElement("span", { className: "bg-gradient-to-r from-[#e36468] via-[#f07460] to-[#fce29a] bg-clip-text text-transparent inline-block pr-2" }, "VICE CITY")),
                                     React.createElement("p", { className: "text-xs sm:text-sm text-pink-100/85 leading-relaxed" }, t('Edizione limitata ispirata ai tramonti di Ocean Drive: carne Black Angus smashed, bacon caramellato e salse tropicali. Le riconosci subito anche nelle altre categorie grazie alla cornice Vice City!', 'Limited edition inspired by Ocean Drive sunsets: Black Angus smash, caramelized bacon, and tropical sauces. Easily spot them in any category thanks to their Vice City frame!')))))),
                         React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8" }, filteredProducts.map(product => {
                             const storePrice = getStorePrice(product, selectedStoreId);
