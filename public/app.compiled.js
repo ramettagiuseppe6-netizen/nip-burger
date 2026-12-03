@@ -7744,51 +7744,58 @@ function App() {
                         React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8" }, filteredProducts.map(product => {
                             const storePrice = getStorePrice(product, selectedStoreId);
                             const isAvailable = isProductAvailableAtStore(product.id, selectedStoreId);
-                            return (React.createElement("div", { key: product.id, className: `bg-white rounded-3xl border border-zinc-200/90 shadow-md hover:shadow-2xl transition-all duration-300 flex flex-col justify-between overflow-hidden group ${selectedStoreId && !isAvailable ? 'opacity-70 grayscale-[25%] border-zinc-300' : 'hover:border-amber-400/80'}` },
-                                React.createElement("div", null,
-                                    React.createElement("div", { className: "relative h-52 overflow-hidden bg-zinc-100" },
-                                        React.createElement("img", { src: product.image, alt: product.name, className: `w-full h-full ${product.category === 'drinks'
-                                                ? 'object-contain bg-zinc-950 p-3 group-hover:scale-105'
-                                                : 'object-cover group-hover:scale-105'} transition-transform duration-500 ${selectedStoreId && !isAvailable ? 'opacity-40 grayscale' : ''}`, loading: "lazy" }),
-                                        React.createElement("div", { className: "absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60" }),
-                                        selectedStoreId && !isAvailable && (React.createElement("div", { className: "absolute top-3 right-3 bg-red-600 text-white text-[10px] font-black uppercase px-2.5 py-1 rounded-full shadow-lg border border-red-400 flex items-center gap-1 z-20" },
-                                            React.createElement("span", null, "\u2715"),
-                                            React.createElement("span", null,
-                                                "Esaurito a ",
-                                                STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name))),
-                                        React.createElement("div", { className: "absolute top-3 left-3 flex gap-2" }, product.badge && (React.createElement("span", { className: `text-[10px] font-black px-3 py-1 rounded-full shadow-md uppercase tracking-wider ${product.badgeColor || 'bg-[#ffee00] text-black'}` }, product.badge)))),
-                                    React.createElement("div", { className: "p-6" },
-                                        React.createElement("h3", { className: "font-display font-black text-xl text-zinc-950 group-hover:text-amber-600 transition-colors mb-1" }, product.name),
-                                        React.createElement("p", { className: "text-xs text-amber-600 font-bold mb-2.5" }, product.tagline),
-                                        React.createElement("p", { className: "text-xs text-zinc-600 leading-relaxed" }, product.description))),
-                                React.createElement("div", { className: "p-6 pt-0 mt-2 flex items-center justify-between border-t border-zinc-100 pt-4" },
+                            const isGtaCard = Boolean(product.isGta || product.category === 'novita');
+                            return (React.createElement("div", { key: product.id, className: `rounded-3xl transition-all duration-300 flex flex-col group ${isGtaCard
+                                    ? `p-[2.5px] bg-gradient-to-br from-[#8d4475] via-[#e36468] to-[#fce29a] shadow-[0_10px_28px_rgba(227,100,104,0.22)] hover:shadow-[0_16px_38px_rgba(227,100,104,0.38)] ${selectedStoreId && !isAvailable ? 'opacity-70 grayscale-[25%]' : ''}`
+                                    : `bg-white border border-zinc-200/90 shadow-md hover:shadow-2xl overflow-hidden justify-between ${selectedStoreId && !isAvailable ? 'opacity-70 grayscale-[25%] border-zinc-300' : 'hover:border-amber-400/80'}`}` },
+                                React.createElement("div", { className: isGtaCard ? 'bg-gradient-to-b from-white via-[#FFF7F5] to-[#FFFDF5] rounded-[21px] flex-1 flex flex-col justify-between overflow-hidden' : 'contents' },
                                     React.createElement("div", null,
-                                        React.createElement("span", { className: "text-[10px] text-zinc-400 block uppercase font-bold tracking-wider" }, product.category === 'combo' ? t('Prezzo menù', 'Combo price') : t('Prezzo base', 'Base price')),
-                                        selectedStoreId ? (React.createElement("span", { className: "font-display font-black text-2xl text-zinc-950" },
-                                            "\u20AC",
-                                            storePrice ? storePrice.toFixed(2) : (product.price || 0).toFixed(2))) : (React.createElement("span", { className: "text-xs font-bold text-amber-900 bg-amber-100/90 px-2.5 py-1 rounded-xl border border-amber-300 inline-flex items-center gap-1 shadow-sm" },
-                                            React.createElement(NipIcon, { name: "location", className: "w-3.5 h-3.5" }),
-                                            " ",
-                                            t('Scegli sede per il prezzo', 'Select store for price')))),
-                                    selectedStoreId && !isAvailable ? (React.createElement("button", { type: "button", disabled: true, className: "bg-zinc-800 text-zinc-400 font-display font-black text-xs px-4 py-3 rounded-2xl border border-zinc-700 cursor-not-allowed opacity-70 flex items-center gap-1.5" },
-                                        React.createElement("span", null,
-                                            "\u2715 ",
-                                            t('Esaurito a', 'Sold out in'),
-                                            " ",
-                                            STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name))) : !selectedStoreId ? (React.createElement("button", { type: "button", onClick: () => {
-                                            setPendingProduct(product);
-                                            setIsLocationModalOpen(true);
-                                        }, className: "bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-xs px-5 py-3 rounded-2xl border border-black/10 transition-transform transform active:scale-95 flex items-center gap-2 shadow-md shadow-[#ffee00]/25 cursor-pointer whitespace-nowrap" },
-                                        React.createElement("span", null, t('Scegli Sede', 'Choose Store')),
-                                        React.createElement(NipIcon, { name: "location", className: "w-3.5 h-3.5" }))) : (product.category === 'combo' || product.isCombo) ? (React.createElement("button", { type: "button", onClick: () => setSelectedProduct(product), className: "bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-xs px-5 py-3 rounded-2xl border border-black/10 transition-transform transform active:scale-95 flex items-center gap-2 shadow-md shadow-[#ffee00]/25 cursor-pointer whitespace-nowrap" },
-                                        React.createElement("span", null, t('Personalizza', 'Customize')),
-                                        React.createElement("span", null, "+"))) : (React.createElement("div", { className: "flex items-center gap-2 shrink-0" },
-                                        React.createElement("button", { type: "button", onClick: () => handleQuickAddToCart(product), className: "bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-xs px-4 sm:px-5 py-3 rounded-2xl border border-black/10 transition-transform transform active:scale-95 flex items-center gap-1.5 shadow-md shadow-[#ffee00]/25 cursor-pointer whitespace-nowrap" },
-                                            React.createElement("span", null, t('Aggiungi', 'Add')),
-                                            React.createElement("span", null, "+")),
-                                        isProductCustomizable(product) && (React.createElement("button", { type: "button", onClick: () => setSelectedProduct(product), title: t('Personalizza ingredienti ed extra', 'Customize ingredients & extras'), "aria-label": t(`Personalizza ${product.name}`, `Customize ${product.name}`), className: "bg-zinc-950 hover:bg-zinc-800 text-[#ffee00] border border-black/15 p-3 rounded-2xl shadow-md transition-all transform active:scale-95 cursor-pointer flex items-center justify-center shrink-0" },
-                                            React.createElement("svg", { className: "w-4 h-4", fill: "none", stroke: "currentColor", strokeWidth: "2.2", viewBox: "0 0 24 24", "aria-hidden": "true" },
-                                                React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", d: "M4 7h9m4 0h3M15 7a2 2 0 11-4 0 2 2 0 014 0zM4 17h3m4 0h9M9 17a2 2 0 11-4 0 2 2 0 014 0zM10 12h10M4 12h2M8 12a2 2 0 11-4 0 2 2 0 014 0z" })))))))));
+                                        React.createElement("div", { className: "relative h-52 overflow-hidden bg-zinc-100" },
+                                            isGtaCard && (React.createElement("div", { className: "absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#fce29a] z-20" })),
+                                            React.createElement("img", { src: product.image, alt: product.name, className: `w-full h-full ${product.category === 'drinks'
+                                                    ? 'object-contain bg-zinc-950 p-3 group-hover:scale-105'
+                                                    : 'object-cover group-hover:scale-105'} transition-transform duration-500 ${selectedStoreId && !isAvailable ? 'opacity-40 grayscale' : ''}`, loading: "lazy" }),
+                                            React.createElement("div", { className: "absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60" }),
+                                            selectedStoreId && !isAvailable ? (React.createElement("div", { className: "absolute top-3 right-3 bg-red-600 text-white text-[10px] font-black uppercase px-2.5 py-1 rounded-full shadow-lg border border-red-400 flex items-center gap-1 z-20" },
+                                                React.createElement("span", null, "\u2715"),
+                                                React.createElement("span", null,
+                                                    "Esaurito a ",
+                                                    STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name))) : isGtaCard ? (React.createElement("div", { className: "absolute top-3 right-3 bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#f9af6e] text-white text-[9px] font-black uppercase px-2.5 py-1 rounded-full shadow-md border border-[#fce29a]/60 tracking-wider z-20 flex items-center gap-1" },
+                                                React.createElement("span", null, "VI"),
+                                                React.createElement("span", null, "VICE CITY"))) : null,
+                                            React.createElement("div", { className: "absolute top-3 left-3 flex gap-2" }, product.badge && (React.createElement("span", { className: `text-[10px] font-black px-3 py-1 rounded-full shadow-md uppercase tracking-wider ${product.badgeColor || 'bg-[#ffee00] text-black'}` }, product.badge)))),
+                                        React.createElement("div", { className: "p-6" },
+                                            React.createElement("h3", { className: `font-display font-black text-xl text-zinc-950 transition-colors mb-1 ${isGtaCard ? 'group-hover:text-[#c93f56]' : 'group-hover:text-amber-600'}` }, product.name),
+                                            React.createElement("p", { className: `text-xs font-bold mb-2.5 ${isGtaCard ? 'text-[#b43767]' : 'text-amber-600'}` }, product.tagline),
+                                            React.createElement("p", { className: "text-xs text-zinc-600 leading-relaxed" }, product.description))),
+                                    React.createElement("div", { className: `p-6 pt-0 mt-2 flex items-center justify-between border-t pt-4 ${isGtaCard ? 'border-[#e36468]/15' : 'border-zinc-100'}` },
+                                        React.createElement("div", null,
+                                            React.createElement("span", { className: "text-[10px] text-zinc-400 block uppercase font-bold tracking-wider" }, product.category === 'combo' ? t('Prezzo menù', 'Combo price') : t('Prezzo base', 'Base price')),
+                                            selectedStoreId ? (React.createElement("span", { className: "font-display font-black text-2xl text-zinc-950" },
+                                                "\u20AC",
+                                                storePrice ? storePrice.toFixed(2) : (product.price || 0).toFixed(2))) : (React.createElement("span", { className: "text-xs font-bold text-amber-900 bg-amber-100/90 px-2.5 py-1 rounded-xl border border-amber-300 inline-flex items-center gap-1 shadow-sm" },
+                                                React.createElement(NipIcon, { name: "location", className: "w-3.5 h-3.5" }),
+                                                " ",
+                                                t('Scegli sede per il prezzo', 'Select store for price')))),
+                                        selectedStoreId && !isAvailable ? (React.createElement("button", { type: "button", disabled: true, className: "bg-zinc-800 text-zinc-400 font-display font-black text-xs px-4 py-3 rounded-2xl border border-zinc-700 cursor-not-allowed opacity-70 flex items-center gap-1.5" },
+                                            React.createElement("span", null,
+                                                "\u2715 ",
+                                                t('Esaurito a', 'Sold out in'),
+                                                " ",
+                                                STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name))) : !selectedStoreId ? (React.createElement("button", { type: "button", onClick: () => {
+                                                setPendingProduct(product);
+                                                setIsLocationModalOpen(true);
+                                            }, className: "bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-xs px-5 py-3 rounded-2xl border border-black/10 transition-transform transform active:scale-95 flex items-center gap-2 shadow-md shadow-[#ffee00]/25 cursor-pointer whitespace-nowrap" },
+                                            React.createElement("span", null, t('Scegli Sede', 'Choose Store')),
+                                            React.createElement(NipIcon, { name: "location", className: "w-3.5 h-3.5" }))) : (product.category === 'combo' || product.isCombo) ? (React.createElement("button", { type: "button", onClick: () => setSelectedProduct(product), className: "bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-xs px-5 py-3 rounded-2xl border border-black/10 transition-transform transform active:scale-95 flex items-center gap-2 shadow-md shadow-[#ffee00]/25 cursor-pointer whitespace-nowrap" },
+                                            React.createElement("span", null, t('Personalizza', 'Customize')),
+                                            React.createElement("span", null, "+"))) : (React.createElement("div", { className: "flex items-center gap-2 shrink-0" },
+                                            React.createElement("button", { type: "button", onClick: () => handleQuickAddToCart(product), className: "bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-xs px-4 sm:px-5 py-3 rounded-2xl border border-black/10 transition-transform transform active:scale-95 flex items-center gap-1.5 shadow-md shadow-[#ffee00]/25 cursor-pointer whitespace-nowrap" },
+                                                React.createElement("span", null, t('Aggiungi', 'Add')),
+                                                React.createElement("span", null, "+")),
+                                            isProductCustomizable(product) && (React.createElement("button", { type: "button", onClick: () => setSelectedProduct(product), title: t('Personalizza ingredienti ed extra', 'Customize ingredients & extras'), "aria-label": t(`Personalizza ${product.name}`, `Customize ${product.name}`), className: "bg-zinc-950 hover:bg-zinc-800 text-[#ffee00] border border-black/15 p-3 rounded-2xl shadow-md transition-all transform active:scale-95 cursor-pointer flex items-center justify-center shrink-0" },
+                                                React.createElement("svg", { className: "w-4 h-4", fill: "none", stroke: "currentColor", strokeWidth: "2.2", viewBox: "0 0 24 24", "aria-hidden": "true" },
+                                                    React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", d: "M4 7h9m4 0h3M15 7a2 2 0 11-4 0 2 2 0 014 0zM4 17h3m4 0h9M9 17a2 2 0 11-4 0 2 2 0 014 0zM10 12h10M4 12h2M8 12a2 2 0 11-4 0 2 2 0 014 0z" }))))))))));
                         })))),
                 adventConfig.enabled && (React.createElement("section", { id: "avvento", className: "scroll-mt-24 pt-10 sm:pt-14 pb-24 sm:pb-32 bg-gradient-to-b from-[#FFFBE6] via-[#FFF6D6] to-[#FCECC8] text-zinc-900 relative overflow-hidden" },
                     React.createElement("div", { className: "absolute inset-0 bg-[radial-gradient(#ffee00_1.5px,transparent_1.5px)] [background-size:26px_26px] opacity-30 pointer-events-none" }),
@@ -7958,73 +7965,63 @@ function App() {
                                     React.createElement("stop", { offset: "55%", stopColor: "#2a1733", stopOpacity: "0.45" }),
                                     React.createElement("stop", { offset: "100%", stopColor: "#182a36", stopOpacity: "1" }))),
                             React.createElement("path", { d: "M0,48 C360,104 1080,6 1440,56 L1440,120 L0,120 Z", fill: "url(#adventToViceBlend)" }))))),
-                React.createElement("section", { id: "novita", className: `scroll-mt-24 pt-14 sm:pt-20 pb-20 sm:pb-28 bg-[#182a36] border-b border-[#e36468]/30 relative overflow-hidden` },
+                React.createElement("section", { id: "novita", className: "scroll-mt-24 pt-10 sm:pt-14 pb-20 sm:pb-24 bg-[#182a36] relative overflow-hidden" },
                     React.createElement("div", { className: "absolute inset-0 z-0 overflow-hidden pointer-events-none select-none" },
-                        React.createElement("img", { src: "/vice-city-sunset.jpg", alt: "Vice City Sunset Ocean Drive", className: "w-full h-full object-cover object-center filter brightness-[0.45] contrast-[1.15] scale-105 opacity-40 mix-blend-screen" }),
-                        React.createElement("div", { className: "absolute inset-0 bg-gradient-to-b from-[#182a36]/90 via-[#2a1733]/85 to-[#160a22]/95" }),
-                        React.createElement("div", { className: "absolute top-0 right-1/4 w-[500px] h-[500px] bg-[#f07460]/20 rounded-full blur-[150px]" }),
-                        React.createElement("div", { className: "absolute bottom-0 left-1/4 w-[500px] h-[500px] bg-[#7d396a]/25 rounded-full blur-[150px]" }),
-                        React.createElement("div", { className: "absolute top-1/3 left-10 w-96 h-96 bg-[#386b84]/20 rounded-full blur-[130px]" }),
-                        React.createElement("div", { className: "absolute inset-0 bg-[linear-gradient(rgba(240,116,96,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(125,57,106,0.04)_1px,transparent_1px)] bg-[size:44px_44px]" })),
-                    React.createElement("div", { className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10" },
-                        React.createElement("div", { className: "text-center max-w-3xl mx-auto mb-16 flex flex-col items-center" },
-                            React.createElement("div", { className: "flex flex-col items-center justify-center mb-6" },
-                                React.createElement("div", { className: "relative inline-flex items-center justify-center select-none w-56 h-44 sm:w-64 sm:h-48" },
-                                    React.createElement("div", { className: "absolute inset-2 bg-gradient-to-br from-[#e36468]/35 to-[#fce29a]/25 blur-3xl rounded-full pointer-events-none" }),
-                                    React.createElement("img", { src: "/images/logos/gta-vi.png", alt: "GTA VI", className: "relative w-full h-full object-contain drop-shadow-[0_12px_28px_rgba(227,100,104,0.45)]" })),
-                                React.createElement("div", { className: "mt-2 inline-flex items-center gap-2 bg-[#20102b]/95 backdrop-blur-md px-5 py-2 rounded-full border border-[#f07460]/50 text-[11px] sm:text-xs font-black tracking-[0.25em] text-[#fce29a] uppercase shadow-lg shadow-[#f07460]/25" },
-                                    React.createElement(NipIcon, { name: "palma", className: "w-4 h-4" }),
-                                    React.createElement("span", null, "VICE CITY SPECIAL DROP"),
-                                    React.createElement(NipIcon, { name: "palma", className: "w-4 h-4" }))),
-                            React.createElement("div", { className: "inline-flex items-center gap-2 bg-gradient-to-r from-[#5a2b53]/40 via-[#e2645a]/30 to-[#f7ad71]/30 border border-[#f07962]/40 px-4 py-1.5 rounded-full text-[#fde29b] text-[11px] sm:text-xs font-black uppercase tracking-widest mb-4 shadow-lg shadow-[#e2645a]/20" },
-                                React.createElement("span", null, "\u2605"),
-                                React.createElement("span", null, "IL RITORNO PI\u00D9 ATTESO: MEN\u00D9 UFFICIALE GTA 6"),
-                                React.createElement("span", null, "\u2605")),
-                            React.createElement("h2", { className: "font-display font-black text-3xl sm:text-5xl lg:text-6xl text-white tracking-tight leading-[1.2] uppercase italic mb-4 px-3 py-1" },
-                                "WELCOME BACK TO ",
-                                React.createElement("span", { className: "bg-gradient-to-r from-[#e36468] via-[#f07460] to-[#fce29a] bg-clip-text text-transparent px-3 py-1 inline-block" }, "VICE CITY")),
-                            React.createElement("p", { className: "text-sm sm:text-base text-pink-100/90 leading-relaxed font-medium max-w-2xl px-2" }, "Festeggiamo il ritorno del capolavoro Rockstar con le ricette esclusive nate tra i neon e i tramonti pastello di Ocean Drive: carne Black Angus smashed, salse tropicali di Vice City, bacon caramellato e shake artigianali.")),
-                        React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto" }, products.filter(p => p.category === 'novita' || p.isGta).map(item => {
-                            const storePrice = getStorePrice(item, selectedStoreId);
-                            const isAvailable = isProductAvailableAtStore(item.id, selectedStoreId);
-                            return (React.createElement("div", { key: item.id, className: `bg-[#21122a]/85 backdrop-blur-xl rounded-3xl p-5 border border-[#e36468]/30 hover:border-[#f59062] hover:shadow-[0_12px_45px_rgba(240,116,96,0.35)] transition-all duration-300 flex flex-col justify-between group relative overflow-hidden ${selectedStoreId && !isAvailable ? 'opacity-70 grayscale-[25%]' : ''}` },
-                                React.createElement("div", { className: "absolute -top-12 -right-12 w-32 h-32 bg-[#f07460]/15 rounded-full blur-2xl group-hover:bg-[#f07460]/30 transition-all pointer-events-none" }),
-                                React.createElement("div", { className: "flex-1 flex flex-col" },
-                                    React.createElement("div", { className: "relative h-48 rounded-2xl overflow-hidden mb-4 bg-zinc-950 border border-[#e36468]/25 shadow-md shrink-0" },
-                                        React.createElement("img", { src: item.image, alt: item.name, className: `w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ${selectedStoreId && !isAvailable ? 'opacity-40 grayscale' : ''}` }),
-                                        React.createElement("div", { className: "absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" }),
-                                        React.createElement("div", { className: "absolute top-2.5 left-2.5" },
-                                            React.createElement("span", { className: `text-[9px] sm:text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider ${item.badgeColor}` }, item.badge)),
-                                        selectedStoreId && !isAvailable && (React.createElement("div", { className: "absolute top-2.5 right-2.5 bg-red-600 text-white text-[9px] font-black uppercase px-2 py-0.5 rounded-full shadow-lg border border-red-400 z-20" },
-                                            "Esaurito a ",
-                                            STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name)),
-                                        selectedStoreId ? (React.createElement("span", { className: "absolute bottom-2.5 right-2.5 bg-black/85 backdrop-blur-md px-3 py-1 rounded-xl text-xs font-mono font-black text-[#fce29a] border border-[#fce29a]/40 shadow-lg" },
-                                            "\u20AC",
-                                            storePrice ? storePrice.toFixed(2) : (item.price || 0).toFixed(2))) : (React.createElement("span", { className: "absolute bottom-2.5 right-2.5 bg-black/85 backdrop-blur-md px-2.5 py-1 rounded-xl text-[10px] font-bold text-[#fce29a] border border-[#fce29a]/40 shadow-lg flex items-center gap-1" },
-                                            React.createElement(NipIcon, { name: "location", className: "w-3.5 h-3.5" }),
-                                            " Scegli sede"))),
-                                    React.createElement("h3", { className: "font-display font-black text-lg text-white group-hover:text-[#fce29a] transition-colors mb-1.5 leading-snug" }, item.name),
-                                    React.createElement("p", { className: "text-xs font-bold text-[#f59062] mb-2 leading-snug" }, item.tagline),
-                                    React.createElement("p", { className: "text-xs text-zinc-300 leading-relaxed mb-5 flex-1" }, item.description)),
-                                selectedStoreId && !isAvailable ? (React.createElement("button", { type: "button", disabled: true, className: "w-full bg-zinc-800 text-zinc-400 font-display font-black text-xs py-3.5 px-4 rounded-2xl border border-zinc-700 cursor-not-allowed flex items-center justify-center opacity-70 mt-auto" },
-                                    React.createElement("span", null,
-                                        "\u2715 Esaurito a ",
-                                        STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name))) : !selectedStoreId ? (React.createElement("button", { type: "button", onClick: () => {
-                                        setPendingProduct(item);
-                                        setIsLocationModalOpen(true);
-                                    }, className: "w-full bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#f59062] hover:from-[#9e4c83] hover:to-[#f9af6e] text-white font-display font-black text-xs py-3.5 px-4 rounded-2xl shadow-lg shadow-[#e36468]/30 hover:shadow-[#e36468]/50 flex items-center justify-between transition-all transform active:scale-95 border border-[#fce29a]/30 mt-auto cursor-pointer" },
-                                    React.createElement("span", null, "SCEGLI SEDE PER ORDINARE"),
-                                    React.createElement("span", { className: "bg-black/25 px-2 py-0.5 rounded-lg text-white font-mono text-xs inline-flex items-center" },
-                                        React.createElement(NipIcon, { name: "location", className: "w-3.5 h-3.5" })))) : (item.category === 'combo' || item.isCombo) ? (React.createElement("button", { type: "button", onClick: () => setSelectedProduct(item), className: "w-full bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#f59062] hover:from-[#9e4c83] hover:to-[#f9af6e] text-white font-display font-black text-xs py-3.5 px-4 rounded-2xl shadow-lg shadow-[#e36468]/30 hover:shadow-[#e36468]/50 flex items-center justify-between transition-all transform active:scale-95 border border-[#fce29a]/30 mt-auto cursor-pointer" },
-                                    React.createElement("span", null, "PERSONALIZZA MEN\u00D9"),
-                                    React.createElement("span", { className: "bg-black/25 px-2 py-0.5 rounded-lg text-white font-mono text-xs inline-flex items-center" }, "+"))) : (React.createElement("div", { className: "flex items-center gap-2 mt-auto" },
-                                    React.createElement("button", { type: "button", onClick: () => handleQuickAddToCart(item), className: "flex-1 bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#f59062] hover:from-[#9e4c83] hover:to-[#f9af6e] text-white font-display font-black text-xs py-3.5 px-4 rounded-2xl shadow-lg shadow-[#e36468]/30 hover:shadow-[#e36468]/50 flex items-center justify-between transition-all transform active:scale-95 border border-[#fce29a]/30 cursor-pointer" },
-                                        React.createElement("span", null, t('AGGIUNGI', 'ADD')),
-                                        React.createElement("span", { className: "bg-black/25 px-2 py-0.5 rounded-lg text-white font-mono text-xs inline-flex items-center" }, "+")),
-                                    isProductCustomizable(item) && (React.createElement("button", { type: "button", onClick: () => setSelectedProduct(item), title: t('Personalizza ingredienti ed extra', 'Customize ingredients & extras'), "aria-label": t(`Personalizza ${item.name}`, `Customize ${item.name}`), className: "bg-black/45 hover:bg-black/70 text-[#fce29a] border border-[#fce29a]/35 p-3.5 rounded-2xl shadow-lg transition-all transform active:scale-95 cursor-pointer flex items-center justify-center shrink-0" },
-                                        React.createElement("svg", { className: "w-4 h-4", fill: "none", stroke: "currentColor", strokeWidth: "2.2", viewBox: "0 0 24 24", "aria-hidden": "true" },
-                                            React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", d: "M4 7h9m4 0h3M15 7a2 2 0 11-4 0 2 2 0 014 0zM4 17h3m4 0h9M9 17a2 2 0 11-4 0 2 2 0 014 0zM10 12h10M4 12h2M8 12a2 2 0 11-4 0 2 2 0 014 0z" }))))))));
-                        })))),
+                        React.createElement("img", { src: "/vice-city-sunset.jpg", alt: "Vice City Sunset Ocean Drive", className: "w-full h-full object-cover object-center filter brightness-[0.42] contrast-[1.12] opacity-35 mix-blend-screen" }),
+                        React.createElement("div", { className: "absolute inset-0 bg-gradient-to-b from-[#182a36] via-[#2a1733]/85 to-[#1f1229]" }),
+                        React.createElement("div", { className: "absolute top-0 right-1/4 w-96 h-96 bg-[#f07460]/18 rounded-full blur-[120px]" }),
+                        React.createElement("div", { className: "absolute bottom-8 left-1/4 w-80 h-80 bg-[#7d396a]/20 rounded-full blur-[120px]" })),
+                    React.createElement("div", { className: "max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10" },
+                        React.createElement("div", { className: "rounded-3xl p-[1.5px] bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#fce29a]/80 shadow-2xl shadow-black/40" },
+                            React.createElement("div", { className: "bg-[#1b1025]/92 backdrop-blur-xl rounded-[22px] p-5 sm:p-8 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-6" },
+                                React.createElement("div", { className: "flex-1 min-w-0 space-y-3 text-center lg:text-left" },
+                                    React.createElement("div", { className: "flex flex-col sm:flex-row items-center lg:items-center gap-3.5 sm:gap-4 justify-center lg:justify-start" },
+                                        React.createElement("img", { src: "/images/logos/gta-vi.png", alt: "GTA VI", className: "w-20 h-16 sm:w-24 sm:h-20 object-contain drop-shadow-[0_8px_20px_rgba(227,100,104,0.45)] shrink-0" }),
+                                        React.createElement("div", null,
+                                            React.createElement("span", { className: "inline-flex items-center gap-1.5 bg-[#2a1638] border border-[#f07460]/45 px-3 py-0.5 rounded-full text-[10px] font-black tracking-[0.2em] text-[#fce29a] uppercase mb-1.5" },
+                                                React.createElement(NipIcon, { name: "palma", className: "w-3.5 h-3.5" }),
+                                                React.createElement("span", null, "VICE CITY SPECIAL DROP")),
+                                            React.createElement("h2", { className: "font-display font-black text-2xl sm:text-3xl text-white tracking-tight uppercase italic leading-tight" },
+                                                "WELCOME BACK TO ",
+                                                React.createElement("span", { className: "bg-gradient-to-r from-[#e36468] via-[#f07460] to-[#fce29a] bg-clip-text text-transparent" }, "VICE CITY")))),
+                                    React.createElement("p", { className: "text-xs sm:text-sm text-pink-100/85 leading-relaxed max-w-xl mx-auto lg:mx-0" }, t('Tre ricette in edizione limitata tra neon e tramonti tropicali: carne Black Angus smashed, salse Vice City e bacon caramellato. Le riconosci subito nel Menù dalla loro cornice dedicata!', 'Three limited-edition recipes inspired by tropical neon sunsets: Black Angus smash, Vice City sauces, and caramelized bacon. Look for their special frame right in our Menu!')),
+                                    React.createElement("div", { className: "pt-1 flex justify-center lg:justify-start" },
+                                        React.createElement("button", { type: "button", onClick: () => {
+                                                setSelectedCategory('novita');
+                                                scrollToSection('menu');
+                                            }, className: "bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#f59062] hover:from-[#9e4c83] hover:to-[#f9af6e] text-white font-display font-black text-xs sm:text-sm px-5 py-3 rounded-2xl shadow-lg shadow-[#e36468]/30 border border-[#fce29a]/40 inline-flex items-center gap-2 transition-transform active:scale-95 cursor-pointer" },
+                                            React.createElement("span", null, t('Vedi le Ricette Vice City nel Menù', 'Explore Vice City in Menu')),
+                                            React.createElement("span", null, "\u2192")))),
+                                React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2.5 lg:w-[340px] shrink-0" }, products.filter(p => p.category === 'novita' || p.isGta).map(item => {
+                                    const storePrice = getStorePrice(item, selectedStoreId);
+                                    const isAvailable = isProductAvailableAtStore(item.id, selectedStoreId);
+                                    return (React.createElement("button", { key: item.id, type: "button", onClick: () => {
+                                            if (selectedStoreId && !isAvailable)
+                                                return;
+                                            if (!selectedStoreId) {
+                                                setPendingProduct(item);
+                                                setIsLocationModalOpen(true);
+                                            }
+                                            else if (item.category === 'combo' || item.isCombo) {
+                                                setSelectedProduct(item);
+                                            }
+                                            else {
+                                                setSelectedCategory('novita');
+                                                scrollToSection('menu');
+                                            }
+                                        }, className: `flex items-center gap-3 p-2.5 rounded-2xl bg-black/35 hover:bg-black/55 border border-[#e36468]/30 hover:border-[#fce29a]/60 transition-all text-left cursor-pointer group ${selectedStoreId && !isAvailable ? 'opacity-55 grayscale cursor-not-allowed' : ''}` },
+                                        React.createElement("div", { className: "p-[1.5px] rounded-xl bg-gradient-to-br from-[#8d4475] via-[#e36468] to-[#fce29a] shrink-0" },
+                                            React.createElement("img", { src: item.image, alt: item.name, className: "w-12 h-12 rounded-[10px] object-cover bg-zinc-950" })),
+                                        React.createElement("div", { className: "min-w-0 flex-1" },
+                                            React.createElement("h3", { className: "font-display font-bold text-xs sm:text-sm text-white group-hover:text-[#fce29a] truncate" }, item.name),
+                                            React.createElement("span", { className: "text-[11px] font-mono font-black text-[#fce29a] block mt-0.5" }, selectedStoreId && !isAvailable
+                                                ? t('Esaurito', 'Sold out')
+                                                : selectedStoreId
+                                                    ? `€${storePrice ? storePrice.toFixed(2) : (item.price || 0).toFixed(2)}`
+                                                    : t('Scegli sede →', 'Choose store →'))),
+                                        React.createElement("span", { className: "text-[#e36468] group-hover:text-[#fce29a] text-xs font-black pr-1" }, "\u2192")));
+                                }))))),
+                    React.createElement("div", { className: "absolute bottom-0 inset-x-0 h-14 sm:h-20 pointer-events-none select-none z-0 bg-gradient-to-b from-transparent to-white", "aria-hidden": "true" })),
                 React.createElement("div", { className: "w-full bg-white py-3 border-y border-zinc-200/90 overflow-hidden select-none" },
                     React.createElement("div", { className: "w-full h-5 relative flex items-center overflow-hidden" },
                         React.createElement("svg", { className: "w-full h-5 block", xmlns: "http://www.w3.org/2000/svg" },
