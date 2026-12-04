@@ -2957,7 +2957,7 @@ const INITIAL_SITE_CONFIG = {
         "badgeText": "TAKE A NIP",
         "title": "SMASH REVOLUTION",
         "subtitle": "Carne di prima scelta, pane artigianale proveniente da forni vicini alle nostre location. Uno smash come si deve!",
-        "ctaMenuText": "SCOPRI IL MENU",
+        "ctaMenuText": "ORDINA ORA",
         "ctaLocationsText": "LE NOSTRE 6 BOTTEGHE"
     },
     blackBox: {
@@ -4487,7 +4487,7 @@ function SiteStructuralCmsView({ session, siteConfig, onSaveSiteConfig, onResetS
                         }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white outline-none focus:border-[#ffee00]" })),
                 React.createElement("div", null,
                     React.createElement("label", { className: "block text-[11px] font-bold text-zinc-400 mb-1" }, "Testo Bottone 1 (EN \u2014 opzionale)"),
-                    React.createElement("input", { type: "text", placeholder: "es. EXPLORE THE MENU", value: formConfig.hero.ctaMenuTextEn || '', onChange: (e) => setFormConfig({
+                    React.createElement("input", { type: "text", placeholder: "es. ORDER NOW", value: formConfig.hero.ctaMenuTextEn || '', onChange: (e) => setFormConfig({
                             ...formConfig,
                             hero: { ...formConfig.hero, ctaMenuTextEn: e.target.value }
                         }), className: "w-full bg-[#1A1E29] border border-zinc-700 rounded-xl p-2.5 text-white placeholder-zinc-500 outline-none focus:border-[#ffee00]" })),
@@ -5722,6 +5722,7 @@ const EN_SITE_TEXT_MAP = {
     'TAKE A NIP': 'TAKE A NIP',
     'Carne di prima scelta, pane artigianale proveniente da forni vicini alle nostre location. Uno smash come si deve!': 'Prime beef, artisan buns baked fresh near our locations. A proper smash burger!',
     'SCOPRI IL MENU': 'EXPLORE THE MENU',
+    'ORDINA ORA': 'ORDER NOW',
     'TROVA IL LOCALE': 'FIND A LOCATION',
     'LE NOSTRE 6 BOTTEGHE': 'OUR 6 KITCHENS',
     'SPECIALE DICEMBRE • 1 – 25 DICEMBRE': 'DECEMBER SPECIAL • DEC 1 – 25',
@@ -6066,14 +6067,23 @@ function App() {
         localStorage.setItem('nip_selected_store', storeId);
         localStorage.setItem('nip_order_type', type);
         setIsLocationModalOpen(false);
+        const chosenStore = STORE_LOCATIONS.find(s => s.id === storeId);
         if (pendingProduct) {
             const targetProd = pendingProduct;
             setPendingProduct(null);
+            scrollToSection('menu');
             if (isProductCustomizable(targetProd)) {
                 setSelectedProduct(targetProd);
             }
             else {
                 handleQuickAddToCart(targetProd, storeId);
+            }
+        }
+        else {
+            scrollToSection('menu');
+            if (chosenStore) {
+                const modeLabel = type === 'asporto' ? t('Ritiro al Locale', 'Store Pickup') : t('Consegna a Domicilio', 'Home Delivery');
+                showClientToast(`✓ ${chosenStore.name} (${modeLabel}) — ${t('Sei pronto ad ordinare!', 'Ready to order!')}`);
             }
         }
     };
@@ -7719,12 +7729,9 @@ function App() {
                         React.createElement("p", { className: "text-base sm:text-xl text-zinc-100 font-medium leading-relaxed max-w-2xl mx-auto drop-shadow-lg mb-10" }, trSiteText(siteConfig?.hero?.subtitle || "Carne di prima scelta, pane artigianale proveniente da forni vicini alle nostre location. Uno smash come si deve!", siteConfig?.hero?.subtitleEn)),
                         React.createElement("div", { className: "flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-5 w-full max-w-xl mx-auto" },
                             React.createElement("button", { onClick: () => {
-                                    scrollToSection('menu');
-                                    if (!selectedStoreId) {
-                                        setIsLocationModalOpen(true);
-                                    }
-                                }, className: "w-full sm:w-auto bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-sm sm:text-base px-7 sm:px-8 py-4 rounded-full shadow-2xl shadow-[#ffee00]/30 transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center whitespace-nowrap border border-[#ffee00]" },
-                                React.createElement("span", null, trSiteText(siteConfig?.hero?.ctaMenuText || "SCOPRI IL MENU", siteConfig?.hero?.ctaMenuTextEn))),
+                                    setIsLocationModalOpen(true);
+                                }, className: "w-full sm:w-auto bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-sm sm:text-base px-7 sm:px-8 py-4 rounded-full shadow-2xl shadow-[#ffee00]/30 transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center whitespace-nowrap border border-[#ffee00] cursor-pointer" },
+                                React.createElement("span", null, trSiteText(siteConfig?.hero?.ctaMenuText || "ORDINA ORA", siteConfig?.hero?.ctaMenuTextEn))),
                             React.createElement("button", { onClick: () => scrollToSection('dove-trovarci'), className: "w-full sm:w-auto bg-black/45 hover:bg-black/75 backdrop-blur-md border border-white/25 hover:border-white/50 text-white font-display font-bold text-sm sm:text-base px-7 sm:px-8 py-4 rounded-full shadow-2xl transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center gap-2.5 whitespace-nowrap group" },
                                 React.createElement("span", null, trSiteText(siteConfig?.hero?.ctaLocationsText || "LE NOSTRE 6 BOTTEGHE", siteConfig?.hero?.ctaLocationsTextEn)),
                                 React.createElement("span", { className: "text-[#ffee00] font-bold group-hover:translate-x-1 transition-transform" }, "\u2192")))),

@@ -3306,7 +3306,7 @@ const INITIAL_PRODUCTS = [
         "badgeText": "TAKE A NIP",
         "title": "SMASH REVOLUTION",
         "subtitle": "Carne di prima scelta, pane artigianale proveniente da forni vicini alle nostre location. Uno smash come si deve!",
-        "ctaMenuText": "SCOPRI IL MENU",
+        "ctaMenuText": "ORDINA ORA",
         "ctaLocationsText": "LE NOSTRE 6 BOTTEGHE"
       },
       blackBox: {
@@ -5888,7 +5888,7 @@ function SiteStructuralCmsView({
               <label className="block text-[11px] font-bold text-zinc-400 mb-1">Testo Bottone 1 (EN — opzionale)</label>
               <input
                 type="text"
-                placeholder="es. EXPLORE THE MENU"
+                placeholder="es. ORDER NOW"
                 value={formConfig.hero.ctaMenuTextEn || ''}
                 onChange={(e) => setFormConfig({
                   ...formConfig,
@@ -8179,6 +8179,7 @@ function ManagementDashboardView({
       'TAKE A NIP': 'TAKE A NIP',
       'Carne di prima scelta, pane artigianale proveniente da forni vicini alle nostre location. Uno smash come si deve!': 'Prime beef, artisan buns baked fresh near our locations. A proper smash burger!',
       'SCOPRI IL MENU': 'EXPLORE THE MENU',
+      'ORDINA ORA': 'ORDER NOW',
       'TROVA IL LOCALE': 'FIND A LOCATION',
       'LE NOSTRE 6 BOTTEGHE': 'OUR 6 KITCHENS',
       'SPECIALE DICEMBRE • 1 – 25 DICEMBRE': 'DECEMBER SPECIAL • DEC 1 – 25',
@@ -8527,13 +8528,21 @@ function ManagementDashboardView({
         localStorage.setItem('nip_selected_store', storeId);
         localStorage.setItem('nip_order_type', type);
         setIsLocationModalOpen(false);
+        const chosenStore = STORE_LOCATIONS.find(s => s.id === storeId);
         if (pendingProduct) {
           const targetProd = pendingProduct;
           setPendingProduct(null);
+          scrollToSection('menu');
           if (isProductCustomizable(targetProd)) {
             setSelectedProduct(targetProd);
           } else {
             handleQuickAddToCart(targetProd, storeId);
+          }
+        } else {
+          scrollToSection('menu');
+          if (chosenStore) {
+            const modeLabel = type === 'asporto' ? t('Ritiro al Locale', 'Store Pickup') : t('Consegna a Domicilio', 'Home Delivery');
+            showClientToast(`✓ ${chosenStore.name} (${modeLabel}) — ${t('Sei pronto ad ordinare!', 'Ready to order!')}`);
           }
         }
       };
@@ -10566,17 +10575,14 @@ function ManagementDashboardView({
                     {/* I DUE PULSANTI AL CENTRO */}
                     <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-5 w-full max-w-xl mx-auto">
                       
-                      {/* Pulsante Sinistro: SCOPRI IL MENU (Giallo #ffee00, senza icona hamburger) */}
+                      {/* Pulsante Sinistro: ORDINA ORA (Giallo #ffee00 — sceglie bottega e poi apre il menù) */}
                       <button
                         onClick={() => {
-                          scrollToSection('menu');
-                          if (!selectedStoreId) {
-                            setIsLocationModalOpen(true);
-                          }
+                          setIsLocationModalOpen(true);
                         }}
-                        className="w-full sm:w-auto bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-sm sm:text-base px-7 sm:px-8 py-4 rounded-full shadow-2xl shadow-[#ffee00]/30 transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center whitespace-nowrap border border-[#ffee00]"
+                        className="w-full sm:w-auto bg-[#ffee00] hover:bg-[#ffe600] text-black font-display font-black text-sm sm:text-base px-7 sm:px-8 py-4 rounded-full shadow-2xl shadow-[#ffee00]/30 transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center whitespace-nowrap border border-[#ffee00] cursor-pointer"
                       >
-                        <span>{trSiteText(siteConfig?.hero?.ctaMenuText || "SCOPRI IL MENU", siteConfig?.hero?.ctaMenuTextEn)}</span>
+                        <span>{trSiteText(siteConfig?.hero?.ctaMenuText || "ORDINA ORA", siteConfig?.hero?.ctaMenuTextEn)}</span>
                       </button>
 
                       {/* Pulsante Destro: TROVA IL LOCALE -> (effetto vetro scuro trasparente) */}
@@ -14910,6 +14916,6 @@ function ManagementDashboardView({
     root.render(<App />);
   </script>
 
-  <script src="/app.compiled.js?v=847b67e0" defer></script>
+  <script src="/app.compiled.js?v=fff885d5" defer></script>
 </body>
 </html>

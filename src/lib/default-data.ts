@@ -1951,7 +1951,7 @@ export const INITIAL_SITE_CONFIG_SEED: Record<string, any> = {
     "badgeText": "TAKE A NIP",
     "title": "SMASH REVOLUTION",
     "subtitle": "Carne di prima scelta, pane artigianale proveniente da forni vicini alle nostre location. Uno smash come si deve!",
-    "ctaMenuText": "SCOPRI IL MENU",
+    "ctaMenuText": "ORDINA ORA",
     "ctaLocationsText": "LE NOSTRE 6 BOTTEGHE"
   },
   "blackBox": {
