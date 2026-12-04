@@ -10075,8 +10075,8 @@ function ManagementDashboardView({
               <nav className="hidden md:flex items-center gap-4 lg:gap-8">
                 {[
                   { name: t('Menu', 'Menu'), id: 'menu', icon: '🍔' },
-                  ...(adventConfig.enabled ? [{ name: t('Avvento', 'Advent'), id: 'avvento', isAdvent: true }] : []),
                   { name: t('Novità GTA VI', 'GTA VI Specials'), id: 'novita', icon: '🌴', isGta: true },
+                  ...(adventConfig.enabled ? [{ name: t('Avvento', 'Advent'), id: 'avvento', isAdvent: true }] : []),
                   { name: t('Storia', 'Our Story'), id: 'storia', icon: '📖' },
                   { name: t('Dove Trovarci', 'Locations'), id: 'dove-trovarci', icon: '📍' },
                   { name: t('Contatti', 'Contact'), id: 'contatti', icon: '💬' },
@@ -12697,6 +12697,17 @@ function ManagementDashboardView({
                       </svg>
                     )
                   },
+                  {
+                    id: 'novita',
+                    label: 'GTA VI',
+                    isGta: true,
+                    onTap: () => { setSelectedCategory('novita'); scrollToSection('menu'); },
+                    renderIcon: () => (
+                      <span className="font-display font-black text-[13px] tracking-tighter leading-none">
+                        VI
+                      </span>
+                    )
+                  },
                   ...(adventConfig.enabled ? [{
                     id: 'avvento',
                     label: t('Avvento', 'Advent'),
@@ -12711,17 +12722,6 @@ function ManagementDashboardView({
                       </span>
                     )
                   }] : []),
-                  {
-                    id: 'novita',
-                    label: 'GTA VI',
-                    isGta: true,
-                    onTap: () => { setSelectedCategory('novita'); scrollToSection('menu'); },
-                    renderIcon: () => (
-                      <span className="font-display font-black text-[13px] tracking-tighter leading-none">
-                        VI
-                      </span>
-                    )
-                  },
                   {
                     id: 'storia',
                     label: t('Storia', 'Story'),
@@ -14953,6 +14953,6 @@ function ManagementDashboardView({
     root.render(<App />);
   </script>
 
-  <script src="/app.compiled.js?v=26a17670" defer></script>
+  <script src="/app.compiled.js?v=b5475fc4" defer></script>
 </body>
 </html>

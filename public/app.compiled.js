@@ -7524,8 +7524,8 @@ function App() {
                         React.createElement("img", { src: siteConfig?.logoUrl || "/logo.png", alt: siteConfig?.brandName || "Nip Burger - Smash In Town", className: "h-9 sm:h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-md select-none" })),
                     React.createElement("nav", { className: "hidden md:flex items-center gap-4 lg:gap-8" }, [
                         { name: t('Menu', 'Menu'), id: 'menu', icon: '🍔' },
-                        ...(adventConfig.enabled ? [{ name: t('Avvento', 'Advent'), id: 'avvento', isAdvent: true }] : []),
                         { name: t('Novità GTA VI', 'GTA VI Specials'), id: 'novita', icon: '🌴', isGta: true },
+                        ...(adventConfig.enabled ? [{ name: t('Avvento', 'Advent'), id: 'avvento', isAdvent: true }] : []),
                         { name: t('Storia', 'Our Story'), id: 'storia', icon: '📖' },
                         { name: t('Dove Trovarci', 'Locations'), id: 'dove-trovarci', icon: '📍' },
                         { name: t('Contatti', 'Contact'), id: 'contatti', icon: '💬' },
@@ -8572,13 +8572,6 @@ function App() {
                         renderIcon: (isActive) => (React.createElement("svg", { className: "w-[18px] h-[18px]", fill: "none", stroke: "currentColor", strokeWidth: isActive ? "2.4" : "1.9", viewBox: "0 0 24 24" },
                             React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", d: "M4 11h16M5 11c0-3.866 3.134-6 7-6s7 2.134 7 6M5 15h14m-13 0c0 2.21 1.79 4 4 4h4c2.21 0 4-1.79 4-4M4 13l2 1 3-1 3 1 3-1 3 1 2-1" })))
                     },
-                    ...(adventConfig.enabled ? [{
-                            id: 'avvento',
-                            label: t('Avvento', 'Advent'),
-                            isAdvent: true,
-                            onTap: () => scrollToSection('avvento'),
-                            renderIcon: () => (React.createElement("span", { "aria-hidden": "true", className: "bg-red-600 text-white text-[10px] font-display font-black px-1.5 py-0.5 rounded shadow-sm tracking-tighter leading-none" }, romeDateInfo.ready ? String(romeDateInfo.day).padStart(2, '0') : '••'))
-                        }] : []),
                     {
                         id: 'novita',
                         label: 'GTA VI',
@@ -8586,6 +8579,13 @@ function App() {
                         onTap: () => { setSelectedCategory('novita'); scrollToSection('menu'); },
                         renderIcon: () => (React.createElement("span", { className: "font-display font-black text-[13px] tracking-tighter leading-none" }, "VI"))
                     },
+                    ...(adventConfig.enabled ? [{
+                            id: 'avvento',
+                            label: t('Avvento', 'Advent'),
+                            isAdvent: true,
+                            onTap: () => scrollToSection('avvento'),
+                            renderIcon: () => (React.createElement("span", { "aria-hidden": "true", className: "bg-red-600 text-white text-[10px] font-display font-black px-1.5 py-0.5 rounded shadow-sm tracking-tighter leading-none" }, romeDateInfo.ready ? String(romeDateInfo.day).padStart(2, '0') : '••'))
+                        }] : []),
                     {
                         id: 'storia',
                         label: t('Storia', 'Story'),
