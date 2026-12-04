@@ -2057,9 +2057,9 @@ const STORE_SCHEDULES = {
             5: [[660, 1380]],
             6: [[660, 1380]]
         },
-        weeklyLines: [
-            'Tutti i giorni: 11:00 – 23:00 (orario continuato)',
-            '🛵 Consegna Rider: fino alle 22:30 (22:30 – 23:00 solo Ritiro)'
+        weeklyRows: [
+            { label: 'Tutti i giorni', labelEn: 'Every day', value: '11:00 – 23:00' },
+            { label: 'Consegne Rider', labelEn: 'Rider delivery', value: 'fino alle 22:30', valueEn: 'until 22:30' }
         ]
     },
     bologna: {
@@ -2074,11 +2074,11 @@ const STORE_SCHEDULES = {
             5: [[720, 930], [1140, 1470]],
             6: [[720, 930], [1140, 1470]]
         },
-        weeklyLines: [
-            'Lun – Gio: 12:00 – 15:30 • 19:00 – 23:30',
-            'Ven – Sab: 12:00 – 15:30 • 19:00 – 00:30',
-            'Domenica: solo 19:00 – 00:30',
-            '🛵 Consegna Rider: fino alle 23:00 (oltre solo Ritiro)'
+        weeklyRows: [
+            { label: 'Lun – Gio', labelEn: 'Mon – Thu', value: '12:00 – 15:30 · 19:00 – 23:30' },
+            { label: 'Ven – Sab', labelEn: 'Fri – Sat', value: '12:00 – 15:30 · 19:00 – 00:30' },
+            { label: 'Domenica', labelEn: 'Sunday', value: '19:00 – 00:30' },
+            { label: 'Consegne Rider', labelEn: 'Rider delivery', value: 'fino alle 23:00', valueEn: 'until 23:00' }
         ]
     },
     messina: {
@@ -2093,19 +2093,18 @@ const STORE_SCHEDULES = {
             5: [[720, 900], [1140, 1680]],
             6: [[720, 900], [1140, 1680]]
         },
-        weeklyLines: [
-            'Pranzo (tutti i giorni): 12:00 – 15:00',
-            'Cena Dom – Gio: 19:00 – 23:30',
-            'Cena Ven – Sab: 19:00 – 04:00',
-            '🛵 Consegna Rider: fino alle 23:00 (oltre solo Ritiro)'
+        weeklyRows: [
+            { label: 'Dom – Gio', labelEn: 'Sun – Thu', value: '12:00 – 15:00 · 19:00 – 23:30' },
+            { label: 'Ven – Sab', labelEn: 'Fri – Sat', value: '12:00 – 15:00 · 19:00 – 04:00' },
+            { label: 'Consegne Rider', labelEn: 'Rider delivery', value: 'fino alle 23:00', valueEn: 'until 23:00' }
         ]
     },
     ortigia: {
         wip: true,
         deliveryCutoffMin: null,
         windowsByDay: {},
-        weeklyLines: [
-            'Work in progress per apertura nuova sede — per ora chiuso'
+        weeklyRows: [
+            { label: 'Stato', labelEn: 'Status', value: 'Apertura prossimamente', valueEn: 'Opening soon' }
         ]
     },
     'sant-agata': {
@@ -2120,11 +2119,11 @@ const STORE_SCHEDULES = {
             5: [[720, 900], [1140, 1440]],
             6: [[720, 900], [1140, 1440]]
         },
-        weeklyLines: [
-            'Pranzo (Lun – Sab): 12:00 – 15:00 (Dom chiuso a pranzo)',
-            'Cena Dom – Gio: 19:00 – 23:30',
-            'Cena Ven – Sab: 19:00 – 00:00',
-            '🛵 Consegna Rider: fino alle 23:00 (oltre solo Ritiro)'
+        weeklyRows: [
+            { label: 'Lun – Gio', labelEn: 'Mon – Thu', value: '12:00 – 15:00 · 19:00 – 23:30' },
+            { label: 'Ven – Sab', labelEn: 'Fri – Sat', value: '12:00 – 15:00 · 19:00 – 00:00' },
+            { label: 'Domenica', labelEn: 'Sunday', value: '19:00 – 23:30' },
+            { label: 'Consegne Rider', labelEn: 'Rider delivery', value: 'fino alle 23:00', valueEn: 'until 23:00' }
         ]
     },
     catania: {
@@ -2139,11 +2138,11 @@ const STORE_SCHEDULES = {
             5: [[720, 900], [1140, 1410]],
             6: [[720, 900], [1140, 1410]]
         },
-        weeklyLines: [
-            'Pranzo (Lun – Sab): 12:00 – 15:00 (Dom chiuso a pranzo)',
-            'Cena Dom – Gio: 19:00 – 23:15',
-            'Cena Ven – Sab: 19:00 – 23:30',
-            '🛵 Consegna Rider: fino alle 23:00 (oltre solo Ritiro)'
+        weeklyRows: [
+            { label: 'Lun – Gio', labelEn: 'Mon – Thu', value: '12:00 – 15:00 · 19:00 – 23:15' },
+            { label: 'Ven – Sab', labelEn: 'Fri – Sat', value: '12:00 – 15:00 · 19:00 – 23:30' },
+            { label: 'Domenica', labelEn: 'Sunday', value: '19:00 – 23:15' },
+            { label: 'Consegne Rider', labelEn: 'Rider delivery', value: 'fino alle 23:00', valueEn: 'until 23:00' }
         ]
     }
 };
@@ -2153,24 +2152,12 @@ function formatScheduleMin(m) {
     const mi = String(mm % 60).padStart(2, '0');
     return `${hh}:${mi}`;
 }
-function translateWeeklyLine(line, lang = 'it') {
-    if (lang !== 'en' || !line)
-        return line;
-    return String(line)
-        .replace('Tutti i giorni:', 'Daily:')
-        .replace('orario continuato', 'all-day service')
-        .replace('Consegna Rider: fino alle', 'Rider Delivery: until')
-        .replace('oltre solo Ritiro', 'Pickup only after')
-        .replace('solo Ritiro', 'Pickup only')
-        .replace('Cena Dom – Gio:', 'Dinner Sun – Thu:')
-        .replace('Cena Ven – Sab:', 'Dinner Fri – Sat:')
-        .replace('Lun – Gio:', 'Mon – Thu:')
-        .replace('Ven – Sab:', 'Fri – Sat:')
-        .replace('Domenica: solo', 'Sunday: only')
-        .replace('Pranzo (tutti i giorni):', 'Lunch (daily):')
-        .replace('Pranzo (Lun – Sab):', 'Lunch (Mon – Sat):')
-        .replace('Dom chiuso a pranzo', 'Closed Sun lunch')
-        .replace('Work in progress per apertura nuova sede — per ora chiuso', 'Work in progress for new opening — closed for now');
+function getWeeklyScheduleRows(sched, lang = 'it') {
+    const rows = Array.isArray(sched?.weeklyRows) ? sched.weeklyRows : [];
+    return rows.map((r) => ({
+        label: lang === 'en' && r.labelEn ? r.labelEn : r.label,
+        value: lang === 'en' && r.valueEn ? r.valueEn : r.value,
+    }));
 }
 function getStoreScheduleStatus(storeId, now = new Date(), orderType = null, lang = 'it') {
     const store = STORE_LOCATIONS.find(s => s.id === storeId);
@@ -2187,8 +2174,9 @@ function getStoreScheduleStatus(storeId, now = new Date(), orderType = null, lan
             deliveryCutoffLabel: null,
             badgeText: s('Aperto ora', 'Open now'),
             nextInfo: '',
+            todayHours: '',
             todayLabel: '',
-            weeklyLines: [],
+            weeklyRows: [],
             errorMessage: ''
         };
     }
@@ -2201,9 +2189,10 @@ function getStoreScheduleStatus(storeId, now = new Date(), orderType = null, lan
             isWip: true,
             deliveryCutoffLabel: null,
             badgeText: s('In Apertura • Chiuso', 'Opening Soon • Closed'),
-            nextInfo: s('Work in progress per apertura nuova sede, per ora chiuso', 'Work in progress for new store opening, currently closed'),
+            nextInfo: s('Apertura prossimamente', 'Opening soon'),
+            todayHours: s('Apertura prossimamente', 'Opening soon'),
             todayLabel: s('Work in progress — apertura prossimamente', 'Work in progress — opening soon'),
-            weeklyLines: sched.weeklyLines.map(l => translateWeeklyLine(l, lang)),
+            weeklyRows: getWeeklyScheduleRows(sched, lang),
             errorMessage: s(`La sede di ${storeName} è al momento chiusa (Work in progress per apertura nuova sede). Seleziona un'altra sede per ordinare.`, `Our ${storeName} store is currently closed (work in progress). Please select another store to order.`)
         };
     }
@@ -2212,9 +2201,12 @@ function getStoreScheduleStatus(storeId, now = new Date(), orderType = null, lan
     const todayWins = sched.windowsByDay[day] || [];
     const prevDay = (day + 6) % 7;
     const prevWins = sched.windowsByDay[prevDay] || [];
+    const todayHours = todayWins.length > 0
+        ? todayWins.map(([st, en]) => `${formatScheduleMin(st)} – ${formatScheduleMin(en)}`).join(' · ')
+        : s('Solo sera', 'Dinner only');
     const todayLabel = todayWins.length > 0
-        ? `${s('Oggi', 'Today')}: ${todayWins.map(([st, en]) => `${formatScheduleMin(st)}-${formatScheduleMin(en)}`).join(' / ')}`
-        : s('Oggi: Solo fascia serale / Chiuso a pranzo', 'Today: Dinner shift only / Closed for lunch');
+        ? `${s('Oggi', 'Today')}: ${todayHours}`
+        : s('Oggi: Solo fascia serale', 'Today: Dinner shift only');
     const todayMatch = todayWins.find(([st, en]) => mins >= st && mins < en);
     const prevMatch = prevWins.find(([st, en]) => en > 1440 && (mins + 1440) >= st && (mins + 1440) < en);
     const pickupMatch = todayMatch || prevMatch;
@@ -2234,20 +2226,19 @@ function getStoreScheduleStatus(storeId, now = new Date(), orderType = null, lan
             isWip: false,
             deliveryCutoffLabel,
             badgeText: s('Solo Ritiro', 'Pickup Only'),
-            nextInfo: s(`Rider chiusi alle ${deliveryCutoffLabel} • Ritiro fino alle ${pickupClosesStr}`, `Delivery ended at ${deliveryCutoffLabel} • Pickup until ${pickupClosesStr}`),
+            nextInfo: s(`Rider chiusi alle ${deliveryCutoffLabel} · Ritiro fino alle ${pickupClosesStr}`, `Delivery ended at ${deliveryCutoffLabel} · Pickup until ${pickupClosesStr}`),
+            todayHours,
             todayLabel,
-            weeklyLines: sched.weeklyLines.map(l => translateWeeklyLine(l, lang)),
+            weeklyRows: getWeeklyScheduleRows(sched, lang),
             errorMessage: s(`Le ordinazioni a domicilio con rider per ${storeName} terminano alle ${deliveryCutoffLabel}. Puoi comunque ordinare con Ritiro al Locale fino alle ${pickupClosesStr}.`, `Delivery orders for ${storeName} end at ${deliveryCutoffLabel}. You can still place a Store Pickup order until ${pickupClosesStr}.`)
         };
     }
     if (isPickupOpen) {
         const nextInfoText = pickupOnlyNow
-            ? s(`Ritiro aperto fino alle ${pickupClosesStr} (Rider terminati alle ${deliveryCutoffLabel})`, `Pickup open until ${pickupClosesStr} (Delivery ended at ${deliveryCutoffLabel})`)
+            ? s(`Solo Ritiro fino alle ${pickupClosesStr}`, `Pickup only until ${pickupClosesStr}`)
             : (todayMatch
-                ? (cutoff != null && todayMatch[1] > cutoff
-                    ? s(`Aperto fino alle ${pickupClosesStr} (Rider max ${deliveryCutoffLabel})`, `Open until ${pickupClosesStr} (Delivery max ${deliveryCutoffLabel})`)
-                    : s(`Ordini aperti fino alle ${pickupClosesStr}`, `Orders open until ${pickupClosesStr}`))
-                : s(`Turno notturno aperto fino alle ${pickupClosesStr}`, `Late shift open until ${pickupClosesStr}`));
+                ? s(`Aperto fino alle ${pickupClosesStr}`, `Open until ${pickupClosesStr}`)
+                : s(`Aperto fino alle ${pickupClosesStr}`, `Open until ${pickupClosesStr}`));
         return {
             isOpen: true,
             isPickupOpen: true,
@@ -2257,15 +2248,16 @@ function getStoreScheduleStatus(storeId, now = new Date(), orderType = null, lan
             deliveryCutoffLabel,
             badgeText: pickupOnlyNow ? s('Solo Ritiro', 'Pickup Only') : s('Aperto ora', 'Open now'),
             nextInfo: nextInfoText,
+            todayHours,
             todayLabel,
-            weeklyLines: sched.weeklyLines.map(l => translateWeeklyLine(l, lang)),
+            weeklyRows: getWeeklyScheduleRows(sched, lang),
             errorMessage: ''
         };
     }
     const nextToday = todayWins.find(([st]) => st > mins);
     let nextInfo = s('Attualmente chiuso', 'Currently closed');
     if (nextToday) {
-        nextInfo = s(`Riapre oggi alle ${formatScheduleMin(nextToday[0])}`, `Reopens today at ${formatScheduleMin(nextToday[0])}`);
+        nextInfo = s(`Riapre alle ${formatScheduleMin(nextToday[0])}`, `Reopens at ${formatScheduleMin(nextToday[0])}`);
     }
     else {
         const tomorrowWins = sched.windowsByDay[(day + 1) % 7] || [];
@@ -2282,8 +2274,9 @@ function getStoreScheduleStatus(storeId, now = new Date(), orderType = null, lan
         deliveryCutoffLabel,
         badgeText: s('Chiuso ora', 'Closed now'),
         nextInfo,
+        todayHours,
         todayLabel,
-        weeklyLines: sched.weeklyLines.map(l => translateWeeklyLine(l, lang)),
+        weeklyRows: getWeeklyScheduleRows(sched, lang),
         errorMessage: s(`Ordinazioni chiuse per ${storeName} (${todayLabel}). ${nextInfo}.`, `Ordering closed for ${storeName} (${todayLabel}). ${nextInfo}.`)
     };
 }
@@ -3393,10 +3386,12 @@ function LocationOrderModal({ isOpen, onClose, selectedStoreId, currentOrderType
                                                     ? (isSelected ? 'bg-emerald-700 text-white' : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30')
                                                     : (isSelected ? 'bg-red-700 text-white' : 'bg-rose-500/20 text-rose-300 border border-rose-500/30')}` }, sched.badgeText)),
                                 React.createElement("p", { className: `text-[11px] mt-0.5 truncate ${isSelected ? 'text-zinc-800' : 'text-zinc-400'}` }, loc.address),
-                                React.createElement("p", { className: `text-[10px] mt-0.5 leading-snug ${sched.isWip ? 'text-amber-400 font-semibold' : (isSelected ? 'text-zinc-900 font-semibold' : 'text-zinc-400')}` }, sched.isWip ? 'Work in progress per apertura nuova sede' : `${sched.todayLabel} • ${sched.nextInfo}`),
+                                React.createElement("p", { className: `text-[11px] mt-1 leading-snug tabular-nums ${sched.isWip ? 'text-amber-400 font-semibold' : (isSelected ? 'text-zinc-900 font-semibold' : 'text-zinc-300')}` }, sched.isWip
+                                    ? t('Apertura prossimamente', 'Opening soon')
+                                    : `${sched.todayHours}${!sched.isOpen && sched.nextInfo ? ` · ${sched.nextInfo}` : ''}`),
                                 !sched.isWip && sched.deliveryCutoffLabel && (React.createElement("p", { className: `text-[10px] mt-0.5 font-semibold ${isSelected ? 'text-zinc-800' : 'text-amber-300/90'}` },
                                     React.createElement(NipIcon, { name: "consegna", className: "w-3.5 h-3.5 mr-1 -mt-0.5" }),
-                                    t('Rider max fino alle', 'Delivery max until'),
+                                    t('Rider entro le', 'Riders until'),
                                     " ",
                                     sched.deliveryCutoffLabel)),
                                 React.createElement("p", { className: `text-[11px] font-mono mt-0.5 ${isSelected ? 'text-zinc-900 font-bold' : 'text-zinc-300'}` },
@@ -5868,6 +5863,7 @@ function App() {
     const [isPrivacyModalOpen, setIsPrivacyModalOpen] = useState(false);
     const [cookieConsent, setCookieConsent] = useState(() => localStorage.getItem('nip_cookie_consent'));
     const [activeLocationId, setActiveLocationId] = useState(null);
+    const [expandedHoursStoreId, setExpandedHoursStoreId] = useState(null);
     const [mapsModalLocation, setMapsModalLocation] = useState(null);
     const cartDropdownRef = useRef(null);
     const adventCarouselRef = useRef(null);
@@ -7805,14 +7801,13 @@ function App() {
                                                         : activeStoreSchedule.isOpen
                                                             ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                                                             : 'bg-red-100 text-red-700 border border-red-300'}` }, activeStoreSchedule.badgeText),
-                                            React.createElement("span", { className: "text-[11px] text-zinc-600 font-medium" },
-                                                activeStoreSchedule.todayLabel,
-                                                " \u2022 ",
-                                                activeStoreSchedule.nextInfo),
+                                            React.createElement("span", { className: "text-[11px] text-zinc-600 font-medium tabular-nums" }, activeStoreSchedule.isWip
+                                                ? activeStoreSchedule.nextInfo
+                                                : `${t('Oggi', 'Today')}: ${activeStoreSchedule.todayHours}${!activeStoreSchedule.isOpen && activeStoreSchedule.nextInfo ? ` · ${activeStoreSchedule.nextInfo}` : ''}`),
                                             activeStoreSchedule.deliveryCutoffLabel && (React.createElement("span", { className: "inline-flex items-center gap-1 text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full" },
                                                 React.createElement(NipIcon, { name: "consegna", className: "w-3.5 h-3.5" }),
                                                 React.createElement("span", null,
-                                                    t('Rider fino alle', 'Delivery until'),
+                                                    t('Rider entro le', 'Riders until'),
                                                     " ",
                                                     activeStoreSchedule.deliveryCutoffLabel))))))),
                                 React.createElement("div", { className: "flex items-center gap-2.5 flex-wrap sm:flex-nowrap" },
@@ -8210,46 +8205,65 @@ function App() {
                         React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto" }, STORE_LOCATIONS.map((loc) => {
                             const isActive = activeLocationId === loc.id;
                             const sched = getStoreScheduleStatus(loc.id, new Date(nowTick), null, lang);
-                            return (React.createElement("div", { key: loc.id, onClick: () => setActiveLocationId(isActive ? null : loc.id), className: `group rounded-3xl p-6 sm:p-7 transition-all duration-300 cursor-pointer flex items-center justify-between gap-4 border select-none ${sched.isWip
+                            return (React.createElement("div", { key: loc.id, onClick: () => setActiveLocationId(isActive ? null : loc.id), className: `group rounded-3xl p-5 sm:p-6 transition-all duration-300 cursor-pointer flex flex-col justify-between gap-3 border select-none ${sched.isWip
                                     ? 'bg-stone-100/90 border-stone-300/80 opacity-90'
                                     : isActive
-                                        ? 'bg-[#fff8c9] border-[#ffee00] scale-[1.04] shadow-[0_14px_38px_rgba(255,238,0,0.5)] ring-4 ring-[#ffee00]/40'
+                                        ? 'bg-[#fff8c9] border-[#ffee00] scale-[1.03] shadow-[0_14px_38px_rgba(255,238,0,0.5)] ring-4 ring-[#ffee00]/40'
                                         : 'bg-[#f5f2e3] border-stone-200/60 shadow-sm hover:shadow-md hover:scale-[1.01]'}` },
-                                React.createElement("div", { className: "flex-1 min-w-0" },
-                                    React.createElement("div", { className: "flex items-center gap-2 flex-wrap mb-1" },
-                                        React.createElement("h3", { className: "font-display font-black text-xl sm:text-2xl text-zinc-950 tracking-tight" }, loc.name),
-                                        React.createElement("span", { className: `text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${sched.isWip
-                                                ? 'bg-amber-100 text-amber-800 border border-amber-300'
-                                                : sched.pickupOnlyNow
-                                                    ? 'bg-amber-100 text-amber-900 border border-amber-300'
-                                                    : sched.isOpen
-                                                        ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                                                        : 'bg-red-100 text-red-700 border border-red-300'}` }, sched.badgeText)),
-                                    React.createElement("p", { className: "text-xs sm:text-sm font-light text-zinc-600 mb-2 leading-relaxed" }, loc.address),
-                                    React.createElement("div", { className: "bg-white/75 rounded-xl p-2.5 border border-stone-300/70 mb-2.5 space-y-0.5 text-[11px]" }, sched.weeklyLines.map((line, lIdx) => (React.createElement("p", { key: lIdx, className: `leading-snug ${sched.isWip ? 'font-bold text-amber-800' : 'text-zinc-700 font-medium'}` },
-                                        React.createElement(IconText, { text: line, iconClass: "w-3.5 h-3.5" }))))),
-                                    (() => {
-                                        const storePhone = getStorePhone(loc, siteConfig);
-                                        return storePhone ? (React.createElement("a", { href: formatTelHref(storePhone), onClick: (e) => e.stopPropagation(), className: "inline-flex items-center gap-1.5 text-xs font-mono font-bold text-zinc-800 hover:text-red-600 bg-white/85 hover:bg-white px-2.5 py-1 rounded-xl border border-stone-300/80 mb-3 transition-colors shadow-sm", title: `Chiama ${loc.name} per urgenze o informazioni` },
-                                            React.createElement("span", null, "\uD83D\uDCDE"),
-                                            React.createElement("span", null, storePhone))) : null;
-                                    })(),
-                                    React.createElement("div", { className: "flex flex-col gap-2" },
+                                React.createElement("div", { className: "flex items-start justify-between gap-3" },
+                                    React.createElement("div", { className: "flex-1 min-w-0" },
+                                        React.createElement("div", { className: "flex items-center gap-2 flex-wrap mb-1" },
+                                            React.createElement("h3", { className: "font-display font-black text-xl sm:text-2xl text-zinc-950 tracking-tight" }, loc.name),
+                                            React.createElement("span", { className: `text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${sched.isWip
+                                                    ? 'bg-amber-100 text-amber-800 border border-amber-300'
+                                                    : sched.pickupOnlyNow
+                                                        ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                                                        : sched.isOpen
+                                                            ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                                                            : 'bg-red-100 text-red-700 border border-red-300'}` }, sched.badgeText)),
+                                        React.createElement("p", { className: "text-xs sm:text-sm font-light text-zinc-600 leading-relaxed" }, loc.address)),
+                                    React.createElement(BurgerLocationIcon, { isRotated: isActive })),
+                                React.createElement("div", { className: "space-y-2.5" },
+                                    React.createElement("div", { className: "bg-white/80 rounded-xl p-2.5 border border-stone-300/70 text-[11px]" },
+                                        React.createElement("div", { className: "flex items-center justify-between gap-2" },
+                                            React.createElement("div", { className: "min-w-0" },
+                                                React.createElement("span", { className: `font-bold block leading-snug tabular-nums ${sched.isWip ? 'text-amber-800' : 'text-zinc-900'}` }, sched.isWip
+                                                    ? t('Apertura prossimamente', 'Opening soon')
+                                                    : `${t('Oggi:', 'Today:')} ${sched.todayHours}`),
+                                                !sched.isWip && sched.deliveryCutoffLabel && (React.createElement("span", { className: "text-[10px] text-zinc-500 font-medium inline-flex items-center gap-1 mt-0.5 whitespace-nowrap" },
+                                                    React.createElement(NipIcon, { name: "consegna", className: "w-3 h-3" }),
+                                                    React.createElement("span", null,
+                                                        t('Rider entro le', 'Riders until'),
+                                                        " ",
+                                                        sched.deliveryCutoffLabel)))),
+                                            !sched.isWip && sched.weeklyRows?.length > 0 && (React.createElement("button", { type: "button", onClick: (e) => {
+                                                    e.stopPropagation();
+                                                    setExpandedHoursStoreId(expandedHoursStoreId === loc.id ? null : loc.id);
+                                                }, className: "text-[10px] font-bold text-zinc-700 hover:text-black bg-stone-100 hover:bg-stone-200 px-2.5 py-1 rounded-lg border border-stone-300/80 shrink-0 cursor-pointer transition-colors" }, expandedHoursStoreId === loc.id ? t('Chiudi ▴', 'Hide ▴') : t('Orari ▾', 'Hours ▾')))),
+                                        expandedHoursStoreId === loc.id && sched.weeklyRows?.length > 0 && (React.createElement("div", { className: "mt-2 pt-2 border-t border-stone-200/80 space-y-1" }, sched.weeklyRows.map((row, rIdx) => (React.createElement("div", { key: rIdx, className: "flex items-center justify-between gap-2 text-[10.5px] leading-snug" },
+                                            React.createElement("span", { className: "text-zinc-500 font-medium shrink-0" }, row.label),
+                                            React.createElement("span", { className: "text-zinc-900 font-bold text-right tabular-nums" }, row.value))))))),
+                                    React.createElement("div", { className: "flex items-center justify-between gap-2 flex-wrap" },
+                                        (() => {
+                                            const storePhone = getStorePhone(loc, siteConfig);
+                                            return storePhone ? (React.createElement("a", { href: formatTelHref(storePhone), onClick: (e) => e.stopPropagation(), className: "inline-flex items-center gap-1.5 text-xs font-mono font-bold text-zinc-800 hover:text-red-600 bg-white/85 hover:bg-white px-2.5 py-1 rounded-xl border border-stone-300/80 transition-colors shadow-sm", title: `Chiama ${loc.name} per urgenze o informazioni` },
+                                                React.createElement("span", null, "\uD83D\uDCDE"),
+                                                React.createElement("span", null, storePhone))) : React.createElement("span", null);
+                                        })(),
                                         React.createElement("button", { type: "button", onClick: (e) => {
                                                 e.stopPropagation();
                                                 setMapsModalLocation(loc);
-                                            }, className: "inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-red-600 hover:text-red-700 tracking-wide transition-colors py-1 group/btn text-left" },
-                                            React.createElement("span", null, t('APRI IN MAPS →', 'OPEN IN MAPS →'))),
-                                        sched.isWip ? (React.createElement("div", { className: "py-2 px-3 rounded-xl text-xs font-display font-bold bg-stone-200 text-zinc-600 text-center border border-stone-300 cursor-not-allowed" }, t('Work in progress • Presto aperto', 'Work in progress • Opening soon'))) : (React.createElement("button", { type: "button", onClick: (e) => {
-                                                e.stopPropagation();
-                                                setSelectedStoreId(loc.id);
-                                                localStorage.setItem('nip_selected_store', loc.id);
-                                                scrollToSection('menu');
-                                            }, className: `py-2 px-3 rounded-xl text-xs font-display font-black transition-all flex items-center justify-center gap-1.5 shadow-sm cursor-pointer ${selectedStoreId === loc.id
-                                                ? 'bg-black text-[#ffee00]'
-                                                : 'bg-black hover:bg-zinc-800 text-white'}` },
-                                            React.createElement("span", null, selectedStoreId === loc.id ? t('✓ Sede Attiva per Ordini', '✓ Active Store') : t('Ordina da questa sede →', 'Order from this store →')))))),
-                                React.createElement(BurgerLocationIcon, { isRotated: isActive })));
+                                            }, className: "inline-flex items-center gap-1 text-xs font-bold text-red-600 hover:text-red-700 tracking-wide transition-colors py-1" },
+                                            React.createElement("span", null, t('APRI IN MAPS →', 'OPEN IN MAPS →')))),
+                                    sched.isWip ? (React.createElement("div", { className: "py-2 px-3 rounded-xl text-xs font-display font-bold bg-stone-200 text-zinc-600 text-center border border-stone-300 cursor-not-allowed" }, t('Work in progress • Presto aperto', 'Work in progress • Opening soon'))) : (React.createElement("button", { type: "button", onClick: (e) => {
+                                            e.stopPropagation();
+                                            setSelectedStoreId(loc.id);
+                                            localStorage.setItem('nip_selected_store', loc.id);
+                                            scrollToSection('menu');
+                                        }, className: `w-full py-2.5 px-3 rounded-xl text-xs font-display font-black transition-all flex items-center justify-center gap-1.5 shadow-sm cursor-pointer ${selectedStoreId === loc.id
+                                            ? 'bg-black text-[#ffee00]'
+                                            : 'bg-black hover:bg-zinc-800 text-white'}` },
+                                        React.createElement("span", null, selectedStoreId === loc.id ? t('✓ Sede Attiva per Ordini', '✓ Active Store') : t('Ordina da questa sede →', 'Order from this store →')))))));
                         })))),
                 React.createElement("section", { id: "contatti", className: "scroll-mt-24 py-16 sm:py-24 bg-[#fdfcf8] text-zinc-950 border-b border-zinc-200/80" },
                     React.createElement("div", { className: "max-w-4xl sm:max-w-5xl mx-auto px-4 sm:px-6 lg:px-8" },
