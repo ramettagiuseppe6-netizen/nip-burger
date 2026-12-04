@@ -9209,7 +9209,9 @@ function ManagementDashboardView({
           ? (products.find(p => p.id === targetId) || INITIAL_PRODUCTS.find(p => p.id === targetId))
           : null;
         const prod = prodById || (offer.targetCategory
-          ? (products.find(p => p.category === offer.targetCategory) || INITIAL_PRODUCTS.find(p => p.category === offer.targetCategory))
+          ? (offer.targetCategory === 'drinks'
+              ? (products.find(p => p.id === 'coca-cola') || INITIAL_PRODUCTS.find(p => p.id === 'coca-cola') || products.find(p => p.category === 'drinks') || INITIAL_PRODUCTS.find(p => p.category === 'drinks'))
+              : (products.find(p => p.category === offer.targetCategory) || INITIAL_PRODUCTS.find(p => p.category === offer.targetCategory)))
           : null);
         if (prod && prod.image) {
           return { image: prod.image, isDrink: prod.category === 'drinks' };
@@ -14916,6 +14918,6 @@ function ManagementDashboardView({
     root.render(<App />);
   </script>
 
-  <script src="/app.compiled.js?v=fff885d5" defer></script>
+  <script src="/app.compiled.js?v=f408507d" defer></script>
 </body>
 </html>
