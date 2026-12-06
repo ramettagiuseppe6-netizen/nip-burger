@@ -2941,17 +2941,17 @@ const PRODUCT_ALLERGENS_MAP = {
 };
 const INITIAL_SITE_CONFIG = {
     brandName: 'Nip Burger - Smash In Town',
-    logoUrl: '/logo.png',
+    logoUrl: '/images/nip-logo.png',
     hero: {
         "backgroundMode": "video",
         "backgroundImageUrl": "",
-        "videoUrl": "/uploads/video_1795616888_ce36d4e7.mov",
+        "videoUrl": "/videos/hero-reel.mp4",
         "posterUrl": "/uploads/media_1795773897_6fabf076.jpg",
         "badgeText": "TAKE A NIP",
         "title": "SMASH REVOLUTION",
         "subtitle": "Carne di prima scelta, pane artigianale proveniente da forni vicini alle nostre location. Uno smash come si deve!",
         "ctaMenuText": "ORDINA ORA",
-        "ctaLocationsText": "LE NOSTRE 6 BOTTEGHE"
+        "ctaLocationsText": "TROVA IL LOCALE"
     },
     blackBox: {
         "storyPhoto": "/images/nip-milano-notte.jpg",
@@ -5930,7 +5930,16 @@ function App() {
         const handleRouteCheck = () => {
             const hash = window.location.hash.toLowerCase();
             const path = window.location.pathname.toLowerCase();
-            const isMgmtRoute = hash === '#admin' || hash === '#gestione' || path.endsWith('/admin') || path.endsWith('/gestione') || window.location.search.includes('admin=true');
+            const isMgmtRoute = hash === '#admin' || hash === '#gestione' || hash === '#cucina' || path.endsWith('/admin') || path.endsWith('/gestione') || window.location.search.includes('admin=true');
+            if (hash === '#ordina') {
+                setViewMode('client');
+                window.setTimeout(() => {
+                    const el = document.getElementById('menu');
+                    if (el)
+                        el.scrollIntoView({ behavior: 'smooth' });
+                }, 60);
+                return;
+            }
             if (isMgmtRoute) {
                 if (mgmtSession) {
                     setViewMode('admin_dashboard');
@@ -6013,7 +6022,21 @@ function App() {
             };
         }
     }, [selectedProduct, selectedAdventOffer, isCheckoutOpen, activeOrder, isTrackerOpen, isLocationModalOpen, isAllergenModalOpen, isPrivacyModalOpen]);
-    // Modulo interattivo "Contattaci" nella sezione Contatti
+    // Modulo interattivo "Contattaci" nella sezione Contatti e MobileMenu PR #1
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+    useEffect(() => {
+        if (!isMobileMenuOpen)
+            return;
+        const prev = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        const onKey = (e) => { if (e.key === 'Escape')
+            setIsMobileMenuOpen(false); };
+        window.addEventListener('keydown', onKey);
+        return () => {
+            document.body.style.overflow = prev;
+            window.removeEventListener('keydown', onKey);
+        };
+    }, [isMobileMenuOpen]);
     const [isContactFormOpen, setIsContactFormOpen] = useState(false);
     const [contactForm, setContactForm] = useState({ firstName: '', lastName: '', email: '', message: '' });
     const [contactSending, setContactSending] = useState(false);
@@ -7514,74 +7537,74 @@ function App() {
     }
     return (React.createElement(LangContext.Provider, { value: { lang, setLang: toggleLang, t, trLabel, trSiteText } },
         React.createElement("div", { className: "min-h-screen flex flex-col bg-[#FCFBF7] text-[#262320] antialiased font-sans" },
-            React.createElement("div", { className: "fixed top-0 left-0 right-0 z-50 h-1.5 bg-black/30 pointer-events-none" },
-                React.createElement("div", { className: "h-full bg-gradient-to-r from-[#ffee00] via-amber-300 to-[#ffee00] transition-all duration-100 shadow-[0_0_14px_rgba(255,238,0,0.9)]", style: { width: `${scrollProgress}%` } })),
-            React.createElement("header", { className: `fixed top-1.5 left-0 right-0 z-40 transition-all duration-300 max-md:top-2.5 max-md:left-2.5 max-md:right-2.5 max-md:rounded-[26px] ${isScrolled
-                    ? `glass-scrolled py-3 max-md:py-1.5 mobile-liquid-glass-light`
-                    : `bg-transparent py-5 max-md:py-1.5 mobile-liquid-glass`}` },
-                React.createElement("div", { className: "max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4" },
-                    React.createElement("div", { onClick: () => { setViewMode('client'); window.scrollTo({ top: 0, behavior: 'smooth' }); }, className: "flex items-center gap-2 cursor-pointer group py-0.5 shrink-0", title: "Nip Burger - Smash In Town" },
-                        React.createElement("img", { src: siteConfig?.logoUrl || "/logo.png", alt: siteConfig?.brandName || "Nip Burger - Smash In Town", className: "h-9 sm:h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-md select-none" })),
-                    React.createElement("nav", { className: "hidden md:flex items-center gap-4 lg:gap-8" }, [
-                        { name: t('Menu', 'Menu'), id: 'menu', icon: '🍔' },
-                        { name: t('Novità GTA VI', 'GTA VI Specials'), id: 'novita', icon: '🌴', isGta: true },
+            React.createElement("div", { "aria-hidden": "true", className: "fixed inset-x-0 top-0 z-50 h-[2.5px] bg-transparent pointer-events-none" },
+                React.createElement("div", { className: "h-full bg-[#ffee00] transition-all duration-100", style: { width: `${scrollProgress}%` } })),
+            React.createElement("header", { className: `fixed inset-x-0 top-0 z-40 transition-all duration-300 ${isScrolled
+                    ? 'border-b border-stone-200/80 bg-[#FCFBF7]/85 backdrop-blur-md shadow-sm'
+                    : 'bg-transparent'}` },
+                React.createElement("nav", { className: "max-w-6xl mx-auto flex items-center justify-between px-4 sm:px-5 py-3 gap-2 sm:gap-4" },
+                    React.createElement("a", { href: "#top", onClick: (e) => { e.preventDefault(); setViewMode('client'); window.scrollTo({ top: 0, behavior: 'smooth' }); }, className: "flex items-center gap-2 cursor-pointer group shrink-0", title: "Nip Burger - Smash In Town" },
+                        React.createElement("img", { src: (siteConfig?.logoUrl && siteConfig.logoUrl !== '/logo.png') ? siteConfig.logoUrl : "/images/nip-logo.png", alt: siteConfig?.brandName || "Nip Burger - Smash In Town", className: "h-10 sm:h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105 select-none" })),
+                    React.createElement("div", { className: `hidden md:flex items-center gap-5 lg:gap-7 text-sm font-semibold ${isScrolled ? 'text-[#262320]/85' : 'text-white'}` }, [
+                        { name: t('Menu', 'Menu'), id: 'menu' },
+                        { name: 'Vice City', id: 'novita', isGta: true },
                         ...(adventConfig.enabled ? [{ name: t('Avvento', 'Advent'), id: 'avvento', isAdvent: true }] : []),
-                        { name: t('Storia', 'Our Story'), id: 'storia', icon: '📖' },
-                        { name: t('Dove Trovarci', 'Locations'), id: 'dove-trovarci', icon: '📍' },
-                        { name: t('Contatti', 'Contact'), id: 'contatti', icon: '💬' },
-                    ].map(link => (React.createElement("button", { key: link.id, onClick: () => {
+                        { name: t('Sfiziosità', 'Sides'), id: 'sfiziosita' },
+                        { name: t('Storia', 'Story'), id: 'storia' },
+                        { name: t('Dove trovarci', 'Locations'), id: 'dove-trovarci' },
+                        { name: t('Contatti', 'Contact'), id: 'contatti' },
+                    ].map(link => (React.createElement("button", { key: link.id, type: "button", onClick: () => {
                             if (link.id === 'novita') {
                                 setSelectedCategory('novita');
-                                scrollToSection('menu');
+                                scrollToSection('vice-city');
                                 return;
                             }
                             scrollToSection(link.id);
-                        }, className: `relative py-1 text-xs lg:text-sm font-bold tracking-wide transition-all group whitespace-nowrap ${link.isGta
-                            ? 'text-[#e36468] hover:text-[#f9af6e] font-extrabold'
+                        }, className: `relative py-1 transition-colors group whitespace-nowrap cursor-pointer ${link.isGta
+                            ? (isScrolled ? 'hover:text-[#D9361F]' : 'hover:text-[#ffee00]')
                             : link.isAdvent
-                                ? (isScrolled ? 'text-red-700 hover:text-red-900 font-extrabold' : 'text-[#ffee00] hover:text-amber-200 font-extrabold')
-                                : (isScrolled ? 'text-zinc-800 hover:text-black' : 'text-zinc-200 hover:text-white')}` },
+                                ? (isScrolled ? 'text-[#D9361F] hover:text-[#262320]' : 'text-[#ffee00] hover:text-white')
+                                : (isScrolled ? 'hover:text-[#D9361F]' : 'hover:text-[#ffee00]')}` },
                         React.createElement("span", { className: "flex items-center gap-1.5" },
-                            link.isAdvent && (React.createElement("span", { "aria-hidden": "true", className: "bg-red-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded shadow-sm" }, romeDateInfo.ready ? String(romeDateInfo.day).padStart(2, '0') : '••')),
                             link.isGta && (React.createElement("span", { className: "bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#f9af6e] text-white text-[9px] font-black px-1.5 py-0.5 rounded shadow-sm" }, "VI")),
+                            link.isAdvent && (React.createElement("span", { "aria-hidden": "true", className: "bg-red-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded shadow-sm" }, romeDateInfo.ready ? String(romeDateInfo.day).padStart(2, '0') : '••')),
                             React.createElement("span", null, link.name)),
-                        React.createElement("span", { className: `absolute bottom-0 left-0 w-0 h-0.5 transition-all duration-300 group-hover:w-full ${link.isGta ? 'bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#f9af6e]' : link.isAdvent ? 'bg-red-500' : 'bg-[#ffee00]'}` }))))),
-                    React.createElement("div", { className: "flex items-center gap-1.5 sm:gap-3" },
-                        React.createElement("button", { type: "button", onClick: () => setIsLocationModalOpen(true), className: `sm:hidden flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold transition-all border max-w-[140px] cursor-pointer active:scale-95 ${selectedStoreId
-                                ? (isScrolled ? 'bg-amber-50/90 border-amber-300 text-amber-900' : 'bg-white/10 border-white/20 text-amber-300')
-                                : 'bg-[#ffee00] text-black font-black border-black/10 animate-pulse'}` },
+                        React.createElement("span", { className: `absolute inset-x-0 -bottom-0.5 h-[3px] w-0 group-hover:w-full transition-all duration-200 ${isScrolled ? 'bg-[#D9361F]' : 'bg-[#ffee00]'}` }))))),
+                    React.createElement("div", { className: "flex items-center gap-1.5 sm:gap-2.5" },
+                        React.createElement("button", { type: "button", onClick: () => setIsLocationModalOpen(true), className: `sm:hidden flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold transition-all border max-w-[125px] cursor-pointer active:scale-95 ${selectedStoreId
+                                ? (isScrolled ? 'bg-[#FAF6DD] border-[#262320]/15 text-[#262320]' : 'bg-white/15 border-white/25 text-white backdrop-blur-sm')
+                                : 'bg-[#ffee00] text-[#262320] font-black border-black/10'}` },
                             React.createElement(NipIcon, { name: "location", className: "w-3.5 h-3.5 shrink-0" }),
                             React.createElement("span", { className: "truncate" }, selectedStoreId
                                 ? (STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name || t('Sede', 'Store'))
-                                : t('Scegli Sede', 'Store'))),
+                                : t('Sede', 'Store'))),
                         React.createElement("button", { type: "button", onClick: () => toggleLang(lang === 'it' ? 'en' : 'it'), className: `sm:hidden px-2.5 py-1.5 rounded-full text-[10px] font-black border transition-all active:scale-95 cursor-pointer ${isScrolled
-                                ? 'bg-zinc-100/90 border-zinc-300 text-zinc-900'
-                                : 'bg-white/10 border-white/20 text-white'}`, "aria-label": "Cambia lingua" }, lang.toUpperCase()),
-                        mgmtSession && (React.createElement("button", { type: "button", onClick: () => setViewMode(viewMode === 'admin_dashboard' ? 'client' : 'admin_dashboard'), className: "sm:hidden p-1.5 rounded-full text-xs font-black bg-[#ffee00] text-black border border-black/10 shadow-sm cursor-pointer active:scale-95", title: "Pannello Staff" }, "\u26A1")),
-                        React.createElement("button", { onClick: () => setIsLocationModalOpen(true), className: `hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-full text-xs transition-all border ${selectedStoreId
-                                ? (isScrolled ? 'bg-amber-50 border-amber-300 text-amber-900 font-bold hover:bg-amber-100' : 'bg-zinc-800/80 border-amber-500/40 text-amber-300 font-bold hover:bg-zinc-700')
-                                : 'bg-[#ffee00] hover:bg-[#ffe600] text-black font-black shadow-md border-black/10 animate-pulse'}`, title: "Seleziona la tua sede e la modalit\u00E0 d'ordine per vedere i prezzi" },
+                                ? 'bg-[#F5F2E4] border-stone-300 text-[#262320]'
+                                : 'bg-white/15 border-white/25 text-white backdrop-blur-sm'}`, "aria-label": "Cambia lingua" }, lang.toUpperCase()),
+                        React.createElement("button", { type: "button", onClick: () => setIsLocationModalOpen(true), className: `hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-full text-xs transition-all border cursor-pointer ${selectedStoreId
+                                ? (isScrolled ? 'bg-[#FAF6DD] border-amber-300 text-[#262320] font-bold hover:bg-[#F5F2E4]' : 'bg-white/10 border-white/25 text-white font-semibold hover:bg-white/20 backdrop-blur-sm')
+                                : 'bg-[#ffee00] hover:bg-[#ffe600] text-[#262320] font-black border-black/10 shadow-sm'}`, title: "Seleziona la tua sede e la modalit\u00E0 d'ordine per vedere i prezzi" },
                             React.createElement(NipIcon, { name: "location", className: "w-3.5 h-3.5" }),
                             React.createElement("span", { className: "inline-flex items-center gap-1" }, selectedStoreId
-                                ? React.createElement(IconText, { text: `${STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name} • ${orderType === 'asporto' ? t('🛍️ Ritiro', '🛍️ Pickup') : t('🛵 Consegna', '🛵 Delivery')}`, iconClass: "w-3.5 h-3.5" })
-                                : t('Scegli Sede & Ordine', 'Choose Store & Order'))),
+                                ? React.createElement(IconText, { text: `${STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name} • ${orderType === 'asporto' ? t('Ritiro', 'Pickup') : t('Consegna', 'Delivery')}`, iconClass: "w-3.5 h-3.5" })
+                                : t('Scegli Sede', 'Choose Store'))),
                         React.createElement("div", { className: `hidden sm:flex items-center p-0.5 rounded-full border text-[11px] font-black transition-all ${isScrolled
-                                ? 'bg-zinc-100 border-zinc-300 text-zinc-800'
-                                : 'bg-zinc-900/80 border-zinc-700 text-zinc-200'}`, role: "group", "aria-label": "Language selector" },
-                            React.createElement("button", { type: "button", onClick: () => toggleLang('it'), className: `px-2 py-1 rounded-full transition-all cursor-pointer ${lang === 'it' ? 'bg-[#ffee00] text-black shadow-sm' : 'hover:opacity-80'}`, title: "Italiano" }, "IT"),
-                            React.createElement("button", { type: "button", onClick: () => toggleLang('en'), className: `px-2 py-1 rounded-full transition-all cursor-pointer ${lang === 'en' ? 'bg-[#ffee00] text-black shadow-sm' : 'hover:opacity-80'}`, title: "English" }, "EN")),
-                        mgmtSession && (React.createElement("button", { onClick: () => setViewMode(viewMode === 'admin_dashboard' ? 'client' : 'admin_dashboard'), className: "hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#ffee00] text-black shadow-md border border-black/10 hover:bg-[#ffe600] transition-all cursor-pointer", title: "Pannello di Gestione Attivo" },
+                                ? 'bg-[#F5F2E4] border-stone-300 text-[#262320]'
+                                : 'bg-white/10 border-white/25 text-white backdrop-blur-sm'}`, role: "group", "aria-label": "Language selector" },
+                            React.createElement("button", { type: "button", onClick: () => toggleLang('it'), className: `px-2 py-1 rounded-full transition-all cursor-pointer ${lang === 'it' ? 'bg-[#ffee00] text-[#262320] shadow-sm' : 'hover:opacity-80'}`, title: "Italiano" }, "IT"),
+                            React.createElement("button", { type: "button", onClick: () => toggleLang('en'), className: `px-2 py-1 rounded-full transition-all cursor-pointer ${lang === 'en' ? 'bg-[#ffee00] text-[#262320] shadow-sm' : 'hover:opacity-80'}`, title: "English" }, "EN")),
+                        mgmtSession && (React.createElement("button", { type: "button", onClick: () => setViewMode(viewMode === 'admin_dashboard' ? 'client' : 'admin_dashboard'), className: "hidden sm:flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-[#ffee00] text-[#262320] shadow-sm border border-black/10 hover:bg-[#ffe600] transition-all cursor-pointer", title: "Pannello di Gestione Attivo" },
                             React.createElement("span", null, "\u26A1"),
-                            React.createElement("span", null, viewMode === 'admin_dashboard' ? 'Sito Cliente' : (mgmtSession.role === 'superadmin' ? 'Superadmin OS' : `Staff ${mgmtSession.storeName}`)))),
+                            React.createElement("span", null, viewMode === 'admin_dashboard' ? 'Sito' : 'Staff'))),
                         React.createElement("div", { className: "relative", ref: cartDropdownRef },
                             React.createElement("button", { type: "button", onClick: () => {
                                     setIsCartOpen(prev => !prev);
                                 }, className: `relative p-2.5 rounded-full transition-all border flex items-center justify-center cursor-pointer ${isScrolled
-                                    ? 'bg-zinc-100 hover:bg-zinc-200 text-zinc-900 border-zinc-300'
-                                    : 'bg-zinc-900/80 hover:bg-zinc-800 text-white border-zinc-800'}`, title: "Apri Carrello" },
+                                    ? 'bg-[#F5F2E4] hover:bg-[#FAF6DD] text-[#262320] border-stone-300'
+                                    : 'bg-white/10 hover:bg-white/20 text-white border-white/25 backdrop-blur-sm'}`, title: "Apri Carrello" },
                                 React.createElement("svg", { className: "w-5 h-5", fill: "none", stroke: "currentColor", viewBox: "0 0 24 24" },
                                     React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: "2", d: "M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" })),
-                                totalCartCount > 0 && (React.createElement("span", { className: "absolute -top-1.5 -right-1.5 bg-[#ffee00] text-black font-black text-[11px] w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow" }, totalCartCount))),
+                                totalCartCount > 0 && (React.createElement("span", { className: "absolute -top-1 -right-1 bg-[#ffee00] text-[#262320] font-black text-[11px] w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow" }, totalCartCount))),
                             isCartOpen && (React.createElement("div", { className: "fixed inset-x-3 top-20 sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-3 sm:w-96 bg-white/95 backdrop-blur-2xl border border-stone-200/90 rounded-3xl shadow-[0_24px_60px_rgba(0,0,0,0.28)] z-50 overflow-hidden text-zinc-900 flex flex-col max-h-[78dvh] sm:max-h-[82vh] animate-in fade-in duration-200 ring-1 ring-black/5" },
                                 React.createElement("div", { className: "p-4 bg-[#f5f2e3]/90 border-b border-stone-200 flex items-center justify-between" },
                                     React.createElement("div", { className: "flex items-center gap-2" },
@@ -7699,7 +7722,7 @@ function App() {
                                                 ? t('Prenota per Oggi (Paga Online)', 'Book for Today (Pay Online)')
                                                 : t('Procedi al Checkout', 'Proceed to Checkout'))),
                                         canProceedCheckout && React.createElement("span", null, "\u2192"))))))),
-                        React.createElement("button", { onClick: () => {
+                        React.createElement("button", { type: "button", onClick: () => {
                                 setViewMode('client');
                                 if (!selectedStoreId) {
                                     setIsLocationModalOpen(true);
@@ -7707,52 +7730,131 @@ function App() {
                                 else {
                                     scrollToSection('menu');
                                 }
-                            }, className: "hidden sm:flex bg-black hover:bg-zinc-900 text-white font-display font-black text-xs sm:text-sm px-5 py-2.5 rounded-full shadow-xl hover:shadow-2xl transition-all transform active:scale-95 border border-zinc-800 hover:border-black items-center gap-2 group ring-2 ring-black/10" },
-                            React.createElement("span", null, t('Ordina Ora', 'Order Now')),
-                            React.createElement("svg", { className: "w-4 h-4 text-amber-400 group-hover:translate-x-0.5 transition-transform", fill: "none", stroke: "currentColor", viewBox: "0 0 24 24" },
-                                React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: "2.5", d: "M14 5l7 7m0 0l-7 7m7-7H3" })))))),
+                            }, className: `hidden sm:inline-flex btn-solid items-center justify-center rounded-full px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider cursor-pointer ${isScrolled ? 'bg-[#262320] text-[#FCFBF7]' : 'bg-[#ffee00] text-[#262320]'}` }, t('Ordina ora', 'Order now')),
+                        React.createElement("button", { type: "button", onClick: () => setIsMobileMenuOpen(true), "aria-label": "Apri il menu", "aria-expanded": isMobileMenuOpen, "aria-controls": "mobile-menu", className: `flex h-10 w-10 items-center justify-center rounded-full md:hidden cursor-pointer ${isScrolled ? 'text-[#262320]' : 'text-white'}` },
+                            React.createElement("svg", { width: "24", height: "24", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.4", strokeLinecap: "round", "aria-hidden": "true" },
+                                React.createElement("path", { d: "M3 6h18M3 12h18M3 18h18" })))))),
+            isMobileMenuOpen && (React.createElement("div", { id: "mobile-menu", role: "dialog", "aria-modal": "true", "aria-label": "Menu di navigazione", className: "fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-[#FCFBF7] text-[#262320] md:hidden animate-in fade-in duration-200" },
+                React.createElement("div", { "aria-hidden": "true", className: "h-3 shrink-0 bg-checker" }),
+                React.createElement("div", { className: "flex items-center justify-between px-5 py-3" },
+                    React.createElement("img", { src: (siteConfig?.logoUrl && siteConfig.logoUrl !== '/logo.png') ? siteConfig.logoUrl : "/images/nip-logo.png", alt: "Nip", className: "h-12 w-auto" }),
+                    React.createElement("button", { type: "button", onClick: () => setIsMobileMenuOpen(false), "aria-label": "Chiudi il menu", className: "flex h-11 w-11 items-center justify-center rounded-full bg-[#F5F2E4] text-[#262320] cursor-pointer" },
+                        React.createElement("svg", { width: "18", height: "18", viewBox: "0 0 18 18", fill: "none", stroke: "currentColor", strokeWidth: "2.4", strokeLinecap: "round", "aria-hidden": "true" },
+                            React.createElement("path", { d: "M3 3l12 12M15 3L3 15" })))),
+                React.createElement("div", { className: "flex-1 flex flex-col justify-center px-6" },
+                    React.createElement("ul", { className: "divide-y divide-stone-200" }, [
+                        { id: 'vice-city', label: 'Vice City', badge: t('Limitata', 'Limited'), onGo: () => { setSelectedCategory('novita'); scrollToSection('vice-city'); } },
+                        ...(adventConfig.enabled ? [{ id: 'avvento', label: t('Avvento', 'Advent'), badge: romeDateInfo.ready ? `${String(romeDateInfo.day).padStart(2, '0')} DIC` : 'DIC', isRed: true, onGo: () => scrollToSection('avvento') }] : []),
+                        { id: 'menu', label: t('Menu', 'Menu'), onGo: () => scrollToSection('menu') },
+                        { id: 'sfiziosita', label: t('Sfiziosità', 'Sides'), onGo: () => scrollToSection('sfiziosita') },
+                        { id: 'dove-trovarci', label: t('Dove trovarci', 'Locations'), onGo: () => scrollToSection('dove-trovarci') },
+                        { id: 'storia', label: t('Storia', 'Story'), onGo: () => scrollToSection('storia') },
+                        { id: 'contatti', label: t('Contatti', 'Contact'), onGo: () => scrollToSection('contatti') },
+                    ].map((item) => (React.createElement("li", { key: item.id },
+                        React.createElement("button", { type: "button", onClick: () => {
+                                setIsMobileMenuOpen(false);
+                                window.setTimeout(() => item.onGo(), 60);
+                            }, className: "flex w-full items-center justify-between gap-3 py-4 text-left cursor-pointer" },
+                            React.createElement("span", { className: "text-display text-3xl text-[#262320]" }, item.label),
+                            item.badge && (React.createElement("span", { className: `rounded-full px-3 py-1 text-[0.7rem] font-bold uppercase tracking-wider ${item.isRed ? 'bg-red-600 text-white' : 'bg-[#ffee00] text-[#262320]'}` }, item.badge))))))),
+                    React.createElement("div", { className: "mt-6 flex flex-wrap items-center gap-2.5" },
+                        React.createElement("button", { type: "button", onClick: () => { setIsMobileMenuOpen(false); setIsLocationModalOpen(true); }, className: "btn-solid flex-1 rounded-full bg-[#ffee00] text-[#262320] font-bold text-xs uppercase tracking-wider px-5 py-3.5 text-center cursor-pointer" }, selectedStoreId
+                            ? `${STORE_LOCATIONS.find(s => s.id === selectedStoreId)?.name} · ${t('Cambia sede', 'Change store')}`
+                            : t('Scegli Sede & Ordina', 'Choose Store & Order')))),
+                React.createElement("div", { className: "px-6 pb-8 pt-4 flex items-center justify-between gap-4" },
+                    React.createElement("a", { href: "https://instagram.com/nip.burger", target: "_blank", rel: "noreferrer", className: "inline-flex items-center gap-2 text-sm font-semibold text-[#6b655e]" }, "@nip.burger su Instagram \u2192"),
+                    mgmtSession && (React.createElement("button", { type: "button", onClick: () => { setIsMobileMenuOpen(false); setViewMode('admin_dashboard'); }, className: "text-xs font-bold text-[#262320] underline cursor-pointer" }, "\u26A1 Staff"))))),
             React.createElement("main", { className: "flex-1" }, viewMode === 'client' && (React.createElement("div", null,
-                React.createElement("section", { className: "relative min-h-[94vh] sm:min-h-[100svh] flex flex-col justify-between items-center text-center overflow-hidden bg-[#0C0E12] text-white pt-32 sm:pt-36 pb-8 sm:pb-10" },
-                    React.createElement("div", { className: "absolute inset-0 z-0 overflow-hidden" },
-                        siteConfig?.hero?.backgroundMode === 'image' && siteConfig?.hero?.backgroundImageUrl ? (React.createElement("img", { src: siteConfig.hero.backgroundImageUrl, alt: siteConfig?.hero?.title || "Nip Burger - Smash Revolution", className: "w-full h-full object-cover filter brightness-[0.68] contrast-[1.08] scale-105" })) : (React.createElement("video", { autoPlay: true, loop: true, muted: true, playsInline: true, key: siteConfig?.hero?.videoUrl || 'default-hero', poster: siteConfig?.hero?.posterUrl || "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=1920&q=80", className: "w-full h-full object-cover filter brightness-[0.68] contrast-[1.08] scale-105" },
-                            React.createElement("source", { src: siteConfig?.hero?.videoUrl || "/videos/hero-reel.mp4" }),
-                            (!siteConfig?.hero?.videoUrl || siteConfig.hero.videoUrl === INITIAL_SITE_CONFIG.hero.videoUrl) && (React.createElement("source", { src: "/videos/hero-reel.mp4", type: "video/mp4" })))),
-                        React.createElement("div", { className: "absolute inset-0 bg-gradient-to-b from-black/75 via-black/40 to-black/75" })),
-                    React.createElement("div", { className: "relative z-10 max-w-3xl mx-auto px-5 sm:px-8 my-auto flex flex-col items-center" },
-                        React.createElement("div", { className: "inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/25 text-[#ffee00] text-[11px] font-bold uppercase tracking-[0.2em] px-4 py-1.5 rounded-full mb-5 shadow-lg" },
-                            React.createElement("span", { className: "w-2 h-2 rounded-full bg-[#ffee00] animate-ping" }),
-                            React.createElement("span", null, trSiteText(siteConfig?.hero?.badgeText || "TAKE A NIP", siteConfig?.hero?.badgeTextEn))),
+                React.createElement("section", { id: "top", className: "relative isolate flex min-h-[100svh] items-center justify-center overflow-hidden bg-[#0C0E12] text-white" },
+                    React.createElement("div", { className: "absolute inset-0 -z-20 overflow-hidden" }, siteConfig?.hero?.backgroundMode === 'image' && siteConfig?.hero?.backgroundImageUrl ? (React.createElement("img", { src: siteConfig.hero.backgroundImageUrl, alt: siteConfig?.hero?.title || "Nip Burger - Smash Revolution", className: "h-full w-full object-cover" })) : (React.createElement("video", { autoPlay: true, loop: true, muted: true, playsInline: true, key: siteConfig?.hero?.videoUrl || 'default-hero', poster: siteConfig?.hero?.posterUrl || "/images/hero-kitchen.jpg", className: "h-full w-full object-cover" },
+                        React.createElement("source", { src: (!siteConfig?.hero?.videoUrl || siteConfig.hero.videoUrl === '/uploads/video_1795616888_ce36d4e7.mov')
+                                ? '/videos/hero-reel.mp4'
+                                : siteConfig.hero.videoUrl, type: "video/mp4" }),
+                        React.createElement("source", { src: "/videos/hero-reel.mp4", type: "video/mp4" })))),
+                    React.createElement("div", { className: "absolute inset-0 -z-10 bg-gradient-to-b from-black/70 via-black/40 to-black/70" }),
+                    React.createElement("div", { className: "relative z-10 mx-auto max-w-3xl px-6 text-center sm:px-10 pt-16 pb-10" },
+                        React.createElement("img", { src: (siteConfig?.logoUrl && siteConfig.logoUrl !== '/logo.png') ? siteConfig.logoUrl : "/images/nip-logo.png", alt: siteConfig?.brandName || "Nip", className: "mx-auto mb-6 h-24 w-auto drop-shadow-[0_0_30px_rgba(0,0,0,0.4)] sm:h-32 select-none" }),
                         (() => {
                             const rawHeroTitle = trSiteText(siteConfig?.hero?.title || "SMASH REVOLUTION", siteConfig?.hero?.titleEn);
                             const isDefaultSmash = String(rawHeroTitle || '').trim().toUpperCase() === 'SMASH REVOLUTION';
                             if (isDefaultSmash) {
-                                return (React.createElement("h1", { className: "font-brand text-[3.35rem] sm:text-[5.5rem] md:text-[6.8rem] uppercase leading-[0.94] text-white drop-shadow-[0_12px_35px_rgba(0,0,0,0.65)] mb-6" },
-                                    "SMASH",
+                                return (React.createElement("h1", { className: "font-brand text-[3.4rem] uppercase leading-[0.95] text-white sm:text-[5.5rem] md:text-[7rem]" },
+                                    "Smash",
                                     React.createElement("br", null),
-                                    React.createElement("span", { className: "text-[#ffee00]" }, "REVOLUTION")));
+                                    React.createElement("span", { className: "text-[#ffee00]" }, "Revolution")));
                             }
-                            return (React.createElement("h1", { className: "font-brand text-[3.2rem] sm:text-[5.2rem] md:text-[6.4rem] uppercase leading-[0.95] text-white drop-shadow-[0_12px_35px_rgba(0,0,0,0.65)] mb-6" }, rawHeroTitle));
+                            return (React.createElement("h1", { className: "font-brand text-[3.2rem] sm:text-[5.2rem] md:text-[6.6rem] uppercase leading-[0.95] text-white" }, rawHeroTitle));
                         })(),
-                        React.createElement("p", { className: "text-base sm:text-lg text-white/90 font-medium leading-relaxed max-w-md mx-auto drop-shadow mb-9" }, trSiteText(siteConfig?.hero?.subtitle || "Carne di prima scelta, pane artigianale proveniente da forni vicini alle nostre location. Uno smash come si deve!", siteConfig?.hero?.subtitleEn)),
-                        React.createElement("div", { className: "flex flex-wrap items-center justify-center gap-3.5 sm:gap-4 w-full max-w-xl mx-auto" },
+                        React.createElement("p", { className: "mx-auto mt-7 max-w-md text-base font-medium text-white/85 sm:text-lg leading-relaxed" }, trSiteText(siteConfig?.hero?.subtitle || "Carne di prima scelta, pane artigianale proveniente da forni vicini alle nostre location. Uno smash come si deve!", siteConfig?.hero?.subtitleEn)),
+                        React.createElement("div", { className: "mt-9 flex flex-wrap items-center justify-center gap-4" },
                             React.createElement("button", { type: "button", onClick: () => {
                                     setIsLocationModalOpen(true);
-                                }, className: "btn-solid w-full sm:w-auto bg-[#ffee00] hover:bg-[#ffe600] text-[#262320] font-display font-bold text-sm px-8 py-3.5 rounded-full shadow-xl flex items-center justify-center whitespace-nowrap cursor-pointer uppercase tracking-wide" },
-                                React.createElement("span", null, trSiteText(siteConfig?.hero?.ctaMenuText || "ORDINA ORA", siteConfig?.hero?.ctaMenuTextEn))),
-                            React.createElement("button", { type: "button", onClick: () => scrollToSection('dove-trovarci'), className: "btn-solid w-full sm:w-auto bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/40 text-white font-display font-bold text-sm px-7 py-3.5 rounded-full shadow-lg flex items-center justify-center gap-2 whitespace-nowrap group cursor-pointer uppercase tracking-wide" },
-                                React.createElement("span", null, trSiteText(siteConfig?.hero?.ctaLocationsText || "LE NOSTRE 6 BOTTEGHE", siteConfig?.hero?.ctaLocationsTextEn)),
-                                React.createElement("span", { className: "text-[#ffee00] font-bold group-hover:translate-x-1 transition-transform" }, "\u2192")))),
-                    React.createElement("div", { onClick: () => scrollToSection('menu'), className: "relative z-10 flex flex-col items-center gap-1.5 cursor-pointer select-none group mt-6 text-white/75 hover:text-white transition-colors", title: "Scorri verso il basso" },
-                        React.createElement("span", { className: "text-[10px] font-mono font-bold tracking-[0.3em] uppercase" }, "SCROLL"),
+                                }, className: "btn-solid inline-flex items-center justify-center rounded-full bg-[#ffee00] px-7 py-3.5 font-mono text-sm font-semibold uppercase tracking-wide text-[#262320] cursor-pointer" }, trSiteText(siteConfig?.hero?.ctaMenuText || "Ordina ora", siteConfig?.hero?.ctaMenuTextEn)),
+                            React.createElement("button", { type: "button", onClick: () => scrollToSection('dove-trovarci'), className: "btn-solid inline-flex items-center justify-center rounded-full border border-white/40 bg-white/10 px-7 py-3.5 font-mono text-sm font-semibold uppercase tracking-wide text-white backdrop-blur-sm cursor-pointer" },
+                                trSiteText(siteConfig?.hero?.ctaLocationsText || "Trova il locale", siteConfig?.hero?.ctaLocationsTextEn),
+                                " \u2192"))),
+                    React.createElement("button", { type: "button", onClick: () => scrollToSection('menu'), "aria-label": "Scorri al menu", className: "absolute inset-x-0 bottom-5 z-10 hidden sm:flex flex-col items-center gap-2 text-white/70 hover:text-white transition-colors cursor-pointer bg-transparent border-0 mx-auto w-fit" },
+                        React.createElement("span", { className: "font-mono text-[0.65rem] uppercase tracking-[0.3em]" }, "Scroll"),
                         React.createElement("div", { className: "scroll-indicator-blink" },
-                            React.createElement("svg", { className: "w-4 h-6 text-[#ffee00]", viewBox: "0 0 16 24", fill: "none" },
-                                React.createElement("path", { d: "M8 1v18M2 13l6 6 6-6", stroke: "currentColor", strokeWidth: "1.8", strokeLinecap: "round", strokeLinejoin: "round" }))))),
-                React.createElement("div", { className: "relative z-20 w-full bg-[#ffee00] text-[#262320] py-3 sm:py-3.5 font-display font-extrabold text-lg sm:text-2xl tracking-tight uppercase marquee-container shadow-md" }, [0, 1].map((copy) => (React.createElement("div", { key: copy, className: "marquee-content flex items-center", "aria-hidden": copy === 1 }, Array.from({ length: 10 }, () => ['SMASH IN TOWN', 'TAKE A NIP']).flat().map((word, idx) => (React.createElement("span", { key: idx, className: "flex items-center gap-7 sm:gap-8 pr-7 sm:pr-8" },
+                            React.createElement("svg", { width: "16", height: "24", viewBox: "0 0 16 24", fill: "none" },
+                                React.createElement("path", { d: "M8 1v18M2 13l6 6 6-6", stroke: "currentColor", strokeWidth: "1.5", strokeLinecap: "round", strokeLinejoin: "round" }))))),
+                React.createElement("div", { className: "relative z-10 w-full bg-[#ffee00] text-[#262320] py-3 font-display font-extrabold text-xl sm:text-2xl tracking-tight uppercase marquee-container" }, [0, 1].map((copy) => (React.createElement("div", { key: copy, className: "marquee-content flex items-center", "aria-hidden": copy === 1 }, Array.from({ length: 10 }, () => ['SMASH IN TOWN', 'TAKE A NIP']).flat().map((word, idx) => (React.createElement("span", { key: idx, className: "flex items-center gap-8 pr-8" },
                     React.createElement("span", null, word),
-                    React.createElement("span", { "aria-hidden": "true", className: "w-4 h-4 rounded-sm bg-checker shrink-0 inline-block shadow-xs" })))))))),
-                React.createElement("section", { id: "menu", className: `scroll-mt-24 py-14 sm:py-16 bg-[#FCFBF7] text-[#262320] relative overflow-x-clip ${adventConfig.enabled ? '' : 'border-b border-stone-200'}` },
-                    React.createElement("div", { className: "absolute inset-0 bg-[radial-gradient(#ffee00_1.5px,transparent_1.5px)] [background-size:26px_26px] opacity-30 pointer-events-none" }),
-                    React.createElement("div", { className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10" },
+                    React.createElement("span", { "aria-hidden": "true", className: "w-4 h-4 rounded-sm bg-checker shrink-0 inline-block" })))))))),
+                React.createElement("section", { id: "menu", className: "relative isolate pt-14 pb-16 bg-[#FCFBF7] text-[#262320]" },
+                    React.createElement("div", { className: "mx-auto max-w-6xl px-5 mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4" },
+                        React.createElement("div", null,
+                            React.createElement("h2", { className: "text-display text-4xl sm:text-5xl md:text-6xl text-[#262320]" },
+                                t('Ogni morso,', 'Every bite,'),
+                                React.createElement("br", null),
+                                t('una firma.', 'a signature.'))),
+                        React.createElement("p", { className: "text-sm text-[#6b655e] font-medium max-w-xs" }, t('Scegli la tua sede e personalizza ogni smash, menù o novità Vice City.', 'Choose your store and customize any smash burger, combo, or Vice City drop.'))),
+                    React.createElement("div", { id: "vice-city", className: "relative isolate flex min-h-[100svh] w-full flex-col overflow-hidden text-white scroll-mt-16" },
+                        React.createElement("img", { src: "/images/menu/vice-city-bg.avif", alt: "", "aria-hidden": "true", className: "absolute inset-0 -z-20 h-full w-full object-cover object-center" }),
+                        React.createElement("div", { "aria-hidden": "true", className: "absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(26,11,51,0.35)_0%,rgba(26,11,51,0)_32%,rgba(26,11,51,0.25)_58%,rgba(26,11,51,0.94)_84%,#1a0b33_100%)]" }),
+                        React.createElement("div", { className: "mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-5 pb-8 pt-20" },
+                            React.createElement("div", { className: "flex items-center gap-3" },
+                                React.createElement("span", { className: "text-eyebrow rounded-full bg-[#1a0b33]/65 px-3 py-1 !text-white font-mono" }, "01 / 08"),
+                                React.createElement("span", { className: "rounded-full bg-[#ffee00] px-3 py-1 font-mono text-[0.7rem] font-bold uppercase tracking-wider text-[#262320]" }, t('Edizione limitata', 'Limited edition'))),
+                            React.createElement("h3", { className: "font-brand mt-5 text-center text-[25vw] uppercase leading-[0.86] drop-shadow-[0_10px_30px_rgba(26,11,51,0.5)] md:whitespace-nowrap md:text-[min(15.5vw,24svh,13rem)] select-none" },
+                                "Vice ",
+                                React.createElement("br", { className: "md:hidden" }),
+                                "City"),
+                            React.createElement("button", { type: "button", onClick: () => {
+                                    setSelectedCategory('novita');
+                                    if (!selectedStoreId) {
+                                        setIsLocationModalOpen(true);
+                                    }
+                                    else {
+                                        scrollToSection('menu-catalog');
+                                    }
+                                }, "aria-label": "Ordina il Vice City Special", className: "group relative z-10 -mt-[9vw] flex w-full items-end justify-center md:-mt-[min(5.6vw,9svh)] cursor-pointer bg-transparent border-0" },
+                                React.createElement("span", { className: "relative z-10 block w-[68%] shrink-0 transition-transform duration-500 group-hover:-translate-y-2 md:w-[min(37vw,59svh,35rem)]" },
+                                    React.createElement("span", { "aria-hidden": "true", className: "absolute -bottom-[4%] left-[6%] h-[14%] w-[88%] rounded-[100%] bg-[#0d0420] blur-lg" }),
+                                    React.createElement("img", { src: "/images/menu/vice-city-cut.avif", alt: "", "aria-hidden": "true", className: "pointer-events-none absolute left-0 top-[95%] w-full -scale-y-100 opacity-35 blur-[2px] [mask-image:linear-gradient(to_top,black,transparent_42%)]" }),
+                                    React.createElement("img", { src: "/images/menu/vice-city-cut.avif", alt: "Nip Vice City Special", className: "relative w-full saturate-[1.08] drop-shadow-[0_0_34px_rgba(255,96,110,0.38)]" })),
+                                React.createElement("span", { className: "relative -ml-[12%] block w-[53%] shrink-0 transition-transform duration-500 group-hover:-translate-y-1 md:-ml-[4.5%] md:w-[min(32vw,51svh,30rem)]" },
+                                    React.createElement("span", { "aria-hidden": "true", className: "absolute -bottom-[4%] left-[6%] h-[14%] w-[88%] rounded-[100%] bg-[#0d0420] blur-lg" }),
+                                    React.createElement("img", { src: "/images/menu/vice-city-fries-cut.avif", alt: "", "aria-hidden": "true", className: "pointer-events-none absolute left-0 top-[95%] w-full -scale-y-100 opacity-35 blur-[2px] [mask-image:linear-gradient(to_top,black,transparent_42%)]" }),
+                                    React.createElement("img", { src: "/images/menu/vice-city-fries-cut.avif", alt: "Nip Vice City Smash Burger Fries", className: "relative w-full saturate-[1.08] drop-shadow-[0_0_34px_rgba(255,96,110,0.38)]" }))),
+                            React.createElement("div", { className: "mt-6 grid w-full gap-4 text-center md:mt-7 md:grid-cols-2 md:items-start md:gap-16" },
+                                React.createElement("div", { className: "md:text-right" },
+                                    React.createElement("p", { className: "text-display text-xl text-[#ffee00] md:text-2xl" }, "Vice City Special"),
+                                    React.createElement("p", { className: "mx-auto mt-1.5 max-w-sm text-sm font-medium leading-relaxed text-white/90 md:mr-0" }, t('Doppio patty di manzo · Provola e cheddar · Cipolla saltata con burro e pepe · Jalapeño · Candy Crime Bacon · Salsa BBQ bianca', 'Double beef patty · Provola & cheddar · Butter-pepper sautéed onions · Jalapeño · Candy Crime Bacon · White BBQ sauce'))),
+                                React.createElement("div", { className: "md:text-left" },
+                                    React.createElement("p", { className: "text-display text-xl text-[#ffee00] md:text-2xl" }, "Smash Burger Fries"),
+                                    React.createElement("p", { className: "mx-auto mt-1.5 max-w-sm text-sm font-medium leading-relaxed text-white/90 md:ml-0" }, t('Patatine classiche e dolci, sommerse dagli stessi ingredienti Vice City.', 'Classic & sweet fries loaded with the exact same Vice City toppings.')))),
+                            React.createElement("button", { type: "button", onClick: () => {
+                                    setSelectedCategory('novita');
+                                    if (!selectedStoreId) {
+                                        setIsLocationModalOpen(true);
+                                    }
+                                    else {
+                                        scrollToSection('menu-catalog');
+                                    }
+                                }, className: "btn-solid mt-6 inline-flex items-center justify-center rounded-full bg-white px-10 py-3.5 font-mono text-sm font-semibold uppercase tracking-wide text-[#262320] cursor-pointer" }, t('Ordina ora', 'Order now')))),
+                    React.createElement("div", { "aria-hidden": "true", className: "h-4 bg-checker mb-10" }),
+                    React.createElement("div", { id: "menu-catalog", className: "max-w-6xl mx-auto px-5 relative z-10 scroll-mt-24" },
                         !selectedStoreId ? (React.createElement("div", { className: "mb-8 bg-white/95 border-2 border-amber-400 p-4 sm:p-5 rounded-3xl flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg shadow-amber-200/40" },
                             React.createElement("div", null,
                                 React.createElement("span", { className: "inline-block bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider mb-1.5" }, t('SELEZIONE SEDE RICHIESTA', 'STORE SELECTION REQUIRED')),
@@ -7818,79 +7920,26 @@ function App() {
                                             localStorage.setItem('nip_order_type', 'asporto');
                                         }, className: "bg-[#ffee00] hover:bg-[#ffe600] text-black border border-black/15 font-display font-black text-xs px-4 py-2.5 rounded-xl cursor-pointer transition-colors" }, t('Passa a Ritiro al Locale →', 'Switch to Store Pickup →'))),
                                     React.createElement("button", { type: "button", onClick: () => setIsLocationModalOpen(true), className: "bg-black hover:bg-zinc-800 text-[#ffee00] font-display font-black text-xs px-4 py-2.5 rounded-xl cursor-pointer transition-colors" }, t('Scegli altra Sede →', 'Choose another Store →'))))))),
-                        React.createElement("div", { className: "flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 sm:mb-8" },
-                            React.createElement("div", { className: "flex items-center justify-between sm:justify-start gap-4" },
-                                React.createElement("div", null,
-                                    React.createElement("span", { className: "inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#9c2a1b] bg-[#FAF0EE] px-3 py-1 rounded-full mb-2" },
-                                        React.createElement("span", null, "\u2726"),
-                                        " ",
-                                        t('OGNI MORSO, UNA FIRMA.', 'EVERY BITE, A SIGNATURE.')),
-                                    React.createElement("h2", { className: "font-display font-extrabold text-3xl sm:text-5xl text-[#262320] tracking-tight leading-none" }, t('Il Nostro Menù', 'Our Menu')),
-                                    React.createElement("p", { className: "text-xs sm:text-sm text-[#6b655e] mt-1.5 font-medium" }, (() => {
-                                        const activeCat = INITIAL_CATEGORIES.find(c => c.id === selectedCategory);
-                                        if (!activeCat)
-                                            return t('I nostri piatti', 'Our dishes');
-                                        return activeCat.id === 'desserts' ? t('Dolci', 'Desserts & Shakes') : trLabel(activeCat.name);
-                                    })())),
-                                React.createElement("img", { key: selectedCategory, src: MASCOT_BY_CATEGORY[selectedCategory] || MASCOT_BY_CATEGORY.combo, alt: "Mascot categoria", className: "w-20 h-24 sm:w-28 sm:h-32 object-contain shrink-0 drop-shadow-md transition-transform duration-300 hover:scale-105" })),
-                            React.createElement("div", { className: "relative w-full md:w-72" },
-                                React.createElement("input", { type: "text", value: searchQuery, onChange: (e) => setSearchQuery(e.target.value), placeholder: t('Cerca un panino, combo...', 'Search for a burger, combo...'), className: "w-full bg-white border border-stone-200 rounded-full px-5 py-3 pl-10 text-xs text-[#262320] placeholder-stone-400 focus:outline-none focus:border-[#E52E2E] focus:ring-2 focus:ring-[#ffee00]/40 shadow-sm transition-all" }),
-                                React.createElement("svg", { className: "w-4 h-4 text-stone-400 absolute left-3.5 top-3.5", fill: "none", stroke: "currentColor", viewBox: "0 0 24 24" },
-                                    React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: "2", d: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" })))),
-                        React.createElement("div", { className: "sm:hidden -mx-4 px-4 mb-6" },
-                            React.createElement("div", { className: "flex items-stretch gap-2 overflow-x-auto no-scrollbar snap-x py-1" }, INITIAL_CATEGORIES.map(cat => {
+                        React.createElement("div", { className: "flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6" },
+                            React.createElement("div", { className: "flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" }, INITIAL_CATEGORIES.map(cat => {
                                 const isSel = selectedCategory === cat.id;
-                                const mobileShortLabel = cat.id === 'combo' ? t('Combo', 'Combo')
-                                    : cat.id === 'burgers' ? 'Smash'
-                                        : cat.id === 'novita' ? 'GTA VI'
-                                            : cat.id === 'sides' ? t('Sfizi', 'Sides')
-                                                : cat.id === 'drinks' ? t('Bibite', 'Drinks')
-                                                    : cat.id === 'sauces' ? t('Salse', 'Sauces')
-                                                        : t('Dolci', 'Desserts');
-                                return (React.createElement("button", { key: cat.id, type: "button", onClick: () => setSelectedCategory(cat.id), className: `shrink-0 snap-start w-[76px] py-2 px-1.5 rounded-2xl flex flex-col items-center justify-between gap-1 transition-all active:scale-95 cursor-pointer border ${isSel
-                                        ? 'bg-[#ffee00] text-zinc-950 font-black border-zinc-950 shadow-md scale-[1.02]'
-                                        : 'bg-white/85 backdrop-blur-md text-zinc-700 font-bold border-zinc-200/90 shadow-sm hover:border-zinc-400'}` },
-                                    React.createElement("img", { src: MASCOT_BY_CATEGORY[cat.id] || MASCOT_BY_CATEGORY.combo, alt: "", className: "w-10 h-11 object-contain pointer-events-none drop-shadow-sm" }),
-                                    React.createElement("span", { className: "text-[11px] leading-none tracking-tight truncate w-full text-center" }, mobileShortLabel)));
-                            }))),
-                        React.createElement("div", { className: "hidden sm:block bg-white/85 backdrop-blur-sm p-3 rounded-3xl border border-zinc-200/90 shadow-sm mb-10" },
-                            React.createElement("div", { className: "flex flex-wrap items-center gap-2.5" }, INITIAL_CATEGORIES.map(cat => (React.createElement("button", { key: cat.id, onClick: () => setSelectedCategory(cat.id), className: `px-4 py-2.5 rounded-2xl text-sm font-bold leading-snug text-center transition-all cursor-pointer border-2 flex items-center justify-center gap-2 ${selectedCategory === cat.id
-                                    ? 'bg-[#ffee00] text-zinc-950 font-black border-zinc-950 shadow-md'
-                                    : 'bg-white text-zinc-800 hover:bg-amber-50 hover:text-zinc-950 border-zinc-200/90 hover:border-zinc-400 shadow-sm'}` },
-                                React.createElement("img", { src: MASCOT_BY_CATEGORY[cat.id] || MASCOT_BY_CATEGORY.combo, alt: "", className: "w-7 h-8 object-contain shrink-0 pointer-events-none" }),
-                                React.createElement("span", { className: "text-left leading-tight" }, cat.id === 'desserts' ? t('Dolci', 'Desserts & Shakes') : trLabel(cat.name))))))),
-                        selectedCategory === 'novita' && (React.createElement("div", { className: "mb-8 rounded-[2rem] p-[2px] bg-gradient-to-r from-[#8d4475] via-[#e36468] to-[#fce29a] shadow-[0_20px_50px_rgba(26,11,51,0.28)]" },
-                            React.createElement("div", { className: "relative overflow-hidden bg-[#1a0b33] rounded-[30px] px-5 py-7 sm:px-8 sm:py-8 text-white flex flex-col lg:flex-row items-center gap-6 lg:gap-8" },
-                                React.createElement("img", { src: "/images/menu/vice-city-bg.avif", alt: "", "aria-hidden": "true", className: "absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none" }),
-                                React.createElement("div", { "aria-hidden": "true", className: "absolute inset-0 bg-[linear-gradient(180deg,rgba(26,11,51,0.42)_0%,rgba(26,11,51,0.18)_38%,rgba(26,11,51,0.88)_88%,#1a0b33_100%)] pointer-events-none" }),
-                                React.createElement("div", { className: "relative z-10 flex flex-col items-center justify-center shrink-0 lg:w-[44%]" },
-                                    React.createElement("span", { className: "inline-flex items-center gap-1.5 rounded-full bg-[#ffee00] px-3 py-0.5 font-mono text-[10px] font-extrabold uppercase tracking-wider text-[#262320] shadow" },
-                                        React.createElement(NipIcon, { name: "palma", className: "w-3.5 h-3.5" }),
-                                        React.createElement("span", null, t('Edizione Limitata', 'Limited Edition'))),
-                                    React.createElement("h3", { className: "font-brand mt-2 text-center text-4xl sm:text-5xl md:text-6xl uppercase leading-[0.88] text-white drop-shadow-[0_10px_28px_rgba(26,11,51,0.65)] select-none pr-1" },
-                                        "VICE ",
-                                        React.createElement("span", { className: "text-[#fce29a]" }, "CITY")),
-                                    React.createElement("div", { className: "relative -mt-3 flex items-end justify-center w-full max-w-[300px] sm:max-w-[340px]" },
-                                        React.createElement("div", { className: "relative z-10 w-[62%] shrink-0" },
-                                            React.createElement("span", { "aria-hidden": "true", className: "absolute -bottom-1 left-[8%] h-4 w-[84%] rounded-full bg-[#0d0420] blur-md pointer-events-none" }),
-                                            React.createElement("img", { src: "/images/menu/vice-city-cut.avif", alt: "Nip Vice City Special", className: "relative w-full saturate-[1.08] drop-shadow-[0_0_24px_rgba(255,96,110,0.42)] pointer-events-none" })),
-                                        React.createElement("div", { className: "relative -ml-[11%] w-[48%] shrink-0" },
-                                            React.createElement("span", { "aria-hidden": "true", className: "absolute -bottom-1 left-[8%] h-4 w-[84%] rounded-full bg-[#0d0420] blur-md pointer-events-none" }),
-                                            React.createElement("img", { src: "/images/menu/vice-city-fries-cut.avif", alt: "Nip Vice City Smash Burger Fries", className: "relative w-full saturate-[1.08] drop-shadow-[0_0_24px_rgba(255,96,110,0.42)] pointer-events-none" })))),
-                                React.createElement("div", { className: "relative z-10 flex-1 min-w-0 text-center lg:text-left space-y-3" },
-                                    React.createElement("p", { className: "font-display font-extrabold text-xl sm:text-2xl text-[#ffee00] leading-tight" },
-                                        "WELCOME BACK TO",
-                                        ' ',
-                                        React.createElement("span", { className: "bg-gradient-to-r from-[#e36468] via-[#f07460] to-[#fce29a] bg-clip-text text-transparent inline-block pr-2 italic" }, "VICE CITY")),
-                                    React.createElement("p", { className: "text-xs sm:text-sm text-white/90 leading-relaxed font-medium" }, t('Doppio patty di manzo smashed, provola e cheddar fusi, cipolla saltata con burro e pepe nero, jalapeño, Candy Crime Bacon caramellato e salsa BBQ bianca.', 'Double smashed Black Angus patties, melted provola & cheddar, butter-pepper sautéed onions, jalapeño, Candy Crime Bacon, and white BBQ sauce.')),
-                                    React.createElement("p", { className: "text-[11px] sm:text-xs text-[#fce29a]/90 font-semibold" }, t('✦ Riconosci tutti gli articoli GTA VI anche nelle altre categorie grazie alla cornice Vice City.', '✦ Spot all GTA VI items in any category thanks to their Vice City frame.')))))),
+                                return (React.createElement("button", { key: cat.id, type: "button", onClick: () => setSelectedCategory(cat.id), className: `shrink-0 rounded-full px-4 py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${isSel
+                                        ? 'bg-[#262320] text-[#FCFBF7] shadow-sm'
+                                        : 'bg-[#F5F2E4] text-[#262320] hover:bg-[#FAF6DD]'}` },
+                                    React.createElement("img", { src: MASCOT_BY_CATEGORY[cat.id] || MASCOT_BY_CATEGORY.combo, alt: "", className: "w-5 h-5 object-contain shrink-0 pointer-events-none" }),
+                                    React.createElement("span", null, cat.id === 'desserts' ? t('Dolci', 'Desserts & Shakes') : (cat.id === 'novita' ? 'Vice City' : trLabel(cat.name)))));
+                            })),
+                            React.createElement("div", { className: "relative w-full md:w-64 shrink-0" },
+                                React.createElement("input", { type: "text", value: searchQuery, onChange: (e) => setSearchQuery(e.target.value), placeholder: t('Cerca un panino, combo...', 'Search for a burger, combo...'), className: "w-full bg-white border border-stone-200 rounded-full px-4 py-2.5 pl-9 text-xs text-[#262320] placeholder-stone-400 focus:outline-none focus:border-[#D9361F] focus:ring-2 focus:ring-[#ffee00]/40 shadow-sm transition-all" }),
+                                React.createElement("svg", { className: "w-4 h-4 text-stone-400 absolute left-3 top-2.5", fill: "none", stroke: "currentColor", viewBox: "0 0 24 24" },
+                                    React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: "2", d: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" })))),
                         React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8" }, filteredProducts.map(product => {
                             const storePrice = getStorePrice(product, selectedStoreId);
                             const isAvailable = isProductAvailableAtStore(product.id, selectedStoreId);
                             const isGtaCard = Boolean(product.isGta || product.category === 'novita');
-                            return (React.createElement("div", { key: product.id, className: `rounded-3xl transition-all duration-300 flex flex-col group ${isGtaCard
-                                    ? `p-[2.5px] bg-gradient-to-br from-[#8d4475] via-[#e36468] to-[#fce29a] shadow-[0_10px_28px_rgba(227,100,104,0.22)] hover:shadow-[0_16px_38px_rgba(227,100,104,0.38)] ${selectedStoreId && !isAvailable ? 'opacity-70 grayscale-[25%]' : ''}`
-                                    : `bg-white border border-zinc-200/90 shadow-md hover:shadow-2xl overflow-hidden justify-between ${selectedStoreId && !isAvailable ? 'opacity-70 grayscale-[25%] border-zinc-300' : 'hover:border-amber-400/80'}`}` },
+                            return (React.createElement("div", { key: product.id, className: `rounded-[1.5rem] transition-all duration-300 flex flex-col group ${isGtaCard
+                                    ? `p-[2.5px] bg-gradient-to-br from-[#8d4475] via-[#e36468] to-[#fce29a] shadow-[0_10px_28px_rgba(227,100,104,0.22)] hover:-translate-y-0.5 hover:shadow-[0_16px_38px_rgba(227,100,104,0.38)] ${selectedStoreId && !isAvailable ? 'opacity-70 grayscale-[25%]' : ''}`
+                                    : `card-soft bg-white border border-stone-200/80 hover:-translate-y-0.5 overflow-hidden justify-between ${selectedStoreId && !isAvailable ? 'opacity-70 grayscale-[25%]' : 'hover:border-[#ffee00]'}`}` },
                                 React.createElement("div", { className: isGtaCard ? 'bg-gradient-to-b from-white via-[#FFF7F5] to-[#FFFDF5] rounded-[21px] flex-1 flex flex-col justify-between overflow-hidden' : 'contents' },
                                     React.createElement("div", null,
                                         React.createElement("div", { className: "relative h-52 overflow-hidden bg-zinc-100" },
@@ -7940,6 +7989,41 @@ function App() {
                                             isProductCustomizable(product) && (React.createElement("button", { type: "button", onClick: () => setSelectedProduct(product), title: t('Personalizza ingredienti ed extra', 'Customize ingredients & extras'), "aria-label": t(`Personalizza ${product.name}`, `Customize ${product.name}`), className: "bg-zinc-950 hover:bg-zinc-800 text-[#ffee00] border border-black/15 p-3 rounded-2xl shadow-md transition-all transform active:scale-95 cursor-pointer flex items-center justify-center shrink-0" },
                                                 React.createElement("svg", { className: "w-4 h-4", fill: "none", stroke: "currentColor", strokeWidth: "2.2", viewBox: "0 0 24 24", "aria-hidden": "true" },
                                                     React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", d: "M4 7h9m4 0h3M15 7a2 2 0 11-4 0 2 2 0 014 0zM4 17h3m4 0h9M9 17a2 2 0 11-4 0 2 2 0 014 0zM10 12h10M4 12h2M8 12a2 2 0 11-4 0 2 2 0 014 0z" }))))))))));
+                        })))),
+                React.createElement("div", { "aria-hidden": "true", className: "h-4 bg-checker" }),
+                React.createElement("section", { id: "sfiziosita", className: "scroll-mt-20 relative isolate overflow-hidden bg-[#262320] py-16 text-[#FCFBF7]" },
+                    React.createElement("div", { className: "mx-auto max-w-2xl px-5" },
+                        React.createElement("div", { className: "mb-10" },
+                            React.createElement("h2", { className: "text-display text-4xl sm:text-5xl md:text-6xl text-[#FCFBF7]" }, t('Perfetti insieme.', 'Better together.'))),
+                        React.createElement("div", { className: "flex flex-wrap justify-center gap-x-3 gap-y-6 sm:gap-x-5" }, [
+                            { id: 'classic-crispy-fries', fallbackName: 'Classic Crispy Fries', desc: "Patatine fritte classiche, croccanti fuori e morbide dentro.", img: '/images/sides/classic-fries.jpg' },
+                            { id: 'sweet-potato-fries', fallbackName: 'Sweet Potato Fries', desc: "L'alternativa dolce e croccante alle classiche patatine.", img: '/images/sides/sweet-potato-fries.jpg' },
+                            { id: 'pop-chicken-spicy', fallbackName: 'Pop Chicken Spicy 6PZ', desc: "Bocconcini di pollo croccanti con un tocco piccante.", img: '/images/sides/pop-chicken.jpg' },
+                            { id: 'chicken-nuggets', fallbackName: 'Chicken Nuggets 6PZ', desc: "Pollo di alta qualità, panatura dorata e croccante.", img: '/images/sides/nuggets.jpg' },
+                            { id: 'smash-burger-fries', fallbackName: 'Smash Burger Fries', desc: "Patatine arricchite con tutti i sapori dello smash.", img: '/images/sides/smash-burger-fries.jpg' },
+                            { id: 'smashed-potatoes', fallbackName: 'Smashed Potatoes', desc: "Patate schiacciate, croccanti fuori e morbide dentro.", img: '/images/sides/smashed-potatoes.jpg' },
+                        ].map((sideItem) => {
+                            const liveProd = products.find(p => p.id === sideItem.id);
+                            const sideName = liveProd?.name || sideItem.fallbackName;
+                            const sideImg = (liveProd?.image && !liveProd.image.startsWith('/uploads/')) ? liveProd.image : sideItem.img;
+                            return (React.createElement("article", { key: sideItem.id, className: "group w-[calc((100%-1.5rem)/3)] sm:w-[calc((100%-2.5rem)/3)]" },
+                                React.createElement("button", { type: "button", onClick: () => {
+                                        if (!selectedStoreId) {
+                                            if (liveProd)
+                                                setPendingProduct(liveProd);
+                                            setIsLocationModalOpen(true);
+                                        }
+                                        else if (liveProd) {
+                                            handleQuickAddToCart(liveProd);
+                                        }
+                                        else {
+                                            setSelectedCategory('sides');
+                                            scrollToSection('menu-catalog');
+                                        }
+                                    }, className: "block w-full aspect-square overflow-hidden rounded-[1.25rem] bg-[#FAF0EC] cursor-pointer text-left" },
+                                    React.createElement("img", { src: sideImg, alt: sideName, loading: "lazy", className: "h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" })),
+                                React.createElement("h3", { className: "text-display mt-2.5 text-sm leading-tight sm:text-base text-[#FCFBF7]" }, sideName),
+                                React.createElement("p", { className: "mt-1 hidden line-clamp-2 text-xs leading-snug text-[#FCFBF7]/65 sm:block" }, liveProd?.description || sideItem.desc)));
                         })))),
                 adventConfig.enabled && (React.createElement("section", { id: "avvento", className: "scroll-mt-24 pt-10 sm:pt-14 pb-24 sm:pb-32 bg-gradient-to-b from-[#FFFBE6] via-[#FFF6D6] to-[#FCECC8] text-zinc-900 relative overflow-hidden" },
                     React.createElement("div", { className: "absolute inset-0 bg-[radial-gradient(#ffee00_1.5px,transparent_1.5px)] [background-size:26px_26px] opacity-30 pointer-events-none" }),
@@ -8103,10 +8187,11 @@ function App() {
                             React.createElement("p", { className: "sm:hidden text-center text-[10px] font-bold text-zinc-600" }, t('← Scorri orizzontalmente tutti i 25 giorni →', '← Swipe horizontally for all 25 days →')))),
                     React.createElement("div", { className: "absolute bottom-0 inset-x-0 h-20 sm:h-28 pointer-events-none select-none z-0 bg-gradient-to-b from-transparent via-[#FFFDF5]/75 to-white", "aria-hidden": "true" }))),
                 React.createElement("div", { "aria-hidden": "true", className: "w-full h-4 bg-checker border-y border-stone-200/70 select-none" }),
+                React.createElement("div", { "aria-hidden": "true", className: "h-4 bg-checker" }),
                 React.createElement("section", { id: "storia", className: "scroll-mt-24 py-16 sm:py-20 bg-white text-[#262320] border-b border-stone-200 relative" },
                     React.createElement("div", { className: "max-w-6xl mx-auto px-5" },
                         React.createElement("div", { className: "mb-8 sm:mb-10 text-left" },
-                            React.createElement("span", { className: "text-xs font-mono font-semibold uppercase tracking-[0.18em] text-[#E52E2E] block mb-2" }, t('La nostra storia', 'Our story')),
+                            React.createElement("span", { className: "text-xs font-mono font-semibold uppercase tracking-[0.18em] text-[#D9361F] block mb-2" }, t('La nostra storia', 'Our story')),
                             React.createElement("h2", { className: "font-display font-extrabold text-4xl sm:text-5xl text-[#262320] tracking-tight leading-none" }, t('Nati per il quartiere.', 'Born for the neighborhood.'))),
                         React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-12 items-center" },
                             React.createElement("div", { className: "text-left" },
@@ -8118,16 +8203,14 @@ function App() {
                                     React.createElement("span", { className: "rounded-full bg-[#F5F2E4] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wide text-[#262320]" }, t('Dal 2024', 'Since 2024')),
                                     React.createElement("span", { className: "rounded-full bg-[#F5F2E4] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wide text-[#262320]" }, t('Sicilia · Bologna · Milano', 'Sicily · Bologna · Milan')))),
                             React.createElement("div", null,
-                                React.createElement("div", { className: "relative w-full" },
-                                    React.createElement("img", { src: "/images/mascot/mascot-story.png", alt: "Nip Burger - Nati per il quartiere", className: "w-20 h-24 sm:w-24 sm:h-28 object-contain absolute -bottom-4 -left-3 sm:-bottom-5 sm:-left-5 z-20 pointer-events-none drop-shadow-xl" }),
-                                    (() => {
-                                        const rawStory = siteConfig?.blackBox?.storyPhoto;
-                                        const storySrc = (!rawStory || rawStory === '/uploads/media_1795616933_f08e6054.jpg')
-                                            ? '/images/nip-milano-notte.jpg'
-                                            : rawStory;
-                                        return (React.createElement("div", { className: "card-soft overflow-hidden rounded-[2rem] bg-stone-100 relative group aspect-[4/3]" }, isVideoMedia(storySrc) ? (React.createElement("video", { key: storySrc, src: storySrc, autoPlay: true, loop: true, muted: true, playsInline: true, className: "w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" })) : (React.createElement("img", { src: storySrc, alt: "Nip Milano di sera, in Via Cesare Correnti 23", className: "w-full h-full object-cover group-hover:scale-105 transition-transform duration-700", loading: "lazy" }))));
-                                    })()),
-                                React.createElement("p", { className: "mt-3 text-xs sm:text-sm text-[#6b655e] font-medium" }, "Milano \u00B7 Via Cesare Correnti 23"))),
+                                (() => {
+                                    const rawStory = siteConfig?.blackBox?.storyPhoto;
+                                    const storySrc = (!rawStory || rawStory === '/uploads/media_1795616933_f08e6054.jpg')
+                                        ? '/images/nip-milano-notte.jpg'
+                                        : rawStory;
+                                    return (React.createElement("div", { className: "card-soft overflow-hidden rounded-[2rem] bg-stone-100 relative group aspect-[4/3]" }, isVideoMedia(storySrc) ? (React.createElement("video", { key: storySrc, src: storySrc, autoPlay: true, loop: true, muted: true, playsInline: true, className: "w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" })) : (React.createElement("img", { src: storySrc, alt: "Nip Milano di sera, in Via Cesare Correnti 23", className: "w-full h-full object-cover group-hover:scale-105 transition-transform duration-700", loading: "lazy" }))));
+                                })(),
+                                React.createElement("p", { className: "mt-3 text-sm text-[#6b655e] font-medium" }, "Milano \u00B7 Via Cesare Correnti 23"))),
                         React.createElement("div", { className: "mt-14 sm:mt-16 grid grid-cols-1 lg:grid-cols-2 items-center gap-10 lg:gap-14 rounded-[2rem] bg-[#262320] text-[#FCFBF7] p-6 sm:p-10 shadow-xl" },
                             React.createElement("div", { className: "grid grid-cols-2 gap-4 lg:order-last" }, (() => {
                                 const rawP1 = siteConfig?.blackBox?.photo1;
@@ -8244,7 +8327,6 @@ function App() {
                     React.createElement("div", { className: "max-w-6xl mx-auto px-5" },
                         React.createElement("div", { className: "card-soft bg-[#FAF6DD] rounded-[2rem] p-8 sm:p-14 text-center relative overflow-hidden" },
                             React.createElement("div", { className: "relative z-10 max-w-xl mx-auto" }, !isContactFormOpen ? (React.createElement(React.Fragment, null,
-                                React.createElement("img", { src: "/images/mascot/mascot-phone.png", alt: "Ordina online", className: "w-20 h-24 sm:w-24 sm:h-28 mx-auto mb-3 object-contain drop-shadow-md" }),
                                 React.createElement("h2", { className: "font-display font-extrabold text-4xl sm:text-6xl text-[#262320] tracking-tight leading-none" }, trSiteText(siteConfig?.contacts?.title || "Fame? Take a NIP.", siteConfig?.contacts?.titleEn)),
                                 React.createElement("p", { className: "text-[#6b655e] font-medium text-sm sm:text-base mt-4 leading-relaxed" }, trSiteText(siteConfig?.contacts?.subtitle || "Ordina online, ritira in negozio o seguici su Instagram per le novità.", siteConfig?.contacts?.subtitleEn)),
                                 React.createElement("div", { className: "flex flex-wrap items-center justify-center gap-4 mt-8" },
@@ -8307,29 +8389,18 @@ function App() {
                                     React.createElement("button", { type: "submit", disabled: contactSending, className: "w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-black hover:bg-zinc-800 disabled:opacity-60 text-white font-display font-bold text-sm px-8 py-3.5 rounded-2xl shadow-lg cursor-pointer transition-all active:scale-95" },
                                         React.createElement("span", null, contactSending ? t('Invio in corso...', 'Sending...') : t('Invia Richiesta', 'Send Request')),
                                         React.createElement("span", { className: "text-[#ffee00] font-black" }, "\u2192")))))))))))),
-            React.createElement("footer", { className: "bg-[#090A0E] border-t border-zinc-800/80 py-10 max-md:pb-28 mt-12 text-zinc-400 text-xs" },
-                React.createElement("div", { className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6" },
-                    React.createElement("div", { className: "flex flex-col md:flex-row items-start md:items-center justify-between gap-6" },
-                        React.createElement("div", { className: "flex items-center gap-3" },
-                            React.createElement("img", { src: siteConfig?.logoUrl || "/logo.png", alt: siteConfig?.brandName || "Nip Burger - Smash In Town", className: "h-10 w-auto object-contain" }),
-                            React.createElement("span", { className: "text-zinc-600" }, "|"),
-                            React.createElement("div", null,
-                                React.createElement("span", { className: "text-white font-bold block" }, siteConfig?.brandName || "Nip Burger - Smash In Town"),
-                                React.createElement("span", { className: "text-[11px] text-zinc-500" }, "Small Spaces. Big Flavor."))),
-                        React.createElement("div", { className: "flex flex-wrap items-center gap-3" },
-                            React.createElement("button", { type: "button", onClick: () => setIsAllergenModalOpen(true), className: "bg-[#151824] hover:bg-[#1E2334] text-amber-300 border border-amber-500/30 px-4 py-2 rounded-xl transition-all cursor-pointer flex items-center gap-2 font-bold text-xs shadow-sm" },
-                                React.createElement("span", null, "\uD83D\uDCCB"),
-                                React.createElement("span", null, t('Allergeni & Protocollo HACCP', 'Allergens & HACCP Protocol'))),
-                            React.createElement("button", { type: "button", onClick: () => setIsPrivacyModalOpen(true), className: "bg-[#12141E] hover:bg-[#191C2A] text-zinc-300 border border-zinc-800 px-3.5 py-2 rounded-xl transition-colors cursor-pointer text-xs font-medium" }, "Privacy Policy (GDPR)"),
-                            React.createElement("a", { href: "#admin", onClick: (e) => { e.preventDefault(); window.location.hash = 'admin'; setViewMode(mgmtSession ? 'admin_dashboard' : 'admin_login'); }, className: "text-zinc-500 hover:text-zinc-300 px-3 py-2 rounded-xl border border-zinc-800/70 transition-colors flex items-center gap-1.5 cursor-pointer select-none text-xs", title: "Accesso Riservato Staff & Gestione (Scorciatoia: Alt+A)" },
-                                React.createElement(NipIcon, { name: "lucchetto", className: "w-3.5 h-3.5" }),
-                                React.createElement("span", null, "Area Riservata Staff")))),
-                    React.createElement("div", { className: "pt-5 border-t border-zinc-900 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-zinc-500" },
-                        React.createElement("p", null,
-                            "\u00A9 2026 ",
-                            siteConfig?.brandName || "Nip Burger - Smash In Town",
-                            ". Tutti i diritti riservati."),
-                        React.createElement("p", null, "Informazioni su allergeni e sicurezza alimentare HACCP ai sensi del Reg. UE 1169/2011 e Reg. CE 852/2004 disponibili nella sezione dedicata.")))),
+            React.createElement("footer", { className: "border-t border-stone-200 bg-[#FCFBF7] py-10 text-[#6b655e]" },
+                React.createElement("div", { className: "mx-auto flex max-w-6xl flex-col items-center gap-4 px-5 text-center md:flex-row md:justify-between md:text-left" },
+                    React.createElement("div", { className: "flex items-center gap-3" },
+                        React.createElement("img", { src: (siteConfig?.logoUrl && siteConfig.logoUrl !== '/logo.png') ? siteConfig.logoUrl : "/images/nip-logo.png", alt: siteConfig?.brandName || "Nip", className: "h-8 w-auto object-contain" }),
+                        React.createElement("span", { className: "text-sm text-[#6b655e]" }, "\u00A9 2026 Nip Group")),
+                    React.createElement("div", { className: "flex flex-wrap items-center justify-center gap-5 text-sm text-[#6b655e]" },
+                        React.createElement("button", { type: "button", onClick: () => setIsAllergenModalOpen(true), className: "hover:text-[#262320] transition-colors cursor-pointer font-medium" }, t('Allergeni & HACCP', 'Allergens & HACCP')),
+                        React.createElement("button", { type: "button", onClick: () => setIsPrivacyModalOpen(true), className: "hover:text-[#262320] transition-colors cursor-pointer font-medium" }, "Privacy"),
+                        React.createElement("a", { href: "mailto:nipgroupburger@gmail.com", className: "hover:text-[#262320] transition-colors font-medium" }, "nipgroupburger@gmail.com"),
+                        React.createElement("a", { href: "#admin", onClick: (e) => { e.preventDefault(); window.location.hash = 'admin'; setViewMode(mgmtSession ? 'admin_dashboard' : 'admin_login'); }, className: "hover:text-[#262320] transition-colors cursor-pointer font-medium inline-flex items-center gap-1", title: "Accesso Riservato Staff & Gestione (Scorciatoia: Alt+A)" },
+                            React.createElement(NipIcon, { name: "lucchetto", className: "w-3.5 h-3.5" }),
+                            React.createElement("span", null, "Area Staff"))))),
             selectedAdventOffer && (() => {
                 const isTodayModal = romeDateInfo.ready && romeDateInfo.month === 12 && selectedAdventOffer.day === romeDateInfo.day;
                 const isFutureModal = !romeDateInfo.ready || romeDateInfo.month < 12 || (romeDateInfo.month === 12 && selectedAdventOffer.day > romeDateInfo.day);
@@ -8536,72 +8607,7 @@ function App() {
                                 setIsTrackerOpen(false);
                             }, className: "text-zinc-500 hover:text-red-400 text-xs font-bold transition-colors cursor-pointer" }, "Archivia Comanda \u2715"),
                         React.createElement("button", { type: "button", onClick: () => setIsTrackerOpen(false), className: "bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs px-5 py-2.5 rounded-xl transition-colors cursor-pointer" }, "Chiudi e continua sul Men\u00F9"))))),
-            viewMode === 'client' && !selectedProduct && !selectedAdventOffer && !isCheckoutOpen && !isLocationModalOpen && !isTrackerOpen && !isAllergenModalOpen && !isPrivacyModalOpen && (React.createElement("nav", { "aria-label": "Navigazione sezioni mobile", className: `md:hidden fixed bottom-3 left-2.5 right-2.5 z-40 rounded-[28px] p-1.5 transition-all duration-300 ${isBottomLight ? 'mobile-liquid-glass-light' : 'mobile-liquid-glass'}`, style: { marginBottom: 'env(safe-area-inset-bottom, 0px)' } },
-                React.createElement("div", { className: `grid ${adventConfig.enabled ? 'grid-cols-6' : 'grid-cols-5'} items-center gap-0.5` }, [
-                    {
-                        id: 'menu',
-                        label: t('Menù', 'Menu'),
-                        onTap: () => scrollToSection('menu'),
-                        renderIcon: (isActive) => (React.createElement("svg", { className: "w-[18px] h-[18px]", fill: "none", stroke: "currentColor", strokeWidth: isActive ? "2.4" : "1.9", viewBox: "0 0 24 24" },
-                            React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", d: "M4 11h16M5 11c0-3.866 3.134-6 7-6s7 2.134 7 6M5 15h14m-13 0c0 2.21 1.79 4 4 4h4c2.21 0 4-1.79 4-4M4 13l2 1 3-1 3 1 3-1 3 1 2-1" })))
-                    },
-                    {
-                        id: 'novita',
-                        label: 'GTA VI',
-                        isGta: true,
-                        onTap: () => { setSelectedCategory('novita'); scrollToSection('menu'); },
-                        renderIcon: () => (React.createElement("span", { className: "font-display font-black text-[13px] tracking-tighter leading-none" }, "VI"))
-                    },
-                    ...(adventConfig.enabled ? [{
-                            id: 'avvento',
-                            label: t('Avvento', 'Advent'),
-                            isAdvent: true,
-                            onTap: () => scrollToSection('avvento'),
-                            renderIcon: () => (React.createElement("span", { "aria-hidden": "true", className: "bg-red-600 text-white text-[10px] font-display font-black px-1.5 py-0.5 rounded shadow-sm tracking-tighter leading-none" }, romeDateInfo.ready ? String(romeDateInfo.day).padStart(2, '0') : '••'))
-                        }] : []),
-                    {
-                        id: 'storia',
-                        label: t('Storia', 'Story'),
-                        onTap: () => scrollToSection('storia'),
-                        renderIcon: (isActive) => (React.createElement("svg", { className: "w-[19px] h-[19px]", fill: "none", stroke: "currentColor", strokeWidth: isActive ? "2.4" : "1.9", viewBox: "0 0 24 24" },
-                            React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", d: "M12 3c.5 3.5 3.5 5 3.5 8.5a3.5 3.5 0 01-7 0c0-1.3.5-2.6 1.2-3.7C7.6 9 6 11.4 6 14a6 6 0 0012 0c0-4.2-2.8-7.8-6-11z" })))
-                    },
-                    {
-                        id: 'dove-trovarci',
-                        label: t('Sedi', 'Stores'),
-                        onTap: () => scrollToSection('dove-trovarci'),
-                        renderIcon: (isActive) => (React.createElement("svg", { className: "w-[19px] h-[19px]", fill: "none", stroke: "currentColor", strokeWidth: isActive ? "2.4" : "1.9", viewBox: "0 0 24 24" },
-                            React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", d: "M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z" }),
-                            React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", d: "M15 11a3 3 0 11-6 0 3 3 0 016 0z" })))
-                    },
-                    {
-                        id: 'contatti',
-                        label: t('Contatti', 'Contact'),
-                        onTap: () => scrollToSection('contatti'),
-                        renderIcon: (isActive) => (React.createElement("svg", { className: "w-[19px] h-[19px]", fill: "none", stroke: "currentColor", strokeWidth: isActive ? "2.4" : "1.9", viewBox: "0 0 24 24" },
-                            React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", d: "M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" })))
-                    }
-                ].map(item => {
-                    const isActive = item.id === 'novita'
-                        ? (activeSection === 'menu' && selectedCategory === 'novita')
-                        : item.id === 'menu'
-                            ? (activeSection === 'menu' && selectedCategory !== 'novita')
-                            : activeSection === item.id;
-                    return (React.createElement("button", { key: item.id, type: "button", onClick: item.onTap, className: `flex flex-col items-center justify-center py-2 px-0.5 rounded-[22px] transition-all duration-200 cursor-pointer active:scale-90 select-none ${isActive
-                            ? (item.isGta
-                                ? 'bg-gradient-to-tr from-[#8d4475] via-[#e36468] to-[#f9af6e] text-white font-black shadow-md'
-                                : item.isAdvent
-                                    ? 'bg-gradient-to-tr from-red-600 to-amber-500 text-white font-black shadow-md'
-                                    : 'bg-[#ffee00] text-zinc-950 font-black shadow-md')
-                            : (item.isGta
-                                ? (isBottomLight ? 'text-[#c23b45] hover:bg-black/5' : 'text-[#ff8d91] hover:bg-white/10')
-                                : item.isAdvent
-                                    ? (isBottomLight ? 'text-red-700 hover:bg-black/5' : 'text-[#ffee00] hover:bg-white/10')
-                                    : (isBottomLight ? 'text-zinc-800 hover:bg-black/5' : 'text-zinc-100 hover:bg-white/10'))}` },
-                        React.createElement("span", { className: "flex items-center justify-center h-5" }, item.renderIcon(isActive)),
-                        React.createElement("span", { className: `text-[9px] sm:text-[10px] leading-none mt-1 tracking-tight truncate max-w-full ${isActive ? 'font-black' : 'font-semibold opacity-90'}` }, item.label)));
-                })))),
-            viewMode === 'client' && activeOrder && !isTrackerOpen && !selectedProduct && !isCheckoutOpen && !isLocationModalOpen && !selectedAdventOffer && (React.createElement("aside", { role: "region", "aria-label": "Tracking Ordine Attivo", onClick: () => setIsTrackerOpen(true), className: "fixed bottom-4 max-md:bottom-[88px] left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-40 bg-[#141721] mobile-liquid-glass border-2 border-[#ffee00] rounded-3xl sm:rounded-2xl p-3.5 shadow-2xl shadow-black/90 flex items-center justify-between cursor-pointer hover:bg-[#1A1E2B] transition-all transform hover:scale-[1.02] active:scale-95 group" },
+            viewMode === 'client' && activeOrder && !isTrackerOpen && !selectedProduct && !isCheckoutOpen && !isLocationModalOpen && !selectedAdventOffer && (React.createElement("aside", { role: "region", "aria-label": "Tracking Ordine Attivo", onClick: () => setIsTrackerOpen(true), className: "fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-40 bg-[#141721] mobile-liquid-glass border-2 border-[#ffee00] rounded-3xl sm:rounded-2xl p-3.5 shadow-2xl shadow-black/90 flex items-center justify-between cursor-pointer hover:bg-[#1A1E2B] transition-all transform hover:scale-[1.02] active:scale-95 group" },
                 React.createElement("div", { className: "flex items-center gap-3" },
                     React.createElement("div", { className: "w-12 h-12 -my-1 flex items-center justify-center shrink-0" },
                         React.createElement("img", { src: getOrderMascot(activeOrder.status), alt: activeOrder.status, className: "w-full h-full object-contain drop-shadow-md" })),
