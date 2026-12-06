@@ -1955,14 +1955,14 @@ export const INITIAL_SITE_CONFIG_SEED: Record<string, any> = {
     "ctaLocationsText": "LE NOSTRE 6 BOTTEGHE"
   },
   "blackBox": {
-    "storyPhoto": "/uploads/media_1795616933_f08e6054.jpg",
+    "storyPhoto": "/images/nip-milano-notte.jpg",
     "subtitle": "Small Spaces.",
     "title1": "Big Flavor.",
     "title2": "Massive Scale.",
     "text1": "Nip nasce a fine 2024 dall'idea di due giovani imprenditori: un brand di smash burger pensato per crescere.",
     "text2": "Locali piccoli ed essenziali, pensati per take away e delivery. Niente sala, niente fronzoli: più attenzione alla piastra, più velocità per te.",
-    "photo1": "/uploads/media_1795616939_7a5e8f5a.jpg",
-    "photo2": "/uploads/media_1795616942_b5eb641a.jpg"
+    "photo1": "/images/nip-storefront.jpg",
+    "photo2": "/images/nip-party.jpg"
   },
   "instagram": {
     "handle": "@nip.burger",

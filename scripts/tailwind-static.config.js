@@ -9,6 +9,7 @@ module.exports = {
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', 'sans-serif'],
         display: ['"Plus Jakarta Sans"', 'sans-serif'],
+        brand: ['"Rich Taste"', '"Plus Jakarta Sans"', 'sans-serif'],
       },
       colors: {
         brand: {
